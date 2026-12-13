@@ -25,7 +25,11 @@
 
     /* Sheets (letter) */
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active { display: block; width: 100%; min-width: 0; }
+    /* On screen the sheet keeps its real letter-paper size (for an accurate print
+       preview), so on phones it's wider than the viewport - scope that overflow to
+       this wrapper instead of letting it push the whole page sideways. */
+    .sheet-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .sheet { width: 8.5in; min-height: 11in; background: #fff; color: #000;
       padding: 0.5in; display: flex; flex-direction: column; align-items: center; gap: 0.25in;
       box-shadow: 0 16px 50px rgba(0,0,0,0.4); }
@@ -93,6 +97,7 @@
       body { background: #fff; padding: 0; gap: 0; display: block; }
       .toolbar, .hint, .codebar { display: none !important; }
       .view:not(.active) { display: none !important; }
+      .sheet-wrap { overflow: visible; }
       .sheet { box-shadow: none; margin: 0 auto; }
       .slot { border-color: #bbb; }
       .card, .flyer, .sflyer { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -138,12 +143,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- CARDS -->
   <div class="view active" id="view-cards">
-    <div class="sheet" id="cardSheet"></div>
+    <div class="sheet-wrap"><div class="sheet" id="cardSheet"></div></div>
   </div>
 
   <!-- FLYER -->
   <div class="view" id="view-flyer">
-    <div class="sheet">
+    <div class="sheet-wrap"><div class="sheet">
       <div class="flyer">
         <div class="fbrand">🚀 Kid<b>Vibers</b></div>
         <div class="ftag">The Duolingo of coding — for kids ages 6–16</div>
@@ -169,12 +174,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="furl">kidvibers.com</div>
         <div class="fmade">Made by a kid, for kids 💜</div>
       </div>
-    </div>
+    </div></div>
   </div>
 
   <!-- SESSION FLYER -->
   <div class="view" id="view-session">
-    <div class="sheet">
+    <div class="sheet-wrap"><div class="sheet">
       <div class="sflyer">
         <div class="sbrand">🚀 Kid<b>Vibers</b></div>
         <h1>💻 Coding Session Today!</h1>
@@ -196,7 +201,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="surl">kidvibers.com/live</div>
         <div style="font-size:0.68rem;color:#9a8fc4;margin-top:6px;">No email or password needed · kidvibers.com/session-privacy</div>
       </div>
-    </div>
+    </div></div>
   </div>
 
   <!-- EVENT POSTER -->
@@ -208,7 +213,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <label style="color:#cbb8ef;font-weight:800;font-size:0.82rem;">Time<input id="evTime" value="2:00 – 3:30 PM" style="width:100%;margin-top:4px;padding:7px 10px;border-radius:8px;border:1px solid #3a2f63;background:#0f0c1e;color:#f1eefb;font-weight:700;" oninput="ev()" /></label>
       <label style="color:#cbb8ef;font-weight:800;font-size:0.82rem;grid-column:1/3;">Who it's for<input id="evWho" value="Kids ages 6–16 · All skill levels welcome" style="width:100%;margin-top:4px;padding:7px 10px;border-radius:8px;border:1px solid #3a2f63;background:#0f0c1e;color:#f1eefb;font-weight:700;" oninput="ev()" /></label>
     </div>
-    <div class="sheet">
+    <div class="sheet-wrap"><div class="sheet">
       <div class="sflyer">
         <div class="sbrand">🚀 Kid<b>Vibers</b></div>
         <h1 id="evtTitle">📢 Free Kids Coding Session!</h1>
@@ -228,7 +233,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div class="surl">kidvibers.com</div>
       </div>
-    </div>
+    </div></div>
   </div>
 
   <template id="cardTpl">
