@@ -469,6 +469,13 @@ const C4K = {
   },
   isPreview() { return !!(this.user && this.user.isPreview); },
   exitPreview() {
+    // The public demo never saved a super-admin page to return to, so it just ends.
+    if (!localStorage.getItem(this.PREVIEW_KEY)) {
+      this.setToken(null);
+      this.user = null;
+      window.location.href = 'index.html';
+      return;
+    }
     let back = localStorage.getItem(this.PREVIEW_KEY) || 'admin.html';
     if (!/admin\.html/.test(back)) back = 'admin.html';   // always land back on the admin page
     const sup = localStorage.getItem(this.PREVIEW_BACKUP);
@@ -512,7 +519,8 @@ const C4K = {
       'color:#fff;font-family:Nunito,sans-serif;font-weight:800;font-size:0.9rem;padding:10px 16px;display:flex;' +
       'align-items:center;justify-content:center;gap:14px;box-shadow:0 -4px 20px rgba(0,0,0,0.4);';
     bar.innerHTML = '👁️ Previewing: <strong>' + label + '</strong> — this is a demo view, no real data.' +
-      '<button style="background:#fff;color:#0f766e;border:none;border-radius:50px;padding:7px 16px;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif;">← Back to Super Admin</button>';
+      '<button style="background:#fff;color:#0f766e;border:none;border-radius:50px;padding:7px 16px;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif;">' +
+      (localStorage.getItem(C4K.PREVIEW_KEY) ? '← Back to Super Admin' : '← Exit demo') + '</button>';
     bar.querySelector('button').onclick = () => C4K.exitPreview();
     document.body.appendChild(bar);
     document.body.style.paddingBottom = '52px';

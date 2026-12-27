@@ -18,7 +18,7 @@
   },
   "plugins": {
     "Keyboard": {
-      "resize": "body"
+      "resize": "native"
     },
     "SplashScreen": {
       "launchAutoHide": false,
