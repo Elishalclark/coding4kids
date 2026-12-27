@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=220" />
+  <link rel="stylesheet" href="admin-dashboard.css?v=220" />
   <style>
     .adm-off { display: none !important; }
     /* ── Login ── */
@@ -154,41 +155,6 @@
     </div>
   </div>
 
-  <!-- ✨ What's New — admin-facing items only (auth.js has the shared, audience-tagged list) -->
-  <div id="whatsNew" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(8,6,18,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
-    <div style="max-width:460px;width:100%;background:linear-gradient(160deg,#1e1040,#171327);border:1px solid var(--border-bright);border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <span style="font-size:1.8rem;">✨</span>
-        <h2 style="font-size:1.4rem;font-weight:900;color:#fff;margin:0;flex:1;">What's New</h2>
-        <span id="wnVersion" style="font-size:0.72rem;font-weight:900;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:3px 10px;border-radius:50px;">v1</span>
-      </div>
-      <p style="color:var(--text-dim);font-size:0.88rem;margin:0 0 16px;">Here's the latest on KidVibers 🚀</p>
-      <ul id="wnList" style="list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:12px;"></ul>
-      <button onclick="closeWhatsNew()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;">Let's go! 🎉</button>
-    </div>
-  </div>
-
-  <!-- Printable session recap — shown when a Live Session ends, replacing a plain alert() so a
-       host can actually print/save it for a program report instead of it vanishing on dismiss. -->
-  <div id="recapModal" style="display:none;position:fixed;inset:0;z-index:9997;background:rgba(6,4,14,0.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
-    <div id="recapCard" style="max-width:420px;width:100%;background:#fff;color:#111;border-radius:18px;padding:30px 28px;text-align:center;">
-      <div style="font-size:2.2rem;">📊</div>
-      <h2 style="font-size:1.3rem;font-weight:900;margin:8px 0 2px;">Session Recap</h2>
-      <p id="recapWhen" style="color:#666;font-size:0.82rem;margin-bottom:18px;"></p>
-      <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
-        <div style="display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:10px 16px;"><span>🙋 Kids joined</span><strong id="recapJoins"></strong></div>
-        <div style="display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:10px 16px;"><span>🎨 Creations built</span><strong id="recapCreations"></strong></div>
-        <div style="display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:10px 16px;"><span>⏱️ Length</span><strong id="recapMins"></strong></div>
-      </div>
-      <p style="margin-top:18px;font-weight:800;color:#6d28d9;">Great job running a session! 🎉</p>
-      <div style="display:flex;gap:8px;margin-top:20px;">
-        <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('recapModal').style.display='none';document.body.classList.remove('recap-printing');">Close</button>
-        <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ Print</button>
-      </div>
-    </div>
-  </div>
-  <style>@media print { body.recap-printing > *:not(#recapModal) { display:none !important; } body.recap-printing #recapModal { position:static !important; background:#fff !important; backdrop-filter:none !important; display:flex !important; } #recapCard { box-shadow:none !important; } }</style>
-
   <!-- DASHBOARD -->
   <div class="admin-shell" id="adminShell" data-admin-page="dashboard">
     <aside class="admin-sidebar">
@@ -259,157 +225,17 @@
         <button onclick="loadData()" style="margin-left:8px;background:none;border:1px solid rgba(239,68,68,.5);color:#fca5a5;border-radius:8px;padding:3px 10px;font-weight:700;cursor:pointer;">Retry</button>
       </div>
 
-      <!-- Kid search (SUPER ADMIN ONLY) — pinned at the very top since it's the fastest way to
-           jump straight to one specific account instead of scrolling the whole dashboard. -->
-      <!-- The same email the daily cron sends, on demand — how you check it still works
-           without waiting for tomorrow morning. -->
-      <div class="panel super-only" id="dailyDigestPanel" style="display:none;">
-        <h3>☀️ Daily digest email</h3>
-        <p style="color:var(--text-dim);font-size:0.87rem;margin:-6px 0 12px;">
-          Sent to you automatically every morning: signups, who coded, and anything that needs you.
-          Press this to get today's now.
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input id="digestTo" class="le-in" type="email" placeholder="Send to (blank = the usual address)"
-            style="min-width:250px;flex:1;max-width:340px;" />
-          <button class="btn btn-primary" id="digestNowBtn" onclick="sendDailyDigestNow()">📧 Send it now</button>
-        </div>
-        <div id="digestNowMsg" style="margin-top:10px;font-weight:800;font-size:0.86rem;"></div>
-        <p style="color:var(--text-faint);font-size:0.78rem;margin:8px 0 0;">
-          Leave it blank and it goes where the daily one goes. Put your own address in to test delivery
-          directly — useful because support@kidvibers.com is a forwarding address, not a real mailbox,
-          and mail sent from that address to itself can be dropped rather than delivered.
-        </p>
-      </div>
-
-      <div class="panel" id="onlineNowPanel">
-        <h3>🟢 Online Right Now <span style="font-size:0.7rem;color:var(--text-faint);font-weight:700;">active in the last 5 minutes, any role</span></h3>
-        <div id="onlineNowBody" style="color:var(--text-dim);font-size:0.85rem;">Loading…</div>
-      </div>
-
-      <!-- Analytics (aggregate only — available to admin AND super admin; individual account
-           detail is super-admin only, gated separately above) -->
-      <div class="panel" id="analyticsPanel">
-        <h3>📈 Analytics <span style="font-size:0.7rem;color:var(--text-faint);font-weight:700;">how KidVibers is growing</span></h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px;">
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:var(--purple);" id="anNew">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">New kids (7d)</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:#4ade80;" id="anActive">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Active (7d)</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:#fbbf24;" id="anConv">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Free→Pro</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:#22d3ee;" id="anParents">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Parents/Teachers</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:var(--purple);" id="anCerts">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Certificates</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:var(--purple);" id="anGames">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Games played</div></div>
-        </div>
-        <!-- advanced tiles -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px;">
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:#4ade80;" id="anMrr">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">MRR (est.)</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:#22d3ee;" id="anRet">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">30-day retention</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:#fbbf24;" id="anStick">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Stickiness</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:var(--purple);" id="anRef">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Referrals</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:var(--purple);" id="anAvg">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Avg lessons/kid</div></div>
-          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:1.5rem;font-weight:900;color:var(--purple);" id="anEmails">-</div><div style="font-size:0.72rem;color:var(--text-dim);font-weight:800;">Emails collected</div></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-          <div>
-            <div style="font-size:0.78rem;font-weight:800;color:var(--text-dim);margin-bottom:8px;">📊 Signups — last 14 days</div>
-            <div id="anChart" style="display:flex;align-items:flex-end;gap:4px;height:90px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;"></div>
-          </div>
-          <div>
-            <div style="font-size:0.78rem;font-weight:800;color:var(--text-dim);margin-bottom:8px;">📈 New kids — last 6 weeks</div>
-            <div id="anWeekChart" style="display:flex;align-items:flex-end;gap:8px;height:90px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;"></div>
-          </div>
-        </div>
-        <div style="font-size:0.78rem;font-weight:800;color:var(--text-dim);margin:16px 0 8px;">🏆 Most-completed lessons</div>
-        <div id="anTopLessons" style="display:flex;flex-direction:column;gap:6px;"></div>
-        <div style="font-size:0.78rem;font-weight:800;color:var(--text-dim);margin:16px 0 8px;">💳 Kids by plan</div>
-        <div id="anPlanChart" style="display:flex;flex-direction:column;gap:6px;"></div>
-        <div style="font-size:0.78rem;font-weight:800;color:var(--text-dim);margin:16px 0 8px;">📉 Weekly cohort retention <span style="font-weight:600;color:var(--text-faint);">— % of each week's new kids still doing lessons N weeks later</span></div>
-        <div id="cohortChart" style="overflow-x:auto;"></div>
-      </div>
+      <!-- Charts and stats only. Every tool lives on its own page in the sidebar. -->
+      <div id="dashCharts" class="viz-root" aria-live="polite"><p style="color:var(--text-dim);">Loading numbers…</p></div>
 
       <!-- Browse every currently-active session (not just the all-or-nothing stop above) -->
 </div>
     </div>
   </div>
 
-  <!-- LESSON EDITOR MODAL (super admin) -->
-  <div class="modal-overlay hidden" id="lessonEditor">
-    <div class="modal">
-      <div class="chat-header">
-        <span class="chat-avatar">📝</span>
-        <div style="flex:1;"><div class="chat-name" id="leTitle">Edit Lesson</div><div class="chat-status">Title, level, XP &amp; publish</div></div>
-        <button class="modal-close" onclick="closeLessonEditor()">✕</button>
-      </div>
-      <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:12px;">
-        <input type="hidden" id="leId" />
-        <label class="le-lbl">Emoji <input id="leEmoji" class="le-in" maxlength="4" placeholder="📘" /></label>
-        <label class="le-lbl">Title <input id="leName" class="le-in" placeholder="Lesson title" /></label>
-        <label class="le-lbl">Blurb <input id="leBlurb" class="le-in" placeholder="Short description" /></label>
-        <div style="display:flex;gap:12px;">
-          <label class="le-lbl" style="flex:1;">Level <input id="leLevel" class="le-in" placeholder="Ages 8+" /></label>
-          <label class="le-lbl" style="flex:1;">XP <input id="leXp" type="number" class="le-in" placeholder="50" /></label>
-          <label class="le-lbl" style="flex:1;">Unit <input id="leUnit" type="number" min="1" class="le-in" placeholder="1" /></label>
-        </div>
-        <label class="le-lbl" style="flex-direction:row;align-items:center;gap:8px;"><input id="lePublished" type="checkbox" checked /> Published (visible to kids)</label>
-        <div id="leErr" style="color:#f87171;font-weight:700;font-size:0.85rem;min-height:16px;"></div>
-        <button class="btn btn-primary btn-lg" onclick="saveLesson()">Save Lesson</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Suspend account modal -->
-  <div class="modal-overlay hidden" id="suspendModal">
-    <div class="modal">
-      <div class="chat-header">
-        <span class="chat-avatar">⏸️</span>
-        <div style="flex:1;"><div class="chat-name">Suspend account</div><div class="chat-status" id="suspWho">-</div></div>
-        <button class="modal-close" onclick="closeSuspend()">✕</button>
-      </div>
-      <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:12px;">
-        <input type="hidden" id="suspId" />
-        <label class="le-lbl">How long?
-          <select id="suspDays" class="le-in">
-            <option value="1">1 day</option>
-            <option value="3">3 days</option>
-            <option value="7" selected>7 days</option>
-            <option value="14">14 days</option>
-            <option value="30">30 days</option>
-            <option value="0">Permanent (until I unsuspend)</option>
-          </select>
-        </label>
-        <label class="le-lbl">Reason (kept on record &amp; emailed to the account)
-          <input id="suspReason" class="le-in" placeholder="e.g. Repeated rule-breaking in comments" /></label>
-        <p style="color:var(--text-faint);font-size:0.8rem;margin:0;">They'll be logged out immediately and can't sign in for the chosen period. Timed suspensions lift automatically.</p>
-        <button class="btn btn-primary btn-lg" style="background:#f59e0b;border-color:#f59e0b;" onclick="confirmSuspend()">⏸️ Suspend account</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Set username / password modal -->
-  <div class="modal-overlay hidden" id="credsModal">
-    <div class="modal">
-      <div class="chat-header">
-        <span class="chat-avatar">🔑</span>
-        <div style="flex:1;"><div class="chat-name">Set login</div><div class="chat-status" id="credsWho">-</div></div>
-        <button class="modal-close" onclick="closeCreds()">✕</button>
-      </div>
-      <div style="padding:18px 24px 24px;display:flex;flex-direction:column;gap:12px;">
-        <input type="hidden" id="credsId" />
-        <label class="le-lbl">New username <span style="color:var(--text-faint);font-weight:600;">(leave blank to keep)</span>
-          <input id="credsUser" class="le-in" autocomplete="off" placeholder="3-20 letters, numbers or _" /></label>
-        <label class="le-lbl">New password <span style="color:var(--text-faint);font-weight:600;">(leave blank to keep)</span>
-          <input id="credsPass" class="le-in" autocomplete="new-password" placeholder="at least 6 characters" /></label>
-        <p style="color:var(--text-faint);font-size:0.8rem;margin:0;">Changing the password signs that account out of its current sessions. Tell the person their new login.</p>
-        <label class="le-lbl">Confirm it's you — your own password
-          <input id="credsMyPass" type="password" class="le-in" autocomplete="current-password" placeholder="Your super-admin password" /></label>
-        <div id="credsErr" style="color:#f87171;font-weight:700;font-size:0.85rem;min-height:16px;"></div>
-        <button class="btn btn-primary btn-lg" onclick="confirmCreds()">Save login</button>
-      </div>
-    </div>
-  </div>
-
   <script src="auth.js?v=220"></script>
+  <script src="admin-dashboard.js?v=220"></script>
   <script src="admin.js?v=220"></script>
   <script src="pwa.js?v=220" defer></script>
-  <script src="editor.js?v=220" defer></script>
-</body>
+  </body>
 </html>

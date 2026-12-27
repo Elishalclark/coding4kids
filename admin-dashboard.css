@@ -1,0 +1,34 @@
+/* Admin home charts. Series colors are checked for color-blind separation on the dark surface. */
+.viz-root { --s1: #338ced; --s2: #e76624; }
+.viz-head { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin: 28px 0 10px; }
+.viz-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.viz-tile, .viz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.viz-tile { padding: 14px 16px; color: var(--text); text-decoration: none; }
+a.viz-tile:hover, a.viz-tile:focus-visible { border-color: var(--border-bright); }
+.viz-value { font-size: 1.8rem; font-weight: 900; line-height: 1.15; }
+.viz-label { font-size: 0.8rem; font-weight: 700; color: var(--text-dim); }
+.viz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.viz-card { padding: 18px 20px; min-width: 0; }
+.viz-card h3 { font-size: 1rem; font-weight: 900; margin: 0 0 8px; }
+.viz-legend { display: flex; gap: 16px; font-size: 0.78rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px; }
+.viz-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.viz-root .s1 { background: var(--s1); }
+.viz-root .s2 { background: var(--s2); }
+.viz-max { font-size: 0.72rem; color: var(--text-faint); text-align: right; }
+.viz-cols { display: flex; align-items: stretch; gap: 2px; height: 140px; border-bottom: 1px solid var(--border); }
+.viz-col { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; gap: 2px; }
+.viz-col:hover, .viz-col:focus-visible { background: rgba(255,255,255,0.08); outline: none; }
+.viz-col b { display: block; min-height: 2px; }
+.viz-col b:last-child { border-radius: 4px 4px 0 0; }
+.viz-axis { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-faint); margin-top: 4px; }
+.viz-card details { margin-top: 8px; font-size: 0.78rem; color: var(--text-dim); }
+.viz-table { max-height: 180px; overflow: auto; }
+.viz-table table { width: 100%; border-collapse: collapse; }
+.viz-table th, .viz-table td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--border); }
+.viz-row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; align-items: center; gap: 10px; font-size: 0.85rem; margin: 8px 0; }
+.viz-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viz-track { height: 10px; }
+.viz-track b { display: block; height: 100%; min-width: 2px; background: var(--s1); border-radius: 0 4px 4px 0; }
+.viz-num { font-weight: 800; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.viz-empty { color: var(--text-faint); font-size: 0.85rem; }
+.viz-tip { position: fixed; z-index: 100; background: #000; color: #fff; font-size: 0.78rem; font-weight: 700; padding: 6px 10px; border-radius: 8px; pointer-events: none; }

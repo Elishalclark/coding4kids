@@ -3991,6 +3991,51 @@ async function adminStats(env, request) {
   });
 }
 // Founder analytics: growth, activity, and conversion (super admin).
+// Everything the admin home page draws. Counts only — never a name, username or email — so a
+// plain admin can see it too.
+async function adminDashboard(env, request) {
+  const { err } = await requireRole(env, request, ADMIN_ROLES); if (err) return err;
+  const DAYS = 30;
+  const dates = [];
+  for (let i = DAYS - 1; i >= 0; i--) dates.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+  const since = dates[0];
+  // One broken or not-yet-created table shouldn't blank the whole page.
+  const rows = async (sql, ...b) => { try { return (await env.DB.prepare(sql).bind(...b).all()).results || []; } catch (e) { console.log("dashboard:", (e && e.message) || e); return []; } };
+  const one = async (sql, ...b) => ((await rows(sql, ...b))[0] || {}).c || 0;
+  const series = async (sql, ...b) => { const by = {}; (await rows(sql, ...b)).forEach((r) => { by[r.d] = r.c; }); return dates.map((d) => by[d] || 0); };
+  const pairs = async (sql, ...b) => (await rows(sql, ...b)).map((r) => ({ label: r.k, value: r.c }));
+
+  const newKids = await series("SELECT substr(created_at,1,10) d, COUNT(*) c FROM users WHERE role='kid' AND created_at >= ? GROUP BY d", since);
+  const newGrownups = await series("SELECT substr(created_at,1,10) d, COUNT(*) c FROM users WHERE role IN ('parent','teacher') AND created_at >= ? GROUP BY d", since);
+  const lessons = await series("SELECT substr(completed_at,1,10) d, COUNT(*) c FROM progress WHERE completed_at >= ? GROUP BY d", since);
+  const activeKids = await series("SELECT substr(completed_at,1,10) d, COUNT(DISTINCT user_id) c FROM progress WHERE completed_at >= ? GROUP BY d", since);
+  const screenMinutes = await series("SELECT substr(day,1,10) d, SUM(minutes) c FROM screen_time WHERE day >= ? GROUP BY d", since);
+  const games = await series("SELECT substr(day,1,10) d, COUNT(*) c FROM lessons_daily WHERE day LIKE '%-game:%' AND substr(day,1,10) >= ? GROUP BY d", since);
+
+  const roles = await pairs("SELECT CASE WHEN role='kid' THEN 'Kids' WHEN role='parent' THEN 'Parents' WHEN role='teacher' AND plan='district' THEN 'Districts' WHEN role='teacher' AND plan='school' THEN 'Schools' WHEN role='teacher' THEN 'Teachers' ELSE 'Admins' END k, COUNT(*) c FROM users GROUP BY k ORDER BY c DESC");
+  const consent = await pairs("SELECT CASE consent_status WHEN 'granted' THEN 'Approved' WHEN 'pending' THEN 'Waiting on a parent' WHEN 'revoked' THEN 'Withdrawn' ELSE 'Not required' END k, COUNT(*) c FROM users WHERE role='kid' GROUP BY k ORDER BY c DESC");
+  const worlds = (await rows("SELECT l.unit u, COUNT(*) c FROM progress p JOIN lessons l ON l.id=p.lesson_id GROUP BY l.unit ORDER BY c DESC LIMIT 8"))
+    .map((r) => ({ label: (WORLDS[r.u] && WORLDS[r.u].name) || `World ${r.u}`, value: r.c }));
+  const gamesByName = await pairs("SELECT substr(day, instr(day,'-game:')+6) k, COUNT(*) c FROM lessons_daily WHERE day LIKE '%-game:%' GROUP BY k ORDER BY c DESC LIMIT 8");
+
+  const active7 = await one("SELECT COUNT(DISTINCT user_id) c FROM progress WHERE completed_at >= ?", dates[DAYS - 7]);
+  const totals = {
+    kids: await one("SELECT COUNT(*) c FROM users WHERE role='kid'"),
+    grownups: await one("SELECT COUNT(*) c FROM users WHERE role IN ('parent','teacher')"),
+    lessonsDone: await one("SELECT COUNT(*) c FROM progress"),
+    certificates: await one("SELECT COUNT(*) c FROM unit_tests WHERE passed=1"),
+    paying: await one("SELECT COUNT(*) c FROM users WHERE stripe_subscription_id IS NOT NULL"),
+    online: await one("SELECT COUNT(*) c FROM users WHERE last_seen_at >= ?", new Date(Date.now() - 5 * 60000).toISOString()),
+    active7,
+  };
+  const attention = {
+    safety: await one("SELECT COUNT(*) c FROM notices WHERE kind IN ('safety','auto_escalated') AND resolved=0"),
+    consent: await one("SELECT COUNT(*) c FROM users WHERE role='kid' AND consent_status='pending'"),
+    accountRequests: await one("SELECT COUNT(*) c FROM account_requests WHERE status='pending'"),
+    errors: await one("SELECT COUNT(*) c FROM error_log WHERE created_at >= ?", new Date(Date.now() - 86400000).toISOString()),
+  };
+  return json({ dates, newKids, newGrownups, lessons, activeKids, screenMinutes, games, roles, consent, worlds, gamesByName, totals, attention });
+}
 async function adminAnalytics(env, request) {
   // Aggregate/anonymous only (counts, percentages, MRR totals — never individual names, emails,
   // or usernames), so a plain admin CAN see this, unlike the account-level endpoints above.
@@ -5921,6 +5966,9 @@ async function apiPendingDeny(env, request) {
 // nothing afterwards. A failure is logged and swallowed rather than taking the API down —
 // if the tables already exist (the normal case) nothing here matters anyway.
 const SCHEMA_DDL = [
+  `CREATE TABLE IF NOT EXISTS assignments (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, family_id INTEGER, teacher_id INTEGER, title TEXT,
+     unit INTEGER, lesson_ids TEXT, due_date TEXT, created_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS sent_notifications (
      id INTEGER PRIMARY KEY AUTOINCREMENT, sent_by TEXT, audience TEXT, audience_detail TEXT,
      title TEXT, body TEXT, recipients INTEGER NOT NULL DEFAULT 0,
@@ -6203,6 +6251,7 @@ async function handleApi(env, request, path) {
   if (path === "/api/promo/redeem" && method === "POST") return apiRedeemPromo(env, request, data);
   if (path === "/api/admin/stats" && method === "GET") return adminStats(env, request);
   if (path === "/api/admin/analytics" && method === "GET") return adminAnalytics(env, request);
+  if (path === "/api/admin/dashboard" && method === "GET") return adminDashboard(env, request);
   if (path === "/api/admin/find-kid" && method === "GET") return adminFindKid(env, request);
   if (path === "/api/admin/consent-groups" && method === "GET") return adminConsentGroups(env, request);
   if (path === "/api/admin/consent" && method === "GET") return adminConsentGet(env, request);

@@ -917,7 +917,7 @@ KidVibers · kidvibers.com`
              <button class="mini-btn" onclick="impersonate(${a.id},'${a.role}')">Log in as</button>
              <button class="mini-btn" style="color:#60a5fa;border-color:rgba(96,165,250,.4);" onclick="setCreds(${a.id},'${nm}','${a.username}')">🔑 Login</button>
              <button class="mini-btn" onclick="sendNotice(${a.id},'${nm}')">📨 Notice</button>
-             <button class="mini-btn" onclick="editNotes(${a.id},'${nm}','${(a.notes||'').replace(/'/g,"\\'").replace(/</g,'').replace(/>/g,'')}')">📝 Notes</button>
+             <button class="mini-btn" data-notes="${C4K.esc(a.notes||'')}" onclick="editNotes(${a.id},'${nm}',this.dataset.notes)">📝 Notes</button>
              ${(a.role === 'super_admin' || isDemo) ? '' : (a.suspended
                ? `<button class="mini-btn" style="color:#34d399;border-color:rgba(52,211,153,.4);" onclick="suspendUser(${a.id},'${nm}',false)">▶️ Unsuspend</button>`
                : `<button class="mini-btn" style="color:#f59e0b;border-color:rgba(245,158,11,.4);" onclick="suspendUser(${a.id},'${nm}',true)">⏸️ Suspend</button>`)}
@@ -2102,6 +2102,7 @@ KidVibers · kidvibers.com`
     // ── Founder analytics (super admin) ──
     async function loadAnalytics() {
       // Dashboard only — bail before the API call so pages without the panel don't fetch.
+      if (document.getElementById('dashCharts')) return loadDashboardCharts();   // admin home
       if (!document.getElementById('anChart')) return;
       const { ok, status, data } = await C4K.api('/api/admin/analytics');
       if (!ok) { showDataError('The Analytics panel failed to load (' + ((data && data.error) || ('server returned ' + (status || 'no response'))) + ').'); return; }
