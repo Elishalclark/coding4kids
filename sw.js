@@ -1,5 +1,5 @@
 // KidVibers service worker - installable + offline, but always fresh when online.
-const CACHE = 'c4k-v5';   // v5: purge cached /api/lessons copies that still contained quiz answers
+const CACHE = 'c4k-v6';   // v6: keep one copy of each file, not one per ?v= release
 // Core shell + lesson pages so kids can start coding even if wifi drops (great for libraries).
 const SHELL = [
   '/index.html', '/styles.css', '/auth.js', '/app.js', '/favicon.svg', '/manifest.json', '/offline.html',
@@ -57,10 +57,17 @@ self.addEventListener('fetch', e => {
   // Network-first for everything else; cache is the offline fallback.
   e.respondWith(
     fetch(e.request).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      if (res && res.ok) {
+        const copy = res.clone();
+        // Drop older ?v= copies of this file before saving the new one.
+        caches.open(CACHE).then(c => c.delete(e.request, { ignoreSearch: true }).then(() => c.put(e.request, copy)));
+      }
       return res;
     }).catch(() =>
-      caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('/offline.html') : undefined))
+      // Offline: the exact URL first, then the same file saved without (or with another) ?v=.
+      caches.match(e.request)
+        .then(r => r || caches.match(e.request, { ignoreSearch: true }))
+        .then(r => r || (e.request.mode === 'navigate' ? caches.match('/offline.html') : undefined))
     )
   );
 });
