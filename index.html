@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KidVibers - Learn to Code Like a Game</title>
   <meta name="description" content="A Duolingo-style coding app for kids 6-16. Explore worlds, beat boss battles, earn rewards, and learn to code with a friendly AI buddy. Safe and ad-free." />
-  <meta name="theme-color" content="#0c0a18" />
+  <meta name="theme-color" content="#000000" />
 
   <!-- App icons / PWA -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -148,7 +148,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div style="margin-top:14px;">
         <a href="#" onclick="openJoinSession();return false;" data-i18n="heroJoin"
-           style="display:inline-flex;align-items:center;gap:8px;background:rgba(21,128,61,0.18);border:1px solid rgba(34,197,94,0.5);color:#86efac;font-weight:800;font-size:0.9rem;padding:10px 18px;border-radius:50px;text-decoration:none;">
+           style="display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--purple-mid);color:#fff;font-weight:800;font-size:0.9rem;padding:10px 18px;border-radius:50px;text-decoration:none;">
           🎟️ At a library or class? Join a session with a code →
         </a>
       </div>
@@ -156,7 +156,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
            when it ends, this one asks a teacher for a real account that keeps your progress. -->
       <div style="margin-top:10px;">
         <a href="#" onclick="openClassJoin();return false;"
-           style="display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,0.18);border:1px solid rgba(167,139,250,0.5);color:#c4b5fd;font-weight:800;font-size:0.9rem;padding:10px 18px;border-radius:50px;text-decoration:none;text-align:center;text-wrap:balance;">
+           style="display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--purple-mid);color:#fff;font-weight:800;font-size:0.9rem;padding:10px 18px;border-radius:50px;text-decoration:none;text-align:center;text-wrap:balance;">
           🎓 Got a class code from your teacher? Join their class&nbsp;→
         </a>
       </div>
@@ -219,7 +219,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="features-grid">
 
         <div class="feature-card">
-          <div class="feature-icon" style="background:#ede9fe;">🧩</div>
+          <div class="feature-icon" style="background:#f5f8fb;">🧩</div>
           <h3>Drag-and-Drop Coding</h3>
           <p>Start with visual blocks before typing a single line of code. Perfect for ages 6+.</p>
         </div>
@@ -249,7 +249,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
 
         <div class="feature-card">
-          <div class="feature-icon" style="background:#fce7f3;">🌍</div>
+          <div class="feature-icon" style="background:#e4eef6;">🌍</div>
           <h3>Build Real Projects</h3>
           <p>Kids make actual games, animations, and websites - not just exercises. Real results, real pride.</p>
         </div>
@@ -353,7 +353,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="section-sub">Every lesson leads toward a real creation. Not homework - actual cool projects.</p>
       <div class="projects-grid">
 
-        <div class="project-card" style="--card-color: #7c3aed;">
+        <div class="project-card" style="--card-color: #177cba;">
           <div class="project-emoji">🎮</div>
           <h3>Mini Games</h3>
           <p>Build platformers, quizzes, and arcade games using drag-and-drop or Python.</p>
@@ -388,7 +388,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="project-tag">Ages 10+</span>
         </div>
 
-        <div class="project-card" style="--card-color: #db2777;">
+        <div class="project-card" style="--card-color: #177cba;">
           <div class="project-emoji">🎨</div>
           <h3>Digital Art</h3>
           <p>Use code to create generative art, patterns, and interactive drawings.</p>
@@ -521,7 +521,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div style="font-size:1.7rem;font-weight:900;">$0<span style="font-size:0.7rem;color:var(--text-dim);font-weight:700;">/mo</span></div>
         </div>
         <div style="background:var(--surface);border:2px solid var(--purple);border-radius:14px;padding:16px 22px;min-width:130px;position:relative;">
-          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple-mid,#7c3aed),var(--pink,#db2777));color:#fff;font-size:0.6rem;font-weight:900;padding:3px 10px;border-radius:50px;white-space:nowrap;">MOST POPULAR</div>
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple-mid,#177cba),var(--pink,#177cba));color:#fff;font-size:0.6rem;font-weight:900;padding:3px 10px;border-radius:50px;white-space:nowrap;">MOST POPULAR</div>
           <div style="font-weight:900;color:var(--purple);text-transform:uppercase;font-size:0.74rem;letter-spacing:0.05em;">Pro</div>
           <div style="font-size:1.7rem;font-weight:900;">$0<span style="font-size:0.7rem;color:var(--text-dim);font-weight:700;">/mo</span></div>
         </div>
@@ -557,7 +557,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <!-- District Plan -->
         <div style="background:var(--surface);border:2px solid var(--purple);border-radius:var(--radius);padding:28px;text-align:left;display:flex;flex-direction:column;position:relative;">
-          <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple-mid,#7c3aed),var(--pink,#db2777));color:#fff;font-size:0.66rem;font-weight:900;padding:4px 12px;border-radius:50px;white-space:nowrap;">BEST FOR DISTRICTS &amp; LIBRARIES</div>
+          <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple-mid,#177cba),var(--pink,#177cba));color:#fff;font-size:0.66rem;font-weight:900;padding:4px 12px;border-radius:50px;white-space:nowrap;">BEST FOR DISTRICTS &amp; LIBRARIES</div>
           <div style="font-size:2.2rem;">🏛️</div>
           <h3 style="font-size:1.3rem;font-weight:900;margin:6px 0;">District Plan</h3>
           <div style="font-size:2.2rem;font-weight:900;color:var(--purple);">Free<span style="font-size:1rem;color:var(--text-dim);font-weight:700;"> · unlimited students</span></div>
@@ -572,16 +572,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="mailto:support@kidvibers.com?subject=Library Partnership - KidVibers" style="display:block;text-align:center;margin-top:10px;font-size:0.85rem;font-weight:800;color:var(--purple);">📧 Library? Contact us for a custom plan →</a>
         </div>
       </div>
-      <div style="background:linear-gradient(135deg,#2e1457,#4c1d95);border:1px solid var(--border-bright);border-radius:14px;padding:20px 24px;max-width:760px;margin:20px auto 0;text-align:center;">
+      <div style="background:linear-gradient(135deg,#151c2a,#1e5a85);border:1px solid var(--border-bright);border-radius:14px;padding:20px 24px;max-width:760px;margin:20px auto 0;text-align:center;">
         <div style="font-weight:900;font-size:1.1rem;margin-bottom:4px;">🏫 Not sure which plan? Want to talk to a human first?</div>
-        <p style="color:#d6c9ff;font-size:0.9rem;margin-bottom:14px;">Tell us about your school, district, or library and we'll send a custom quote within one business day.</p>
+        <p style="color:#e4eef6;font-size:0.9rem;margin-bottom:14px;">Tell us about your school, district, or library and we'll send a custom quote within one business day.</p>
         <a href="quote.html" class="btn btn-primary btn-lg">📋 Get a Quote →</a>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.82rem;color:var(--text-dim);max-width:760px;margin:16px auto 0;">💳 You subscribe first - your account activates and you can add &amp; manage students right after payment.</div>
       <p class="signup-fine" style="margin-top:14px;">Just one classroom? <a href="#" onclick="openTeacherSignup();return false;">Create a Teacher account</a> instead (free, unlimited students).</p>
       <div style="margin-top:20px;display:flex;justify-content:center;">
         <a href="https://join.slack.com/t/kidviberscommunity/shared_invite/zt-42c5812o4-fYR6zj_0_sxYcGNvcdM~4w" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border-bright);border-radius:50px;padding:12px 22px;font-weight:800;font-size:0.95rem;color:var(--text);text-decoration:none;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#E01E5A"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#177cba"/></svg>
           Join the KidVibers Educator Community on Slack
         </a>
       </div>
@@ -610,7 +610,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
 
-        <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(124,58,237,0.08));border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
+        <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(23,124,186,0.08));border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
           <span style="font-size:1.8rem;flex-shrink:0;">🌐</span>
           <div>
             <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#22d3ee;margin-bottom:4px;">New in v1.9</div>
@@ -619,7 +619,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
 
-        <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(124,58,237,0.08));border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
+        <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(23,124,186,0.08));border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
           <span style="font-size:1.8rem;flex-shrink:0;">🔥</span>
           <div>
             <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#22d3ee;margin-bottom:4px;">New in v1.9</div>
@@ -766,7 +766,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <style>
     .auth-tabs { display:flex; gap:8px; padding:14px 24px 0; }
     .auth-tab { flex:1; padding:11px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); font-family:inherit; font-weight:800; font-size:0.95rem; border-radius:12px; cursor:pointer; }
-    .auth-tab.active { background:linear-gradient(135deg,#7c3aed,#db2777); color:#fff; border-color:transparent; }
+    .auth-tab.active { background:linear-gradient(135deg,#177cba,#177cba); color:#fff; border-color:transparent; }
   </style>
   <div class="modal-overlay hidden" id="loginModal">
     <div class="modal" style="max-width:440px;">
@@ -887,7 +887,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="modal-close" onclick="closeParentSignup()">✕</button>
       </div>
       <form style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:14px;" onsubmit="handleParentSignup(event)">
-        <div id="parentLinkNote" class="hidden" style="background:var(--purple-light);border:1px solid var(--border-bright);border-radius:10px;padding:10px 14px;font-size:0.85rem;color:#c4b5fd;font-weight:700;"></div>
+        <div id="parentLinkNote" class="hidden" style="background:var(--purple-light);border:1px solid var(--border-bright);border-radius:10px;padding:10px 14px;font-size:0.85rem;color:#5fb4e6;font-weight:700;"></div>
         <input type="text" id="pName" placeholder="Your name" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
         <input type="email" id="pEmail" placeholder="Your email" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
         <input type="text" id="pUsername" placeholder="Choose a username" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
@@ -1020,7 +1020,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div style="padding:8px 24px 26px;">
         <div id="quizProgress" style="height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden;margin:10px 0 18px;">
-          <div id="quizBar" style="height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .25s;"></div>
+          <div id="quizBar" style="height:100%;width:0%;background:linear-gradient(90deg,#177cba,#177cba);transition:width .25s;"></div>
         </div>
         <div id="quizBody"></div>
       </div>
@@ -1035,9 +1035,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div style="flex:1;"><div class="chat-name">Invite Your Parent</div><div class="chat-status">Connect a grown-up to your account</div></div>
       </div>
       <div style="padding:22px 24px 26px;text-align:center;">
-        <div id="inviteApproveBlock" style="display:none;background:linear-gradient(135deg,#2e1457,#4c1d95 60%,#6d28d9);border:1px solid var(--border-bright);border-radius:12px;padding:16px;margin-bottom:18px;">
+        <div id="inviteApproveBlock" style="display:none;background:linear-gradient(135deg,#151c2a,#1e5a85 60%,#177cba);border:1px solid var(--border-bright);border-radius:12px;padding:16px;margin-bottom:18px;">
           <p style="font-weight:800;margin-bottom:4px;">👨‍👩‍👧 Is a parent or guardian with you right now?</p>
-          <p style="color:#e6dcff;font-size:0.85rem;margin-bottom:12px;">They can approve your account in 30 seconds on this device - no email needed.</p>
+          <p style="color:#e4eef6;font-size:0.85rem;margin-bottom:12px;">They can approve your account in 30 seconds on this device - no email needed.</p>
           <button class="btn btn-primary btn-full" onclick="approveOnDevice()">Yes - approve on this device ✅</button>
         </div>
         <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:16px;">Or scan this QR code (a parent can scan it with their phone) so your parent can make their own account and connect to yours.</p>
@@ -1078,16 +1078,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <!-- ✨ What's New popup -->
-  <div id="whatsNew" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(8,6,18,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
-    <div style="max-width:460px;width:100%;background:linear-gradient(160deg,#1e1040,#171327);border:1px solid var(--border-bright);border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto;">
+  <div id="whatsNew" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
+    <div style="max-width:460px;width:100%;background:linear-gradient(160deg,#0e131d,#0e131d);border:1px solid var(--border-bright);border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
         <span style="font-size:1.8rem;">✨</span>
         <h2 style="font-size:1.4rem;font-weight:900;color:#fff;margin:0;flex:1;">What's New</h2>
-        <span id="wnVersion" style="font-size:0.72rem;font-weight:900;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:3px 10px;border-radius:50px;">v1.5</span>
+        <span id="wnVersion" style="font-size:0.72rem;font-weight:900;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;padding:3px 10px;border-radius:50px;">v1.5</span>
       </div>
       <p style="color:var(--text-dim);font-size:0.88rem;margin:0 0 16px;">Here's the latest on KidVibers 🚀</p>
       <ul id="wnList" style="list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:12px;"></ul>
-      <button onclick="closeWhatsNew()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;">Let's go! 🎉</button>
+      <button onclick="closeWhatsNew()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;">Let's go! 🎉</button>
       <div style="text-align:center;margin-top:12px;"><a href="whats-new.html" onclick="closeWhatsNew()" style="color:var(--text-dim);font-size:0.82rem;font-weight:700;text-decoration:none;">📋 See full changelog →</a></div>
     </div>
   </div>
@@ -1112,7 +1112,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!ov) {
         ov = document.createElement('div');
         ov.id = 'joinSessModal';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(8,6,18,0.88);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.88);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;';
         ov.innerHTML = `
           <div style="max-width:400px;width:100%;margin-top:8vh;background:linear-gradient(160deg,#0f3d2e,#15803d);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:28px 26px;color:#fff;font-family:Nunito,system-ui,sans-serif;">
             <div style="font-size:2rem;text-align:center;">🎟️</div>

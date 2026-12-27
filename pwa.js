@@ -18,7 +18,7 @@
   if (!document.querySelector('link[rel="manifest"]')) addLink('manifest', '/manifest.json');
   addLink('icon', '/favicon.svg', { type: 'image/svg+xml' });
   addLink('apple-touch-icon', '/apple-touch-icon.png');
-  addMeta('theme-color', '#0c0a18');
+  addMeta('theme-color', '#000000');
   addMeta('apple-mobile-web-app-capable', 'yes');
   addMeta('apple-mobile-web-app-status-bar-style', 'black-translucent');
   addMeta('apple-mobile-web-app-title', 'KidVibers');
@@ -91,14 +91,14 @@
     if (document.getElementById('c4kInstallBar')) return;
     var bar = document.createElement('div');
     bar.id = 'c4kInstallBar';
-    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9990;background:#1a1730;border-top:1px solid rgba(167,139,250,0.4);' +
+    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9990;background:#0e131d;border-top:1px solid rgba(95,180,230,0.4);' +
       "padding:12px 16px;display:flex;align-items:center;gap:12px;font-family:'Nunito',sans-serif;box-shadow:0 -4px 20px rgba(0,0,0,0.4);";
     bar.innerHTML =
       '<span style="font-size:1.6rem;">🚀</span>' +
       '<div style="flex:1;"><div style="font-weight:900;color:#fff;font-size:0.95rem;">Add KidVibers to your home screen</div>' +
-        '<div style="color:#a5a0c0;font-size:0.8rem;">Works like an app — fast, offline, no browser bar</div></div>' +
-      '<button id="c4kInstallBtn" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;border-radius:50px;padding:9px 18px;font-weight:900;cursor:pointer;font-size:0.85rem;white-space:nowrap;font-family:inherit;">Install</button>' +
-      '<button id="c4kInstallX" style="background:none;border:none;color:#6f6890;cursor:pointer;font-size:1.2rem;padding:4px 8px;">✕</button>';
+        '<div style="color:#a0aec0;font-size:0.8rem;">Works like an app — fast, offline, no browser bar</div></div>' +
+      '<button id="c4kInstallBtn" style="background:linear-gradient(135deg,#177cba,#177cba);color:#fff;border:none;border-radius:50px;padding:9px 18px;font-weight:900;cursor:pointer;font-size:0.85rem;white-space:nowrap;font-family:inherit;">Install</button>' +
+      '<button id="c4kInstallX" style="background:none;border:none;color:#687a90;cursor:pointer;font-size:1.2rem;padding:4px 8px;">✕</button>';
     document.body.appendChild(bar);
     document.getElementById('c4kInstallBtn').onclick = function () {
       if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.then(function() { bar.remove(); }); }
@@ -135,14 +135,14 @@
     if (document.getElementById('c4kNotifBar') || document.getElementById('c4kInstallBar')) return;
     var bar = document.createElement('div');
     bar.id = 'c4kNotifBar';
-    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9990;background:#1a1730;border-top:1px solid rgba(167,139,250,0.4);' +
+    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9990;background:#0e131d;border-top:1px solid rgba(95,180,230,0.4);' +
       "padding:12px 16px;display:flex;align-items:center;gap:12px;font-family:'Nunito',sans-serif;box-shadow:0 -4px 20px rgba(0,0,0,0.4);flex-wrap:wrap;";
     bar.innerHTML =
       '<span style="font-size:1.6rem;">🔔</span>' +
       '<div style="flex:1;min-width:180px;"><div style="font-weight:900;color:#fff;font-size:0.95rem;">Turn on notifications?</div>' +
-        '<div style="color:#a5a0c0;font-size:0.8rem;">A gentle nudge if a day goes by without coding — nothing spammy.</div></div>' +
-      '<button id="c4kNotifYes" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;border-radius:50px;padding:9px 18px;font-weight:900;cursor:pointer;font-size:0.85rem;white-space:nowrap;font-family:inherit;">Turn on</button>' +
-      '<button id="c4kNotifNo" style="background:none;border:none;color:#6f6890;cursor:pointer;font-size:0.85rem;font-weight:800;padding:4px 8px;font-family:inherit;">Not now</button>';
+        '<div style="color:#a0aec0;font-size:0.8rem;">A gentle nudge if a day goes by without coding — nothing spammy.</div></div>' +
+      '<button id="c4kNotifYes" style="background:linear-gradient(135deg,#177cba,#177cba);color:#fff;border:none;border-radius:50px;padding:9px 18px;font-weight:900;cursor:pointer;font-size:0.85rem;white-space:nowrap;font-family:inherit;">Turn on</button>' +
+      '<button id="c4kNotifNo" style="background:none;border:none;color:#687a90;cursor:pointer;font-size:0.85rem;font-weight:800;padding:4px 8px;font-family:inherit;">Not now</button>';
     document.body.appendChild(bar);
     document.getElementById('c4kNotifYes').onclick = async function () {
       var btn = document.getElementById('c4kNotifYes');

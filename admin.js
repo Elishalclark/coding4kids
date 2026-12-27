@@ -281,7 +281,7 @@ KidVibers · kidvibers.com`
       const today = new Date().toISOString().slice(0, 10);
 
       const S = { new: ['Not contacted', '#f59e0b'], emailed: ['Emailed', '#60a5fa'], replied: ['Replied', '#5ad17e'],
-                  meeting: ['Meeting', '#a78bfa'], partnered: ['Partnered', '#22c55e'], declined: ['Declined', '#8b84a8'] };
+                  meeting: ['Meeting', '#5fb4e6'], partnered: ['Partnered', '#22c55e'], declined: ['Declined', '#8494a8'] };
       const T = { homeschool: '🏠', coop: '👨‍👩‍👧', library: '📚', afterschool: '🌇', school: '🏫' };
 
       setText('orStatTotal', OR_LIST.length);
@@ -630,7 +630,7 @@ KidVibers · kidvibers.com`
         el.innerHTML = data.messages.map(m => `
           <div style="align-self:${m.mine ? 'flex-end' : 'flex-start'};max-width:80%;">
             <div style="font-size:0.7rem;color:var(--text-dim);margin-bottom:2px;${m.mine ? 'text-align:right;' : ''}">${C4K.esc(m.name || m.username)} · ${m.role === 'super_admin' ? '👑 ' : ''}${m.at}</div>
-            <div style="background:${m.mine ? 'linear-gradient(135deg,#7c3aed,#db2777)' : 'var(--surface)'};color:${m.mine ? '#fff' : 'var(--text)'};border:1px solid var(--border);padding:8px 12px;border-radius:12px;font-size:0.88rem;white-space:pre-wrap;word-break:break-word;">${C4K.esc(m.body)}</div>
+            <div style="background:${m.mine ? 'linear-gradient(135deg,#177cba,#177cba)' : 'var(--surface)'};color:${m.mine ? '#fff' : 'var(--text)'};border:1px solid var(--border);padding:8px 12px;border-radius:12px;font-size:0.88rem;white-space:pre-wrap;word-break:break-word;">${C4K.esc(m.body)}</div>
           </div>`).join('');
         if (wasAtBottom) el.scrollTop = el.scrollHeight;
       };
@@ -653,7 +653,7 @@ KidVibers · kidvibers.com`
         el.innerHTML = (lData.messages || []).map(m => `
           <div style="align-self:${m.mine ? 'flex-end' : 'flex-start'};max-width:80%;">
             <div style="font-size:0.7rem;color:var(--text-dim);margin-bottom:2px;${m.mine ? 'text-align:right;' : ''}">${C4K.esc(m.name || m.username)} · ${m.role === 'super_admin' ? '👑 ' : ''}${m.at}</div>
-            <div style="background:${m.mine ? 'linear-gradient(135deg,#7c3aed,#db2777)' : 'var(--surface)'};color:${m.mine ? '#fff' : 'var(--text)'};border:1px solid var(--border);padding:8px 12px;border-radius:12px;font-size:0.88rem;white-space:pre-wrap;word-break:break-word;">${C4K.esc(m.body)}</div>
+            <div style="background:${m.mine ? 'linear-gradient(135deg,#177cba,#177cba)' : 'var(--surface)'};color:${m.mine ? '#fff' : 'var(--text)'};border:1px solid var(--border);padding:8px 12px;border-radius:12px;font-size:0.88rem;white-space:pre-wrap;word-break:break-word;">${C4K.esc(m.body)}</div>
           </div>`).join('');
         el.scrollTop = el.scrollHeight;
       }
@@ -811,7 +811,7 @@ KidVibers · kidvibers.com`
         const bdEl = document.getElementById('breakdownRows');
         if (bdEl) bdEl.innerHTML = bdDefs.map(([label, n]) =>
           `<tr><td><strong>${label}</strong></td><td style="font-weight:900;">${n}</td>
-             <td style="width:110px;"><div style="height:7px;background:var(--surface-2);border-radius:50px;overflow:hidden;"><div style="height:100%;width:${Math.round(n / bdTotal * 100)}%;background:linear-gradient(90deg,#7c3aed,#db2777);"></div></div></td></tr>`).join('');
+             <td style="width:110px;"><div style="height:7px;background:var(--surface-2);border-radius:50px;overflow:hidden;"><div style="height:100%;width:${Math.round(n / bdTotal * 100)}%;background:linear-gradient(90deg,#177cba,#177cba);"></div></div></td></tr>`).join('');
       } else {
         // Plain admin: no individual account data fetched or shown at all — pointing at the two
         // things that ARE available instead: aggregate Analytics, and the Preview Dashboards
@@ -1149,7 +1149,7 @@ KidVibers · kidvibers.com`
       const chart = document.getElementById('revChart');
       if (!hist.length) { chart.innerHTML = '<div style="color:var(--text-faint);font-size:0.8rem;">No weekly snapshots yet — the first is taken next Monday.</div>'; return; }
       const max = Math.max(1, ...hist.map(h => h.mrr));
-      chart.innerHTML = hist.map(h => `<div title="${h.at}: $${h.mrr}" style="flex:1;background:linear-gradient(180deg,#7c3aed,#db2777);border-radius:3px 3px 0 0;min-width:6px;height:${Math.max(4, Math.round((h.mrr / max) * 60))}px;"></div>`).join('');
+      chart.innerHTML = hist.map(h => `<div title="${h.at}: $${h.mrr}" style="flex:1;background:linear-gradient(180deg,#177cba,#177cba);border-radius:3px 3px 0 0;min-width:6px;height:${Math.max(4, Math.round((h.mrr / max) * 60))}px;"></div>`).join('');
     }
     async function cancelSubscription() {
       const userId = parseInt(document.getElementById('cancelSubUserId').value, 10);
@@ -1546,7 +1546,7 @@ KidVibers · kidvibers.com`
       if (!host) return;
       const cohorts = (ok && data.cohorts) || [];
       if (!cohorts.length) { host.innerHTML = '<div style="color:var(--text-faint);font-size:0.85rem;">Not enough signup history yet.</div>'; return; }
-      const heat = pct => pct >= 60 ? '#15803d' : pct >= 35 ? '#a16207' : pct >= 15 ? '#7c3aed33' : 'var(--surface-2)';
+      const heat = pct => pct >= 60 ? '#15803d' : pct >= 35 ? '#a16207' : pct >= 15 ? '#177cba33' : 'var(--surface-2)';
       const heatTxt = pct => pct >= 35 ? '#fff' : 'var(--text-dim)';
       const maxCols = Math.max(...cohorts.map(c => c.retention.length));
       const header = ['Cohort', 'Kids', ...Array.from({length: maxCols}, (_, i) => `Wk ${i}`)];
@@ -2124,7 +2124,7 @@ KidVibers · kidvibers.com`
       document.getElementById('anChart').innerHTML = days.map(d => `
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;" title="${d.day}: ${d.count} signups">
           <div style="font-size:0.6rem;font-weight:800;color:var(--text-dim);">${d.count || ''}</div>
-          <div style="width:100%;max-width:18px;height:${Math.round(d.count / max * 56)}px;min-height:${d.count?3:0}px;background:linear-gradient(180deg,#7c3aed,#db2777);border-radius:3px 3px 0 0;"></div>
+          <div style="width:100%;max-width:18px;height:${Math.round(d.count / max * 56)}px;min-height:${d.count?3:0}px;background:linear-gradient(180deg,#177cba,#177cba);border-radius:3px 3px 0 0;"></div>
           <div style="font-size:0.55rem;color:var(--text-faint);">${d.day.split('-')[1]}</div>
         </div>`).join('');
       // weekly chart
@@ -2142,18 +2142,18 @@ KidVibers · kidvibers.com`
       document.getElementById('anTopLessons').innerHTML = top.length ? top.map(t => `
         <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
           <div style="flex:1;font-weight:700;">${C4K.esc(t.title)}</div>
-          <div style="width:120px;height:8px;background:var(--surface);border-radius:50px;overflow:hidden;"><div style="height:100%;width:${Math.round(t.count/tmax*100)}%;background:linear-gradient(90deg,#7c3aed,#db2777);"></div></div>
+          <div style="width:120px;height:8px;background:var(--surface);border-radius:50px;overflow:hidden;"><div style="height:100%;width:${Math.round(t.count/tmax*100)}%;background:linear-gradient(90deg,#177cba,#177cba);"></div></div>
           <div style="width:36px;text-align:right;font-weight:800;color:var(--text-dim);">${t.count}</div>
         </div>`).join('') : '<div style="color:var(--text-faint);font-size:0.85rem;">No lesson completions yet.</div>';
       // plan breakdown (previously computed by the backend but never shown)
       const pb = data.planBreakdown || {};
       const planEntries = Object.entries(pb).sort((a, b) => b[1] - a[1]);
       const pmax = Math.max(1, ...planEntries.map(([, n]) => n));
-      const PLAN_COLOR = { free: '#64748b', trial: '#f59e0b', pro: '#7c3aed', family: '#db2777' };
+      const PLAN_COLOR = { free: '#64748b', trial: '#f59e0b', pro: '#177cba', family: '#177cba' };
       document.getElementById('anPlanChart').innerHTML = planEntries.length ? planEntries.map(([plan, n]) => `
         <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
           <div style="width:70px;font-weight:700;text-transform:capitalize;">${C4K.esc(plan)}</div>
-          <div style="width:150px;height:8px;background:var(--surface);border-radius:50px;overflow:hidden;"><div style="height:100%;width:${Math.round(n/pmax*100)}%;background:${PLAN_COLOR[plan]||'#7c3aed'};"></div></div>
+          <div style="width:150px;height:8px;background:var(--surface);border-radius:50px;overflow:hidden;"><div style="height:100%;width:${Math.round(n/pmax*100)}%;background:${PLAN_COLOR[plan]||'#177cba'};"></div></div>
           <div style="width:36px;text-align:right;font-weight:800;color:var(--text-dim);">${n}</div>
         </div>`).join('') : '<div style="color:var(--text-faint);font-size:0.85rem;">No kids yet.</div>';
     }

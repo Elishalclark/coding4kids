@@ -2,7 +2,7 @@
   "appId": "com.kidvibers.app",
   "appName": "KidVibers",
   "webDir": "app-shell",
-  "backgroundColor": "#0c0a18",
+  "backgroundColor": "#000000",
   "server": {
     "url": "https://kidvibers.com",
     "androidScheme": "https",
@@ -11,10 +11,10 @@
   },
   "ios": {
     "contentInset": "always",
-    "backgroundColor": "#0c0a18"
+    "backgroundColor": "#000000"
   },
   "android": {
-    "backgroundColor": "#0c0a18"
+    "backgroundColor": "#000000"
   },
   "plugins": {
     "Keyboard": {
@@ -25,7 +25,7 @@
       "showSpinner": true,
       "iosSpinnerStyle": "large",
       "spinnerColor": "#ffffff",
-      "backgroundColor": "#0c0a18"
+      "backgroundColor": "#000000"
     }
   }
 }
