@@ -590,7 +590,10 @@ async function handleParentSignup(e) {
     linkToken: parentLinkToken || undefined
   };
   const { ok, data } = await C4K.parentSignup(payload);
-  if (ok) { closeParentSignup(); window.location.href = 'parent.html'; }
+  if (ok) {
+    if (data.pendingApproval) alert('One more step: to approve your child, open the approval email sent to the parent address they signed up with.');
+    closeParentSignup(); window.location.href = 'parent.html';
+  }
   else document.getElementById('parentError').textContent = '❌ ' + (data.error || 'Could not create account.');
 }
 document.getElementById('parentModal')?.addEventListener('click', (e) => {

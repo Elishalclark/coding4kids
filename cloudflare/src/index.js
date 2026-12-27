@@ -65,6 +65,10 @@ function cleanName(s) { return (s || "").replace(/[<>"'`&]/g, "").trim(); }
 // Escape untrusted text before embedding it in email/notification HTML.
 function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
+// One rule for every address we store: a normal-looking email with no characters that could
+// turn it into markup where an admin or family page shows it.
+function validEmail(s) { return /^[^\s@<>"`\\(),;:]+@[^\s@<>"'`\\(),;:]+\.[^\s@<>"'`\\(),;:]+$/.test(s || "") && s.length <= 254; }
+
 // ── Kid-safety content filter ──
 // Anything a kid types that a teacher/parent might see (project titles, help notes) is
 // screened for profanity/slurs and for personal info (phone/email/address) — kids shouldn't
@@ -97,12 +101,27 @@ function deleet(s) {
   return s.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a")
     .replace(/5/g, "s").replace(/7/g, "t").replace(/@/g, "a").replace(/\$/g, "s");
 }
+// Words that also sit inside ordinary ones ("grape", "Essex", "computadora") only count when
+// they are the whole word. The rest count anywhere inside a word.
+const WHOLE_WORD_ONLY = new Set(["rape", "sex", "puta", "puto", "nude", "dick", "piss", "kys", "perra", "polla", "zorra", "cunt", "retard", "idiota"]);
+function hasBadWord(low) {
+  // Join letters typed one at a time ("f u c k", "s.h.i.t") back into a word, then check word
+  // by word, so two harmless words side by side ("this hit") can't form a bad one.
+  const joined = low.replace(/(?<![\p{L}\p{N}@$!])(?:[\p{L}\p{N}@$!][ ._*-]+){2,}[\p{L}\p{N}@$!](?![\p{L}\p{N}@$!])/gu, (m) => m.replace(/[ ._*-]/g, ""));
+  for (const raw of joined.split(/[\s_.,;:?()"'\/\\-]+/)) {
+    // "!" standing in for "i" only counts inside a word, so "sex!" is still "sex".
+    const word = deleet(raw.replace(/!+$/, "").replace(/!/g, "i")).replace(/[^\p{L}]/gu, "");
+    if (!word) continue;
+    for (const w of BAD_WORDS) {
+      if (WHOLE_WORD_ONLY.has(w) ? word === w || word === w + "s" : word.includes(w)) return true;
+    }
+  }
+  return false;
+}
 function contentIssue(text) {
   const t = (text || "").toString();
   const low = t.toLowerCase();
-  const deleeted = deleet(low);
-  const squashed = deleeted.replace(/[^a-z]/g, "");
-  for (const w of BAD_WORDS) { if (squashed.includes(w) || low.includes(w)) return "Let's keep it kind and clean. 🙂"; }
+  if (hasBadWord(low)) return "Let's keep it kind and clean. 🙂";
   if (/(\+?\d[\s().-]?){10,}/.test(t)) return "Please don't share phone numbers — keep personal info private. 🔒";
   if (/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(t)) return "Please don't share email addresses — keep personal info private. 🔒";
   if (/\b\d{1,5}\s+[a-z].{0,20}\b(street|st|avenue|ave|road|rd|drive|dr|lane|ln|blvd|court|ct)\b/i.test(low)) return "Please don't share your address — keep personal info private. 🔒";
@@ -246,6 +265,9 @@ async function verifyPassword(password, saltHex, expected) {
 }
 
 // ───────────────────────── responses ─────────────────────────
+// Columns that let someone sign in or act as an account. They never leave in an export.
+const SECRET_COLUMNS = ["password_hash", "salt", "reset_token", "reset_expires", "consent_token", "consent_confirm_token", "link_token", "card_token"];
+function withoutSecrets(row) { const out = { ...row }; for (const c of SECRET_COLUMNS) delete out[c]; return out; }
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -487,7 +509,7 @@ function scheduleAllows(schedule) {
   try {
     const now = new Date();
     const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false,
+      timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
     });
     const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
     const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -791,7 +813,7 @@ async function apiLogin(env, request, data, allow) {
   // yet — email a 6-digit code and make them confirm it. Opt-in per account, so default logins
   // are never affected (and nobody can get locked out unless they choose to enable it).
   if (STAFF_2FA_ROLES.includes(row.role) && row.parent_email && (await twoFAEnabled(env, row.id))) {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     const challenge = randToken(24);
     await setSetting(env, `2fachal:${challenge}`, { userId: row.id, code, exp: Date.now() + 10 * 60000, tries: 0 });
     await sendEmail(env, row.parent_email, "Your KidVibers login code",
@@ -924,12 +946,12 @@ async function apiSignup(env, request, data) {
   if (ageYears === null || ageYears < 4 || ageYears > 18)
     return json({ error: "Please enter the child's age (between 4 and 18)." }, 400);
   // If a parent email is given, it must look like a real email so consent/notices can be delivered.
-  if (email && !/^\S+@\S+\.\S+$/.test(email))
+  if (email && !validEmail(email))
     return json({ error: "Please enter a valid parent email address." }, 400);
   // A child's email is now required at signup.
   if (!kidEmail)
     return json({ error: "A child's email is required." }, 400);
-  if (!/^\S+@\S+\.\S+$/.test(kidEmail))
+  if (!validEmail(kidEmail))
     return json({ error: "Please enter a valid email address for the child." }, 400);
   // A parent email is still required so we can notify the parent and let them manage/withdraw.
   if (!email)
@@ -1201,6 +1223,7 @@ async function apiCountAttempt(env, request, data) {
 // A couple of games are a Pro perk, same tier as Byte/AI — kept in one place so both the
 // scoring endpoint (real enforcement) and the arcade listing (the badge/upsell) agree.
 const PRO_ONLY_GAMES = ["syntax", "trivia", "loops", "errordetective", "functions", "speedcoder"];
+const GAME_IDS = ["bugzapper", "codeblitz", "errordetective", "functions", "loops", "match", "numberninja", "output", "speedcoder", "syntax", "trivia", "webwizard"];
 async function apiGameScore(env, request, data) {
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "not logged in" }, 401);
@@ -1211,7 +1234,8 @@ async function apiGameScore(env, request, data) {
   }
   if (!consentOk(u)) return json({ error: "A parent must approve this account first." }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
-  const game = (data.game || "").trim().slice(0, 30) || "game";
+  const game = String(data.game || "").trim();
+  if (!GAME_IDS.includes(game)) return json({ error: "Unknown game." }, 400);
   if (PRO_ONLY_GAMES.includes(game) && !["pro", "family"].includes(effectivePlan(u)))
     return json({ error: "This game is a Pro perk. Upgrade to play!", locked: true }, 403);
   const xp = Math.max(0, Math.min(50, parseInt(data.xp, 10) || 0)); // cap at 50 tokens
@@ -1220,9 +1244,12 @@ async function apiGameScore(env, request, data) {
   const already = await env.DB.prepare("SELECT 1 FROM lessons_daily WHERE user_id=? AND day=?").bind(u.id, `${todayStr()}-${key}`).first();
   let awarded = 0;
   if (!already && xp > 0) {
-    awarded = xp;
-    await env.DB.prepare("UPDATE users SET tokens = COALESCE(tokens,0) + ? WHERE id=?").bind(awarded, u.id).run();
-    await env.DB.prepare("INSERT OR IGNORE INTO lessons_daily (user_id,day,count) VALUES (?,?,1)").bind(u.id, `${todayStr()}-${key}`).run();
+    // Claim today's slot first: of two requests arriving together, only one inserts the row.
+    const claim = await env.DB.prepare("INSERT OR IGNORE INTO lessons_daily (user_id,day,count) VALUES (?,?,1)").bind(u.id, `${todayStr()}-${key}`).run();
+    if (claim.meta.changes) {
+      awarded = xp;
+      await env.DB.prepare("UPDATE users SET tokens = COALESCE(tokens,0) + ? WHERE id=?").bind(awarded, u.id).run();
+    }
   }
   const tok = (await env.DB.prepare("SELECT tokens FROM users WHERE id=?").bind(u.id).first()).tokens;
   return json({ ok: true, tokensAwarded: awarded, tokens: tok, alreadyPlayedToday: !!already });
@@ -1713,7 +1740,11 @@ async function apiShopBuy(env, request, data) {
   const price = item.price || 0;
   if (pu.tokens < price) return json({ error: `Not enough tokens - you need ${price} 🪙` }, 400);
   const owned = [...pu.ownedItems, itemId];
-  await env.DB.prepare("UPDATE users SET tokens = tokens - ?, owned_items=? WHERE id=?").bind(price, JSON.stringify(owned), u.id).run();
+  // Only if the balance and inventory are still what was just read, so two quick taps can't
+  // spend the same tokens twice.
+  const paid = await env.DB.prepare("UPDATE users SET tokens = tokens - ?, owned_items=? WHERE id=? AND tokens >= ? AND owned_items IS ?")
+    .bind(price, JSON.stringify(owned), u.id, price, u.owned_items ?? null).run();
+  if (!paid.meta.changes) return json({ error: "That didn't go through — please try again." }, 409);
   return json({ ok: true, tokens: pu.tokens - price, owned });
 }
 
@@ -2266,31 +2297,47 @@ async function apiParentSignup(env, request, data) {
   const email = (data.email || data.parentEmail || "").trim();
   const err = validateCredentials(name, username, password);
   if (err) return json({ error: err }, 400);
+  if (email && !validEmail(email)) return json({ error: "Please enter a valid email address." }, 400);
   const linkToken = (data.linkToken || "").trim();
   // Family, not free: unlimited AI chats rather than Pro's 100/day, and it's what every kid
   // they add inherits below.
   const r = await createUser(env, { role: "parent", name, username, password, email, age: "", plan: EVERYTHING_FREE ? "family" : "free", trial_ends: null });
   if (r.error) return json({ error: r.error }, r.status || 400);
   await env.DB.prepare("UPDATE users SET family_id=? WHERE id=?").bind(r.uid, r.uid).run();
-  let linked = null;
+  let linked = null, pendingApproval = false;
   if (linkToken) {
-    const kid = await env.DB.prepare("SELECT id,name,username FROM users WHERE link_token=? AND role='kid'").bind(linkToken).first();
+    // The child can see their own link token, so holding it proves nothing about who is signing
+    // up. It connects a family that isn't connected yet, and never approves the account: that
+    // still takes the link emailed to the parent address already on file.
+    const kid = await env.DB.prepare("SELECT * FROM users WHERE link_token=? AND role='kid' AND family_id IS NULL").bind(linkToken).first();
     if (kid) {
-      await env.DB.prepare("UPDATE users SET family_id=?, parent_email=? WHERE id=?").bind(r.uid, email, kid.id).run();
-      await grantConsent(env, kid.id, "parent_account", email);
-      await logConsent(env, kid.id, kid.username, "parent_account", email, "Parent linked the child's account");
+      await env.DB.prepare("UPDATE users SET family_id=? WHERE id=?").bind(r.uid, kid.id).run();
+      if (!consentOk(kid) && kid.parent_email) {
+        pendingApproval = true;
+        let consentToken = kid.consent_token;
+        if (!consentToken) {
+          consentToken = randToken(10);
+          await env.DB.prepare("UPDATE users SET consent_token=? WHERE id=?").bind(consentToken, kid.id).run();
+        }
+        const verifyUrl = `${siteUrl(env, request)}/consent-verify.html?token=${consentToken}`;
+        await sendEmail(env, kid.parent_email, `Approve ${kid.name}'s KidVibers account`,
+          `<p>A family account was just connected to <strong>${escHtml(kid.name)}</strong>. ${escHtml(kid.name)} still needs a parent's approval to start.</p>
+           <p><a href="${verifyUrl}" style="display:inline-block;background:#22c55e;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:800;">✓ Approve ${escHtml(kid.name)}'s account</a></p>
+           <p style="color:#666;font-size:0.9rem;">If you weren't expecting this, you can ignore it — the account stays locked.</p>`);
+      }
+      await logConsent(env, kid.id, kid.username, "family_linked", email, "Family account connected by invite link");
       linked = kid.name;
     }
   }
   const row = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(r.uid).first();
   if (email) {
     const first = name.split(" ")[0] || "there";
-    const welcome = `Hi ${cleanName(first)}, welcome to KidVibers! 🎉 Your Family account is ready.${linked ? ` You're now connected to ${cleanName(linked)}'s account.` : ""} From your Family Dashboard you can add kids, see their progress, approve accounts, and sign them in or out anytime.`;
+    const welcome = `Hi ${cleanName(first)}, welcome to KidVibers! 🎉 Your Family account is ready.${linked ? ` You're now connected to ${cleanName(linked)}'s account.` : ""} From your Family Dashboard you can add kids, see their progress, approve accounts, and sign them in or out anytime.${pendingApproval ? " To approve your child, open the approval email sent to the parent address they signed up with." : ""}`;
     await env.DB.prepare("INSERT INTO messages (to_email,kind,body,created_at) VALUES (?,?,?,?)").bind(email, "welcome", welcome, nowIso()).run();
   }
   const token = await createSession(env, r.uid);
   await notifyAdmin(env, `👨‍👩‍👧 New parent: ${name}`, `👨‍👩‍👧 *New parent signed up!*\n• Name: ${name}\n• Username: @${username}\n• Email: ${email || "none"}${linked ? `\n• Linked to kid: ${linked}` : ""}`);
-  return json({ token, user: await publicUser(env, row), linkedChild: linked });
+  return json({ token, user: await publicUser(env, row), linkedChild: linked, pendingApproval });
 }
 
 async function apiTeacherSignup(env, request, data) {
@@ -2299,6 +2346,7 @@ async function apiTeacherSignup(env, request, data) {
   const school = (data.school || "").trim() || "My Classroom", email = (data.email || "").trim();
   const err = validateCredentials(name, username, password);
   if (err) return json({ error: err }, 400);
+  if (email && !validEmail(email)) return json({ error: "Please enter a valid email address." }, 400);
   // "teacher" rather than "none" so classroom tools are on from the first minute; the student
   // cap that normally separates the teacher/school/district tiers is lifted in teacherPlanCfg.
   const r = await createUser(env, { role: "teacher", name, username, password, email, age: "", plan: EVERYTHING_FREE ? "teacher" : "none", trial_ends: null, school });
@@ -2400,7 +2448,7 @@ async function apiUploadRoster(env, request, data) {
     }
 
     // Auto-generate password if missing
-    const pw = (s.password || "").trim() || Math.random().toString(36).slice(2, 10);
+    const pw = (s.password || "").trim() || randHex(4);
     if (pw.length < 6) { errors.push(`Password too short for ${name}.`); continue; }
 
     const r = await createUser(env, {
@@ -2636,15 +2684,18 @@ async function apiSessionFeed(env, request) {
 // all three stay consistent (this used to be duplicated 3x and each copy was missing `projects`,
 // meaning a guest's saved Vibe Studio work never actually got cleaned up — fixed here for good).
 async function deleteGuestKid(env, kidId) {
-  for (const sql of [
-    "DELETE FROM progress WHERE user_id=?", "DELETE FROM unit_tests WHERE user_id=?",
-    "DELETE FROM sessions WHERE user_id=?", "DELETE FROM chat_usage WHERE user_id=?","DELETE FROM screen_time WHERE user_id=?",
-    "DELETE FROM notices WHERE user_id=?", "DELETE FROM projects WHERE user_id=?",
-    "DELETE FROM messages WHERE child_id=?",
-    "DELETE FROM settings WHERE key=?", "DELETE FROM users WHERE id=?",
-  ]) {
-    await env.DB.prepare(sql).bind(sql.includes("settings") ? `sessionguest:${kidId}` : kidId).run();
+  await deleteUserData(env, kidId);
+}
+
+// Everything stored against one account, then the account. Every delete path goes through here,
+// so a new table only has to be added once.
+async function deleteUserData(env, userId) {
+  for (const table of ["progress", "unit_tests", "sessions", "chat_usage", "screen_time", "notices", "projects", "lessons_daily", "push_subs"]) {
+    await env.DB.prepare(`DELETE FROM ${table} WHERE user_id=?`).bind(userId).run();
   }
+  await env.DB.prepare("DELETE FROM messages WHERE child_id=?").bind(userId).run();
+  await env.DB.prepare("DELETE FROM settings WHERE key=?").bind(`sessionguest:${userId}`).run();
+  await env.DB.prepare("DELETE FROM users WHERE id=?").bind(userId).run();
 }
 
 // Live roster of guests currently in the active session, so the host can see who's in the
@@ -2847,7 +2898,7 @@ async function apiSessionSaveAccount(env, request, data) {
   const parentEmail = (data.parentEmail || "").toString().trim();
   const password = (data.password || "").toString();
   let username = (data.username || "").toString().trim().replace(/[^A-Za-z0-9_]/g, "").slice(0, 20);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) return json({ error: "Please enter a valid parent/guardian email." }, 400);
+  if (!validEmail(parentEmail)) return json({ error: "Please enter a valid parent/guardian email." }, 400);
   if (password.length < 6) return json({ error: "Password must be at least 6 characters." }, 400);
   if (username && username.length < 3) return json({ error: "Username must be at least 3 characters." }, 400);
   // The original join-time nickname already passed this filter — but the username can be
@@ -2906,10 +2957,10 @@ async function apiDailyReward(env, request) {
     const tok = (await env.DB.prepare("SELECT tokens FROM users WHERE id=?").bind(u.id).first()).tokens ?? 0;
     return json({ claimed: false, alreadyToday: true, reward: DAILY_REWARD, tokens: tok });
   }
-  await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)").bind(key, nowIso()).run();
-  await env.DB.prepare("UPDATE users SET tokens = COALESCE(tokens,0) + ? WHERE id=?").bind(DAILY_REWARD, u.id).run();
+  const claim = await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)").bind(key, nowIso()).run();
+  if (claim.meta.changes) await env.DB.prepare("UPDATE users SET tokens = COALESCE(tokens,0) + ? WHERE id=?").bind(DAILY_REWARD, u.id).run();
   const tok = (await env.DB.prepare("SELECT tokens FROM users WHERE id=?").bind(u.id).first()).tokens ?? 0;
-  return json({ claimed: true, alreadyToday: false, reward: DAILY_REWARD, tokens: tok });
+  return json({ claimed: !!claim.meta.changes, alreadyToday: !claim.meta.changes, reward: DAILY_REWARD, tokens: tok });
 }
 
 // Class leaderboard for a KID: ranks only the kids in their own class/family this week —
@@ -3243,8 +3294,7 @@ async function apiBulkStudents(env, request, data) {
     } else if (action === "signout") {
       await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(kid.id).run();
     } else if (action === "delete") {
-      for (const sql of ["DELETE FROM progress WHERE user_id=?","DELETE FROM unit_tests WHERE user_id=?","DELETE FROM sessions WHERE user_id=?","DELETE FROM chat_usage WHERE user_id=?","DELETE FROM screen_time WHERE user_id=?","DELETE FROM messages WHERE child_id=?","DELETE FROM notices WHERE user_id=?","DELETE FROM users WHERE id=?"])
-        await env.DB.prepare(sql).bind(kid.id).run();
+      await deleteUserData(env, kid.id);
     }
     done++;
   }
@@ -3262,9 +3312,7 @@ async function apiParentDeleteKid(env, request, data) {
   }
   const kid = await managedKid(env, u, data.kidId);
   if (!kid) return json({ error: "That kid isn't in your family." }, 403);
-  for (const sql of ["DELETE FROM progress WHERE user_id=?", "DELETE FROM unit_tests WHERE user_id=?", "DELETE FROM sessions WHERE user_id=?",
-    "DELETE FROM chat_usage WHERE user_id=?","DELETE FROM screen_time WHERE user_id=?", "DELETE FROM messages WHERE child_id=?", "DELETE FROM users WHERE id=?"])
-    await env.DB.prepare(sql).bind(kid.id).run();
+  await deleteUserData(env, kid.id);
   await logConsent(env, kid.id, kid.name, "deleted", u.username, "Guardian deleted the child's account & data");
   return json({ ok: true, name: kid.name });
 }
@@ -3290,14 +3338,9 @@ async function apiAccountDeleteSelf(env, request, data) {
     return json({ error: "Re-enter your password to confirm this permanent deletion." }, 401);
   }
   const kids = (await env.DB.prepare("SELECT id, name FROM users WHERE role='kid' AND family_id=?").bind(u.family_id).all()).results || [];
-  for (const kid of kids) {
-    for (const sql of ["DELETE FROM progress WHERE user_id=?", "DELETE FROM unit_tests WHERE user_id=?", "DELETE FROM sessions WHERE user_id=?",
-      "DELETE FROM chat_usage WHERE user_id=?", "DELETE FROM screen_time WHERE user_id=?", "DELETE FROM messages WHERE child_id=?", "DELETE FROM users WHERE id=?"])
-      await env.DB.prepare(sql).bind(kid.id).run();
-  }
-  await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id).run();
+  for (const kid of kids) await deleteUserData(env, kid.id);
   const username = u.username, uid = u.id;
-  await env.DB.prepare("DELETE FROM users WHERE id=?").bind(uid).run();
+  await deleteUserData(env, uid);
   // consent_log's child_id/username columns carry no foreign key to users, so writing the
   // audit trail after the row is gone is fine — same order the per-kid deletion above it uses.
   for (const kid of kids) await logConsent(env, kid.id, kid.name, "deleted", username, "Deleted along with the guardian's own self-deleted account");
@@ -3377,12 +3420,8 @@ async function apiDistrictRemoveSchool(env, request, data) {
   if (!school) return json({ error: "That school isn't in your district." }, 404);
   // Remove the school's students, then the school account itself.
   const kids = (await env.DB.prepare("SELECT id FROM users WHERE role='kid' AND family_id=?").bind(school.id).all()).results || [];
-  for (const k of kids) {
-    for (const sql of ["DELETE FROM progress WHERE user_id=?", "DELETE FROM unit_tests WHERE user_id=?", "DELETE FROM sessions WHERE user_id=?", "DELETE FROM chat_usage WHERE user_id=?","DELETE FROM screen_time WHERE user_id=?", "DELETE FROM users WHERE id=?"])
-      await env.DB.prepare(sql).bind(k.id).run();
-  }
-  await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(school.id).run();
-  await env.DB.prepare("DELETE FROM users WHERE id=?").bind(school.id).run();
+  for (const k of kids) await deleteUserData(env, k.id);
+  await deleteUserData(env, school.id);
   return json({ ok: true, name: school.school, removedStudents: kids.length });
 }
 
@@ -3391,9 +3430,9 @@ async function apiSchoolBranding(env, request, data) {
   if (!owner) return json({ error: "Only a School or District account can change branding." }, 403);
   // A school created under a district inherits the district's branding and can't change it.
   if (owner.district_id != null) return json({ error: "Your district manages branding for all its schools." }, 403);
-  const brandName = (data.brandName || "").trim().slice(0, 80);
+  const brandName = cleanName(data.brandName).slice(0, 80);
   const brandLogo = (data.brandLogo || "").trim().slice(0, 500);
-  if (brandLogo && !/^https:\/\//.test(brandLogo)) return json({ error: "Logo must be a secure https:// image link." }, 400);
+  if (brandLogo && !/^https:\/\/[^\s"'<>`]+$/.test(brandLogo)) return json({ error: "Logo must be a secure https:// image link." }, 400);
   await env.DB.prepare("UPDATE users SET brand_name=?, brand_logo=? WHERE id=?").bind(brandName || null, brandLogo || null, owner.id).run();
   return json({ ok: true, brandName: brandName || null, brandLogo: brandLogo || null });
 }
@@ -3435,14 +3474,14 @@ async function apiAccountUpdate(env, request, data) {
     changed.push("username");
   }
   if (newEmail && newEmail.toLowerCase() !== (u.parent_email || "").toLowerCase()) {
-    if (!/^\S+@\S+\.\S+$/.test(newEmail)) return json({ error: "Enter a valid email address." }, 400);
+    if (!validEmail(newEmail)) return json({ error: "Enter a valid email address." }, 400);
     await env.DB.prepare("UPDATE users SET parent_email=? WHERE id=?").bind(newEmail, u.id).run();
     changed.push("email");
   }
   // Schools/districts can set a counselor/safety contact who gets cc'd on safety alerts.
   if (u.role === "teacher" && "counselorEmail" in data) {
     const ce = (data.counselorEmail || "").trim();
-    if (ce && !/^\S+@\S+\.\S+$/.test(ce)) return json({ error: "Enter a valid counselor email address." }, 400);
+    if (ce && !validEmail(ce)) return json({ error: "Enter a valid counselor email address." }, 400);
     if (ce !== (u.counselor_email || "")) {
       await env.DB.prepare("UPDATE users SET counselor_email=? WHERE id=?").bind(ce || null, u.id).run();
       changed.push("counselor contact");
@@ -3470,7 +3509,7 @@ async function apiParentUpdateKid(env, request, data) {
     changed.push("username");
   }
   if (newEmail && newEmail.toLowerCase() !== (kid.parent_email || "").toLowerCase()) {
-    if (!/^\S+@\S+\.\S+$/.test(newEmail)) return json({ error: "Enter a valid parent email." }, 400);
+    if (!validEmail(newEmail)) return json({ error: "Enter a valid parent email." }, 400);
     await env.DB.prepare("UPDATE users SET parent_email=? WHERE id=?").bind(newEmail, kid.id).run();
     changed.push("email");
   }
@@ -3890,6 +3929,7 @@ async function apiFullExport(env, request) {
   for (const t of tables) {
     try { out[t] = (await env.DB.prepare(`SELECT * FROM ${t}`).all()).results || []; } catch { out[t] = []; }
   }
+  out.users = (out.users || []).map(withoutSecrets);
   return new Response(JSON.stringify(out, null, 2), {
     headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="kidvibers-export-${todayStr()}.json"` },
   });
@@ -4801,12 +4841,11 @@ async function adminDeleteUser(env, request, data) {
   if (!target) return json({ error: "User not found." }, 404);
   if (target.role === "super_admin") return json({ error: "The super-admin account can't be deleted." }, 403);
   if (target.username === DEMO_USERNAME) return json({ error: "The pitch demo account is protected and can't be deleted." }, 403);
+  await deleteUserData(env, target.id);
   if (target.parent_email) {
     const body = `Notice: the KidVibers account '${target.name}' (@${target.username}) has been deleted by an administrator.` + (reason ? ` Reason: ${reason}` : "");
     await env.DB.prepare("INSERT INTO messages (to_email,kind,body,child_id,created_at) VALUES (?,?,?,?,?)").bind(target.parent_email, "account_deleted", body, target.id, nowIso()).run();
   }
-  for (const sql of ["DELETE FROM progress WHERE user_id=?", "DELETE FROM unit_tests WHERE user_id=?", "DELETE FROM sessions WHERE user_id=?", "DELETE FROM chat_usage WHERE user_id=?","DELETE FROM screen_time WHERE user_id=?", "DELETE FROM notices WHERE user_id=?", "DELETE FROM users WHERE id=?"])
-    await env.DB.prepare(sql).bind(target.id).run();
   await logConsent(env, target.id, target.username, "deleted", `super admin (${u.username})`, reason || "Account deleted");
   return json({ ok: true, name: target.name });
 }
@@ -5201,7 +5240,7 @@ async function notifyAdmin(env, subject, text) {
   const html = `<div style="font-family:Arial,sans-serif;max-width:520px;color:#222;line-height:1.6;">
     <div style="background:#7c3aed;color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;font-weight:800;">🚀 KidVibers — Admin Alert</div>
     <div style="border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;padding:18px 20px;">
-      ${text.replace(/\*(.+?)\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
+      ${escHtml(text).replace(/\*(.+?)\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
     </div></div>`;
   await sendEmail(env, to, subject, html, "KidVibers <support@kidvibers.com>");
 }
@@ -5758,8 +5797,20 @@ async function apiConsentResend(env, request, data) {
   if (!u || u.role !== "kid") return json({ error: "forbidden" }, 403);
   if (consentOk(u)) return json({ error: "This account is already approved." }, 400);
   const newEmail = (data.parentEmail || "").trim();
-  if (newEmail) await env.DB.prepare("UPDATE users SET parent_email=? WHERE id=?").bind(newEmail, u.id).run();
+  if (newEmail && !validEmail(newEmail)) return json({ error: "Please enter a valid parent email address." }, 400);
+  if (await rateLimited(env, `consentresend:${u.id}`, 5, 3600))
+    return json({ error: "We've sent a few already — check the inbox (and spam) before trying again." }, 429);
   let tok = u.consent_token;
+  // A child can ask for a different address (to fix a typo), so the old one is told about it
+  // and the link already sent there stops working.
+  if (newEmail && newEmail.toLowerCase() !== (u.parent_email || "").toLowerCase()) {
+    await env.DB.prepare("UPDATE users SET parent_email=?, consent_by=?, consent_token=NULL WHERE id=?").bind(newEmail, newEmail, u.id).run();
+    tok = null;
+    await logConsent(env, u.id, u.username, "parent_email_changed", newEmail, `Changed from ${u.parent_email || "(none)"} on the locked screen`);
+    if (u.parent_email) await sendEmail(env, u.parent_email, `The parent email for ${u.name}'s KidVibers account was changed`,
+      `<p>The parent email on <strong>${escHtml(u.name)}</strong>'s KidVibers account was changed from your address to a different one, so your earlier approval link no longer works.</p>
+       <p>If you didn't expect this, reply to this email or write to support@kidvibers.com.</p>`);
+  }
   if (!tok) { tok = randToken(10); await env.DB.prepare("UPDATE users SET consent_token=? WHERE id=?").bind(tok, u.id).run(); }
   const kid = await env.DB.prepare("SELECT name, parent_email FROM users WHERE id=?").bind(u.id).first();
   if (!kid.parent_email) return json({ error: "Please enter a parent's email address." }, 400);
@@ -6336,10 +6387,10 @@ async function handleApi(env, request, path) {
   // ── Leaderboard (top 10 by XP this week — logged-in users only) ──
   if (path === "/api/leaderboard" && method === "GET") {
     const viewer = await userFromToken(env, bearer(request));
-    if (!viewer) return json({ leaderboard: [] });   // don't expose kids' names to anonymous visitors
+    if (!viewer || viewer.isPreview) return json({ leaderboard: [] });   // don't expose kids' names to anonymous or demo visitors
     const since = new Date(Date.now() - 7 * 86400000).toISOString();
     const rows = (await env.DB.prepare(
-      "SELECT u.id, u.name, u.username, " +
+      "SELECT u.id, u.name, " +
       "COALESCE(SUM(l.xp),0) AS week_xp, COUNT(p.lesson_id) AS week_lessons " +
       "FROM users u " +
       "JOIN progress p ON p.user_id = u.id AND p.completed_at >= ? " +
@@ -6347,7 +6398,7 @@ async function handleApi(env, request, path) {
       "WHERE u.role='kid' " +
       "GROUP BY u.id ORDER BY week_xp DESC LIMIT 10"
     ).bind(since).all()).results || [];
-    return json({ leaderboard: rows, since });
+    return json({ leaderboard: rows.map((r) => ({ ...r, name: firstName(r) })), since });
   }
 
   // ── Report a lesson (content flag) — logged-in only, rate-limited ──
@@ -6435,7 +6486,8 @@ async function handleApi(env, request, path) {
     const doneThisWeek = (await env.DB.prepare("SELECT COUNT(*) c FROM progress WHERE user_id=? AND completed_at>=?").bind(u.id, since).first()).c || 0;
     if (doneThisWeek < 5) return json({ error: `Complete 5 lessons this week first — you've done ${doneThisWeek}.`, need: 5, done: doneThisWeek }, 400);
     const BONUS = 200;
-    await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)").bind(claimKey, nowIso()).run();
+    const claim = await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)").bind(claimKey, nowIso()).run();
+    if (!claim.meta.changes) return json({ ok: true, alreadyClaimed: true });
     await env.DB.prepare("UPDATE users SET tokens = COALESCE(tokens,0) + ? WHERE id=?").bind(BONUS, u.id).run();
     const tok = (await env.DB.prepare("SELECT tokens FROM users WHERE id=?").bind(u.id).first()).tokens;
     return json({ ok: true, awarded: BONUS, tokens: tok });
@@ -6456,11 +6508,11 @@ async function handleApi(env, request, path) {
     await notifyAdmin(env, `🏫 School quote request: ${org}`,
       `🏫 *New school/district quote request!*\n• Contact: ${name} (${role || "?"})\n• Org: ${org}\n• Students: ${students || "?"}\n• Email: ${email}\n• Message: ${msg || "(none)"}`);
     await sendEmail(env, "support@kidvibers.com", `School quote: ${org}`,
-      `<p><strong>${name}</strong> (${role}) from <strong>${org}</strong> wants a quote.</p>
+      `<p><strong>${escHtml(name)}</strong> (${escHtml(role)}) from <strong>${escHtml(org)}</strong> wants a quote.</p>
        <p>Students: ${escHtml(students)}<br>Email: ${escHtml(email)}</p><p>Message:</p><p>${escHtml(msg).replace(/\n/g, "<br>")}</p>`);
     // Confirmation to the requester
     await sendEmail(env, email, "We got your KidVibers request 🚀",
-      `<p>Hi ${name},</p><p>Thanks for your interest in KidVibers for <strong>${org}</strong>! We received your request and will get back to you within 1 business day with a quote and next steps.</p><p>— Elisha, KidVibers</p>`);
+      `<p>Hi ${escHtml(name)},</p><p>Thanks for your interest in KidVibers for <strong>${escHtml(org)}</strong>! We received your request and will get back to you within 1 business day with a quote and next steps.</p><p>— Elisha, KidVibers</p>`);
     return json({ ok: true });
   }
 
@@ -7136,7 +7188,7 @@ async function apiAdminComplianceExport(env, request) {
       env.DB.prepare("SELECT * FROM projects WHERE user_id=?").bind(acct.id).all().then(r => r.results || []),
       env.DB.prepare("SELECT * FROM messages WHERE to_email=?").bind(acct.parent_email || "").all().then(r => r.results || []),
     ]);
-    out.accounts.push({ account: acct, progress, unitTests, consent, notices, projects, messages });
+    out.accounts.push({ account: withoutSecrets(acct), progress, unitTests, consent, notices, projects, messages });
   }
   await logConsent(env, 0, email, "compliance_export", u.username, `Compliance export run for ${email} (${users.length} account(s))`);
   return new Response(JSON.stringify(out, null, 2), {
@@ -7270,10 +7322,7 @@ export default {
           const kids = (await env.DB.prepare(
             "SELECT id FROM users WHERE role='kid' AND family_id=? AND COALESCE((SELECT MAX(completed_at) FROM progress WHERE user_id=users.id), created_at) < ?"
           ).bind(famId, cutoff).all()).results || [];
-          for (const k of kids) {
-            for (const sql of ["DELETE FROM progress WHERE user_id=?","DELETE FROM unit_tests WHERE user_id=?","DELETE FROM sessions WHERE user_id=?","DELETE FROM chat_usage WHERE user_id=?","DELETE FROM screen_time WHERE user_id=?","DELETE FROM notices WHERE user_id=?","DELETE FROM users WHERE id=?"])
-              await env.DB.prepare(sql).bind(k.id).run();
-          }
+          for (const k of kids) await deleteUserData(env, k.id);
         }
         // Clean up finished library-session guest accounts (and their data + markers).
         const guestCutoff = new Date(Date.now() - 24 * 3600000).toISOString();  // grace period after session ends

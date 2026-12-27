@@ -647,6 +647,9 @@ const C4K = {
     }
   } catch (e) {}
 
+  // The app's web view has no print dialog, so a Print button would silently do nothing.
+  window.print = function () { alert('To print or save this as a PDF, open kidvibers.com in a web browser.'); };
+
   // Kill the rubber-band/bounce overscroll on the page background — standard browser
   // behavior, and one of the clearest "this is a webpage" tells when it shows up somewhere
   // that's supposed to be an app. Scrolling within an actual scrollable area is unaffected;
