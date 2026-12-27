@@ -6,7 +6,8 @@
   "server": {
     "url": "https://kidvibers.com",
     "androidScheme": "https",
-    "cleartext": false
+    "cleartext": false,
+    "errorPath": "index.html"
   },
   "ios": {
     "contentInset": "always",
@@ -21,6 +22,9 @@
     },
     "SplashScreen": {
       "launchAutoHide": false,
+      "showSpinner": true,
+      "iosSpinnerStyle": "large",
+      "spinnerColor": "#ffffff",
       "backgroundColor": "#0c0a18"
     }
   }
