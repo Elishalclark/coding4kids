@@ -1,6 +1,38 @@
 // Tag management, loaded on every page and disclosed in privacy.html /
 // for-schools-privacy.html. To disable a provider, empty its ID below.
+// ── Inside the iOS / Android app ─────────────────────────────────────────────────────
+// This file is in every page's <head>, ahead of the Google tags, so it is where the app
+// differs from the website: no Google analytics, and nothing about pricing or paying.
+// Apple rejects apps that point people to the web to pay, and restricts third-party
+// analytics in apps for children. The website is unaffected.
 (function () {
+  var cap = window.Capacitor;
+  window.KV_IN_APP = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  if (!window.KV_IN_APP) return;
+
+  // Pricing, checkout and gift pages have nothing to show in the app.
+  if (/^\/(pricing|checkout|gift)(\.html)?$/.test(location.pathname)) location.replace("/");
+
+  window["ga-disable-G-HZ95TLLKPL"] = true;
+  // ga-disable alone would still download Google's tag, which tells Google the app was
+  // opened. This policy stops the request; it only narrows the one the server sends.
+  var csp = document.createElement("meta");
+  csp.httpEquiv = "Content-Security-Policy";
+  csp.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:";
+  document.head.appendChild(csp);
+
+  var style = document.createElement("style");
+  style.textContent =
+    'a[href*="pricing"], a[href*="checkout.html"], a[href*="gift.html"], ' +
+    '[onclick="quizSeePlans()"], #pricingTeaser, #pricingModal, #upgradePricing, ' +
+    '#teacherUpgrade, #lockScreen p, #lockScreen h2, .pro-pill, .kv-web-only { display: none !important; } ' +
+    // The locked-game screen keeps its padlock, without the "Pro game" wording.
+    '#lockScreen::after { content: "Log in to play this game."; font-size: 1.2rem; font-weight: 800; display: block; }';
+  document.head.appendChild(style);
+})();
+
+(function () {
+  if (window.KV_IN_APP) return;
   var GTM_ID = "GTM-5CJQ52WX";         // Google Tag Manager container
   // Google Analytics (G-HZ95TLLKPL) is not loaded here — its standard snippet is inline in
   // every page's <head>, right after this file loads. Google's tag detector reads the raw

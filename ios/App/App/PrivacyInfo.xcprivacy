@@ -5,8 +5,8 @@
   for local storage) without declaring why. This is separate from the App Store Connect privacy
   "nutrition label" questionnaire, which gets filled in when the listing is created and must
   agree with this file. The app shows kidvibers.com, so what the site collects is declared
-  here too: names, emails, account IDs, what kids make, and activity (including the Google
-  analytics the pages load).
+  here too: names, emails, account IDs, what kids make, and activity.
+  The pages load no Google analytics inside the app.
 
   NSPrivacyTracking is false and NSPrivacyTrackingDomains is empty: this app does not track
   users across other companies' apps or websites for advertising, matching KidVibers having no

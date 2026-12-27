@@ -733,6 +733,14 @@ function openUpgrade() {
   document.getElementById('upgradeDone').classList.add('hidden');
   const limitTxt = lessonsPerDay > 0 ? `You've done ${lessonsPerDay} lesson${lessonsPerDay===1?'':'s'} today — that's your daily limit.` : "You've reached your daily lesson limit.";
   document.getElementById('upgradeSub').textContent = limitTxt + ' Upgrade for unlimited daily lessons, or come back tomorrow!';
+  // The app says nothing about upgrading or paying (see analytics.js).
+  if (window.KV_IN_APP) {
+    document.querySelector('#upgradeModal h2').textContent = "That's all for today!";
+    document.getElementById('upgradeSub').textContent = limitTxt + ' Come back tomorrow for more.';
+    acts.innerHTML = '';
+    document.getElementById('upgradeModal').classList.remove('hidden');
+    return;
+  }
   // show the pricing (this is the only place pricing appears)
   const pricing = document.getElementById('upgradePricing');
   if (pricing && typeof C4K !== 'undefined') pricing.innerHTML = C4K.pricingHTML({ buy: true });
