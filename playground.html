@@ -9,10 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=220" />
   <style>
-    body { background: #07050f; }
+    body { background: #000000; }
     .vs { display: flex; flex-direction: column; height: calc(100vh - 56px); }
     .vs-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-      background: #0f0c1e; border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
+      background: #07090f; border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
     .vs-title-in { background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
       color: var(--text); font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 0.95rem;
       padding: 7px 12px; flex: 1; min-width: 140px; max-width: 300px; }
@@ -26,19 +26,19 @@
     .chat-msg.user { flex-direction: row-reverse; }
     .chat-msg .bubble { max-width: 82%; padding: 10px 13px; border-radius: 16px; font-size: 0.88rem; line-height: 1.5; font-weight: 700; }
     .chat-msg.ai .bubble { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 4px 16px 16px 16px; }
-    .chat-msg.user .bubble { background: linear-gradient(135deg,#7c3aed,#db2777); color:#fff; border-radius: 16px 4px 16px 16px; }
+    .chat-msg.user .bubble { background: linear-gradient(135deg,#177cba,#177cba); color:#fff; border-radius: 16px 4px 16px 16px; }
     .chat-msg .avi { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
     .template-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 14px 10px; }
     .tchip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 50px;
       padding: 5px 11px; font-size: 0.76rem; font-weight: 800; cursor: pointer; color: var(--text-dim); transition: all .15s; }
     .tchip:hover { background: var(--purple-light); border-color: var(--purple-mid); color: var(--purple); }
     .chat-input-row { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border);
-      background: #0f0c1e; flex-shrink: 0; }
+      background: #07090f; flex-shrink: 0; }
     .chat-input-row input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 50px;
       color: var(--text); font-family: 'Nunito', sans-serif; font-size: 0.88rem; padding: 9px 14px; font-weight: 700; }
-    .chat-send { background: linear-gradient(135deg,#7c3aed,#db2777); color: #fff; border: none; border-radius: 50px;
+    .chat-send { background: linear-gradient(135deg,#177cba,#177cba); color: #fff; border: none; border-radius: 50px;
       padding: 9px 16px; font-weight: 900; cursor: pointer; font-family: 'Nunito', sans-serif; font-size: 0.85rem; white-space: nowrap; }
-    .editor-panel { border-top: 1px solid var(--border); background: #0a0814; flex-shrink: 0; max-height: 42%; overflow-y: auto; }
+    .editor-panel { border-top: 1px solid var(--border); background: #000000; flex-shrink: 0; max-height: 42%; overflow-y: auto; }
     .editor-panel.hidden { display: none; }
     .ep-head { padding: 10px 14px 4px; font-size: 0.72rem; font-weight: 900; color: var(--text-dim);
       text-transform: uppercase; letter-spacing: 0.05em; }
@@ -52,7 +52,7 @@
     .color-swatch.sel { border-color: #fff; transform: scale(1.18); }
     .vs-right { display: flex; flex-direction: column; overflow: hidden; background: #111; }
     .preview-bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px;
-      background: #0f0c1e; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+      background: #07090f; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .preview-bar .url { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 5px 10px; font-size: 0.76rem; color: var(--text-faint); font-weight: 700; }
     #previewFrame { flex: 1; border: none; background: #fff; width: 100%; min-height: 300px; }

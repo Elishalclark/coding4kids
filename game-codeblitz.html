@@ -9,11 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=220" />
   <style>
-    body { background: #08060f; min-height: 100vh; }
+    body { background: #000000; min-height: 100vh; }
     .game-wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
 
     .game-title { font-size: 2.4rem; font-weight: 900; text-align: center; margin: 0; }
-    .game-title span { color: #a78bfa; }
+    .game-title span { color: #5fb4e6; }
     .game-sub { color: var(--text-dim); text-align: center; margin: 4px 0 20px; }
 
     /* HUD */
@@ -27,14 +27,14 @@
     .combo-wrap { flex: 1; min-width: 120px; }
     .combo-label { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 800; color: var(--text-dim); margin-bottom: 3px; }
     .combo-bg { height: 8px; background: var(--surface-2); border-radius: 50px; overflow: hidden; }
-    .combo-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg,#7c3aed,#db2777);
+    .combo-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg,#177cba,#177cba);
                   transition: width 0.2s; }
 
     /* Timer ring */
     .timer-ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
     .timer-ring { transform: rotate(-90deg); }
     .timer-track { fill: none; stroke: var(--surface-2); stroke-width: 5; }
-    .timer-prog { fill: none; stroke: #7c3aed; stroke-width: 5; stroke-linecap: round;
+    .timer-prog { fill: none; stroke: #177cba; stroke-width: 5; stroke-linecap: round;
                   stroke-dasharray: 132; stroke-dashoffset: 0; transition: stroke-dashoffset 0.1s, stroke 0.3s; }
     .timer-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                   font-size: 1.1rem; font-weight: 900; }
@@ -53,11 +53,11 @@
                      border-radius: 20px; padding: 24px; margin-bottom: 16px; text-align: center; }
     .q-context { color: var(--text-dim); font-size: 0.82rem; font-weight: 800;
                  letter-spacing: 0.04em; margin-bottom: 14px; }
-    .code-display { background: #0a0618; border-radius: 12px; padding: 16px 20px;
+    .code-display { background: #000000; border-radius: 12px; padding: 16px 20px;
                     font-family: 'Courier New', monospace; font-size: 1.05rem; font-weight: 700;
-                    color: #e0d4ff; margin-bottom: 18px; line-height: 1.7; text-align: left;
+                    color: #e4eef6; margin-bottom: 18px; line-height: 1.7; text-align: left;
                     border: 1px solid var(--border); white-space: pre-wrap; }
-    .blank { display: inline-block; background: linear-gradient(135deg,#7c3aed,#db2777);
+    .blank { display: inline-block; background: linear-gradient(135deg,#177cba,#177cba);
              color: transparent; border-radius: 6px; min-width: 80px; padding: 2px 10px;
              vertical-align: middle; animation: pulse-blank 1s infinite; position: relative; }
     .blank::after { content: '?'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
@@ -70,7 +70,7 @@
                     border: 2px solid var(--border-bright); background: var(--bg); color: var(--text);
                     font-family: 'Courier New', monospace; font-size: 1.1rem; font-weight: 800;
                     outline: none; transition: border-color 0.2s; text-align: center; }
-    .answer-input:focus { border-color: #7c3aed; }
+    .answer-input:focus { border-color: #177cba; }
     .answer-input.correct { border-color: #22c55e !important; background: rgba(34,197,94,0.08); }
     .answer-input.wrong   { border-color: #ef4444 !important; background: rgba(239,68,68,0.08); animation: shake 0.3s; }
     @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
@@ -80,7 +80,7 @@
     .opt-btn { padding: 12px 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg);
                color: var(--text); font-family: 'Courier New', monospace; font-size: 0.9rem; font-weight: 800;
                cursor: pointer; transition: all 0.15s; }
-    .opt-btn:hover { border-color: #7c3aed; background: rgba(124,58,237,0.1); }
+    .opt-btn:hover { border-color: #177cba; background: rgba(23,124,186,0.1); }
     .opt-btn.correct { border-color: #22c55e; background: rgba(34,197,94,0.15); color: #4ade80; }
     .opt-btn.wrong   { border-color: #ef4444; background: rgba(239,68,68,0.1); color: #f87171; }
 
@@ -102,7 +102,7 @@
     /* Result */
     #resultScreen { display: none; text-align: center; background: var(--surface);
                     border: 1px solid var(--border-bright); border-radius: 20px; padding: 36px 24px; }
-    .result-score { font-size: 3.5rem; font-weight: 900; color: #a78bfa; }
+    .result-score { font-size: 3.5rem; font-weight: 900; color: #5fb4e6; }
     .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 20px; }
     .bd-card { background: var(--surface-2); border-radius: 12px; padding: 14px; }
     .bd-card .n { font-size: 1.4rem; font-weight: 900; }
@@ -208,7 +208,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="result-score" id="resScore">0</div>
       <div style="font-size:1.4rem;font-weight:900;margin:6px 0 4px;" id="resGrade">Grade</div>
       <div style="font-size:1.8rem;margin-bottom:16px;" id="resStars">⭐⭐⭐</div>
-      <div style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:900;padding:8px 20px;border-radius:50px;margin-bottom:18px;" id="resXp">+50 XP!</div>
+      <div style="display:inline-block;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;padding:8px 20px;border-radius:50px;margin-bottom:18px;" id="resXp">+50 XP!</div>
       <div class="breakdown-grid">
         <div class="bd-card"><div class="n" id="resCorrect">0</div><div class="l">Correct</div></div>
         <div class="bd-card"><div class="n" id="resBestCombo">0x</div><div class="l">Best Combo</div></div>
@@ -328,7 +328,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const offset = 132 * (1 - pct);
     const prog = document.getElementById('timerProg');
     prog.style.strokeDashoffset = offset;
-    prog.style.stroke = t > 5 ? '#7c3aed' : t > 2 ? '#f59e0b' : '#ef4444';
+    prog.style.stroke = t > 5 ? '#177cba' : t > 2 ? '#f59e0b' : '#ef4444';
     document.getElementById('timerText').textContent = Math.ceil(t);
   }
 

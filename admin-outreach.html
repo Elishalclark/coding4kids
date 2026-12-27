@@ -35,21 +35,21 @@
 
     .admin-sidebar {
       width: 250px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
-      background: linear-gradient(165deg, #1a1030 0%, #120c22 55%, #0c0916 100%);
+      background: linear-gradient(165deg, #0e131d 0%, #07090f 55%, #000000 100%);
       border-right: 1px solid var(--border); padding: 20px 14px 24px; display: flex; flex-direction: column;
     }
     .admin-sidebar .sb-logo { display: flex; align-items: center; gap: 8px; padding: 4px 8px 20px; font-weight: 900; font-size: 1.05rem; color: #fff; }
-    .admin-sidebar .sb-group { font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #7c6fa8; padding: 14px 10px 6px; }
+    .admin-sidebar .sb-group { font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #6f89a8; padding: 14px 10px 6px; }
     .sb-link {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
-      color: #cbb8ef; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer;
+      color: #5fb4e6; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer;
       background: none; border: none; width: 100%; text-align: left; font-family: inherit;
     }
     .sb-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .sb-link.active { background: linear-gradient(135deg,#7c3aed,#db2777); color: #fff; }
+    .sb-link.active { background: linear-gradient(135deg,#177cba,#177cba); color: #fff; }
     .admin-sidebar .sb-spacer { flex: 1; }
     .admin-sidebar .sb-footer { padding: 12px 10px 4px; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 10px; }
-    .admin-sidebar .sb-who { font-size: 0.78rem; color: #9a8fc4; font-weight: 700; padding: 6px 10px 10px; }
+    .admin-sidebar .sb-who { font-size: 0.78rem; color: #92a7c1; font-weight: 700; padding: 6px 10px 10px; }
     .admin-sidebar .sb-who strong { color: #fff; display: block; font-size: 0.9rem; }
 
     .admin-content { flex: 1; min-width: 0; }
@@ -113,7 +113,7 @@
     .pill { font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 50px; }
     .pill.active { background: rgba(52,211,153,0.16); color: var(--green); }
     .pill.free { background: var(--purple-light); color: var(--purple); }
-    .pill.pro { background: rgba(244,114,182,0.16); color: var(--pink); }
+    .pill.pro { background: rgba(23,124,186,0.16); color: var(--pink); }
     .mini-btn { font-size: 0.75rem; padding: 5px 12px; border-radius: 50px; border: 1px solid var(--border); background: var(--bg); color: var(--text-dim); cursor: pointer; font-weight: 700; }
     .mini-btn:hover { border-color: var(--border-bright); color: var(--purple); }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -155,32 +155,32 @@
   </div>
 
   <!-- ✨ What's New — admin-facing items only (auth.js has the shared, audience-tagged list) -->
-  <div id="whatsNew" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(8,6,18,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
-    <div style="max-width:460px;width:100%;background:linear-gradient(160deg,#1e1040,#171327);border:1px solid var(--border-bright);border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto;">
+  <div id="whatsNew" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
+    <div style="max-width:460px;width:100%;background:linear-gradient(160deg,#0e131d,#0e131d);border:1px solid var(--border-bright);border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
         <span style="font-size:1.8rem;">✨</span>
         <h2 style="font-size:1.4rem;font-weight:900;color:#fff;margin:0;flex:1;">What's New</h2>
-        <span id="wnVersion" style="font-size:0.72rem;font-weight:900;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:3px 10px;border-radius:50px;">v1</span>
+        <span id="wnVersion" style="font-size:0.72rem;font-weight:900;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;padding:3px 10px;border-radius:50px;">v1</span>
       </div>
       <p style="color:var(--text-dim);font-size:0.88rem;margin:0 0 16px;">Here's the latest on KidVibers 🚀</p>
       <ul id="wnList" style="list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:12px;"></ul>
-      <button onclick="closeWhatsNew()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;">Let's go! 🎉</button>
+      <button onclick="closeWhatsNew()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;">Let's go! 🎉</button>
     </div>
   </div>
 
   <!-- Printable session recap — shown when a Live Session ends, replacing a plain alert() so a
        host can actually print/save it for a program report instead of it vanishing on dismiss. -->
-  <div id="recapModal" style="display:none;position:fixed;inset:0;z-index:9997;background:rgba(6,4,14,0.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
+  <div id="recapModal" style="display:none;position:fixed;inset:0;z-index:9997;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
     <div id="recapCard" style="max-width:420px;width:100%;background:#fff;color:#111;border-radius:18px;padding:30px 28px;text-align:center;">
       <div style="font-size:2.2rem;">📊</div>
       <h2 style="font-size:1.3rem;font-weight:900;margin:8px 0 2px;">Session Recap</h2>
       <p id="recapWhen" style="color:#666;font-size:0.82rem;margin-bottom:18px;"></p>
       <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
-        <div style="display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:10px 16px;"><span>🙋 Kids joined</span><strong id="recapJoins"></strong></div>
-        <div style="display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:10px 16px;"><span>🎨 Creations built</span><strong id="recapCreations"></strong></div>
-        <div style="display:flex;justify-content:space-between;background:#f7f5ff;border-radius:10px;padding:10px 16px;"><span>⏱️ Length</span><strong id="recapMins"></strong></div>
+        <div style="display:flex;justify-content:space-between;background:#f5f8fb;border-radius:10px;padding:10px 16px;"><span>🙋 Kids joined</span><strong id="recapJoins"></strong></div>
+        <div style="display:flex;justify-content:space-between;background:#f5f8fb;border-radius:10px;padding:10px 16px;"><span>🎨 Creations built</span><strong id="recapCreations"></strong></div>
+        <div style="display:flex;justify-content:space-between;background:#f5f8fb;border-radius:10px;padding:10px 16px;"><span>⏱️ Length</span><strong id="recapMins"></strong></div>
       </div>
-      <p style="margin-top:18px;font-weight:800;color:#6d28d9;">Great job running a session! 🎉</p>
+      <p style="margin-top:18px;font-weight:800;color:#177cba;">Great job running a session! 🎉</p>
       <div style="display:flex;gap:8px;margin-top:20px;">
         <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('recapModal').style.display='none';document.body.classList.remove('recap-printing');">Close</button>
         <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ Print</button>
@@ -219,7 +219,7 @@
       <div class="sb-spacer"></div>
       <div class="sb-footer">
         <div class="sb-who">Logged in as<strong id="whoName">owner</strong></div>
-        <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#cbb8ef;cursor:pointer;padding:6px 10px;" title="Browse the whole panel safely — every button still works, but nothing actually gets saved, suspended, deleted, or sent.">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#5fb4e6;cursor:pointer;padding:6px 10px;" title="Browse the whole panel safely — every button still works, but nothing actually gets saved, suspended, deleted, or sent.">
           <input type="checkbox" id="previewToggle" onchange="toggleAdminPreview(this)" />
           🔍 Preview Mode
         </label>
@@ -228,7 +228,7 @@
     </aside>
 
     <div class="admin-content">
-      <button id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" style="display:none;position:fixed;bottom:24px;right:24px;z-index:50;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);">⬆️</button>
+      <button id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" style="display:none;position:fixed;bottom:24px;right:24px;z-index:50;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);">⬆️</button>
       <div class="admin-topbar">
         <span style="font-weight:800;color:var(--text-dim);" id="panelLabel">/ Admin Panel</span>
         <div class="topbar-search">
@@ -265,7 +265,7 @@
             <div style="font-size:0.76rem;color:var(--text-dim);font-weight:800;">Replied</div>
           </div>
           <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex:1;min-width:110px;">
-            <div style="font-size:1.5rem;font-weight:900;color:#a78bfa;" id="orStatPartnered">0</div>
+            <div style="font-size:1.5rem;font-weight:900;color:#5fb4e6;" id="orStatPartnered">0</div>
             <div style="font-size:0.76rem;color:var(--text-dim);font-weight:800;">Partnered</div>
           </div>
           <div style="background:var(--surface-2);border:1px solid rgba(245,158,11,.4);border-radius:10px;padding:12px 16px;flex:1;min-width:110px;">

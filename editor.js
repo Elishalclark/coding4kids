@@ -82,7 +82,7 @@
         p.textContent = b.content || "";
         if (editing) {
           p.setAttribute("contenteditable", "true");
-          p.style.outline = "1px dashed rgba(167,139,250,0.6)";
+          p.style.outline = "1px dashed rgba(95,180,230,0.6)";
           p.addEventListener("input", function () { pageBlocks()[i].content = p.textContent; });
         }
         el.appendChild(p);
@@ -115,7 +115,7 @@
     if (document.getElementById("editFab")) return;
     const fab = document.createElement("button");
     fab.id = "editFab"; fab.textContent = "✏️ Edit Site";
-    fab.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:2147483000;background:linear-gradient(135deg,#7c3aed,#db2777);" +
+    fab.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:2147483000;background:linear-gradient(135deg,#177cba,#177cba);" +
       "color:#fff;border:none;border-radius:50px;padding:12px 20px;font-weight:900;font-family:Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5);";
     fab.onclick = enterEdit;
     document.body.appendChild(fab);
@@ -127,7 +127,7 @@
     editableEls().forEach(function (el, i) {
       el.dataset.eidx = i;
       el.setAttribute("contenteditable", "true");
-      el.style.outline = "1px dashed rgba(167,139,250,0.6)"; el.style.outlineOffset = "2px";
+      el.style.outline = "1px dashed rgba(95,180,230,0.6)"; el.style.outlineOffset = "2px";
       el.addEventListener("input", onTextEdit);
     });
     renderBlocks();
@@ -177,22 +177,22 @@
   function mountPanel() {
     const p = document.createElement("div");
     p.id = "editPanel";
-    p.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:2147483001;background:#171327;border:1px solid #3a2f63;" +
+    p.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:2147483001;background:#0e131d;border:1px solid #23364d;" +
       "border-radius:16px;padding:16px;width:250px;max-height:84vh;overflow:auto;color:#eee;font-family:Nunito,system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.6);";
     p.innerHTML =
       '<div style="font-weight:900;margin-bottom:4px;">✏️ Editing this page</div>' +
-      '<div style="font-size:0.76rem;color:#bdb6d6;margin-bottom:12px;">Click any text to change the words.</div>' +
+      '<div style="font-size:0.76rem;color:#b6c4d6;margin-bottom:12px;">Click any text to change the words.</div>' +
       '<div style="display:flex;gap:6px;margin-bottom:12px;">' +
-        '<button id="edAddText" style="flex:1;padding:9px;border:1px solid #3a2f63;border-radius:9px;background:#221d3d;color:#fff;font-weight:800;cursor:pointer;font-size:0.8rem;">➕ Text</button>' +
-        '<button id="edAddImg" style="flex:1;padding:9px;border:1px solid #3a2f63;border-radius:9px;background:#221d3d;color:#fff;font-weight:800;cursor:pointer;font-size:0.8rem;">🖼️ Image</button>' +
+        '<button id="edAddText" style="flex:1;padding:9px;border:1px solid #23364d;border-radius:9px;background:#151c2a;color:#fff;font-weight:800;cursor:pointer;font-size:0.8rem;">➕ Text</button>' +
+        '<button id="edAddImg" style="flex:1;padding:9px;border:1px solid #23364d;border-radius:9px;background:#151c2a;color:#fff;font-weight:800;cursor:pointer;font-size:0.8rem;">🖼️ Image</button>' +
       '</div>' +
       '<div style="font-weight:800;font-size:0.8rem;margin-bottom:6px;">🪄 Brightness &amp; Contrast</div>' +
       '<div id="editFilters" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>' +
-      '<button id="edResetFilters" style="width:100%;padding:7px;border:1px solid #3a2f63;border-radius:9px;background:none;color:#bdb6d6;font-weight:800;cursor:pointer;font-size:0.76rem;margin-bottom:14px;">↺ Reset filters</button>' +
-      '<button id="edSave" style="width:100%;padding:10px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:900;cursor:pointer;margin-bottom:6px;">💾 Save to staging</button>' +
+      '<button id="edResetFilters" style="width:100%;padding:7px;border:1px solid #23364d;border-radius:9px;background:none;color:#b6c4d6;font-weight:800;cursor:pointer;font-size:0.76rem;margin-bottom:14px;">↺ Reset filters</button>' +
+      '<button id="edSave" style="width:100%;padding:10px;border:none;border-radius:10px;background:#177cba;color:#fff;font-weight:900;cursor:pointer;margin-bottom:6px;">💾 Save to staging</button>' +
       '<button id="edPublish" style="width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:900;cursor:pointer;margin-bottom:4px;">📤 Submit for approval</button>' +
-      '<div style="font-size:0.7rem;color:#8b84a8;margin-bottom:8px;text-align:center;">Sent to the super admin to approve before it goes live.</div>' +
-      '<button id="edExit" style="width:100%;padding:8px;border:1px solid #3a2f63;border-radius:10px;background:none;color:#bdb6d6;font-weight:800;cursor:pointer;">Done</button>' +
+      '<div style="font-size:0.7rem;color:#8494a8;margin-bottom:8px;text-align:center;">Sent to the super admin to approve before it goes live.</div>' +
+      '<button id="edExit" style="width:100%;padding:8px;border:1px solid #23364d;border-radius:10px;background:none;color:#b6c4d6;font-weight:800;cursor:pointer;">Done</button>' +
       '<div id="edMsg" style="font-size:0.76rem;margin-top:8px;min-height:14px;text-align:center;"></div>';
     document.body.appendChild(p);
     const fc = p.querySelector("#editFilters");
@@ -201,12 +201,12 @@
       const row = document.createElement("div");
       row.style.cssText = "font-size:0.76rem;";
       const head = document.createElement("div");
-      head.style.cssText = "display:flex;justify-content:space-between;margin-bottom:2px;color:#bdb6d6;";
+      head.style.cssText = "display:flex;justify-content:space-between;margin-bottom:2px;color:#b6c4d6;";
       const val = Object.assign(document.createElement("span"), { textContent: cur + f.unit });
       head.appendChild(Object.assign(document.createElement("span"), { textContent: f.label }));
       head.appendChild(val);
       const inp = document.createElement("input");
-      inp.type = "range"; inp.min = f.min; inp.max = f.max; inp.value = cur; inp.style.cssText = "width:100%;accent-color:#a78bfa;";
+      inp.type = "range"; inp.min = f.min; inp.max = f.max; inp.value = cur; inp.style.cssText = "width:100%;accent-color:#5fb4e6;";
       inp.oninput = function () {
         edits.filters[f.k] = Number(inp.value); val.textContent = inp.value + f.unit; applyFilters(edits.filters);
       };
@@ -227,7 +227,7 @@
 
   async function save(submit) {
     const msg = document.getElementById("edMsg");
-    msg.style.color = "#bdb6d6"; msg.textContent = "Saving…";
+    msg.style.color = "#b6c4d6"; msg.textContent = "Saving…";
     const r = await api("/api/admin/site-edits", "POST", edits);
     const rd = await r.json().catch(function () { return {}; });
     if (!r.ok) { msg.style.color = "#ff8a8a"; msg.textContent = rd.error || "Save failed."; return; }

@@ -117,7 +117,7 @@ let pendingGoogleCred = null;
 async function onGoogleSignIn(response) {
   pendingGoogleCred = response.credential;
   const err = document.getElementById('loginError');
-  if (err) { err.style.color = '#bdb6d6'; err.textContent = 'Signing in with Google…'; }
+  if (err) { err.style.color = '#b6c4d6'; err.textContent = 'Signing in with Google…'; }
   const { ok, data } = await C4K.api('/api/auth/google', 'POST', { credential: pendingGoogleCred });
   // New parent → the server asks for the child's details. This comes back as HTTP 200,
   // so it MUST be checked before the "ok" login branch, or the form never shows.
@@ -635,8 +635,8 @@ function setSchoolPlan(plan) {
   document.querySelectorAll('#schoolModal .plan-pick').forEach(b => {
     const on = b.dataset.plan === plan;
     b.classList.toggle('active', on);
-    b.style.borderColor = on ? 'var(--purple, #7c3aed)' : 'var(--border)';
-    b.style.boxShadow = on ? '0 0 0 2px var(--purple, #7c3aed) inset' : 'none';
+    b.style.borderColor = on ? 'var(--purple, #177cba)' : 'var(--border)';
+    b.style.boxShadow = on ? '0 0 0 2px var(--purple, #177cba) inset' : 'none';
   });
   const info = SCHOOL_PLAN_INFO[plan];
   const note = document.getElementById('schoolPlanNote');
@@ -791,7 +791,7 @@ async function sendToByte() {
   if (ok) {
     addMsg(box, data.reply, 'ai');
   } else if (data.locked) {
-    addMsg(box, (data.error || 'AI is locked.') + ' <a href="#pricing" style="color:#c4b5fd;">See plans →</a>', 'ai');
+    addMsg(box, (data.error || 'AI is locked.') + ' <a href="#pricing" style="color:#5fb4e6;">See plans →</a>', 'ai');
   } else {
     addMsg(box, "Hmm, I couldn't reach my brain. Try again! 🤖", 'ai');
   }
