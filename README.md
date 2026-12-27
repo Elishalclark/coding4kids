@@ -25,6 +25,7 @@ This repo includes `Dockerfile` and `render.yaml`, so deploying is mostly clicks
    ```
 2. **Create the service on Render** - go to [render.com](https://render.com) → **New ▸ Blueprint** → connect your repo. Render reads `render.yaml` and creates a Docker web service with a 1 GB persistent disk mounted at `/data`.
 3. **Set admin credentials** - in the service's **Environment** tab set `SUPER_ADMIN_USER`, `SUPER_ADMIN_PASS`, `ADMIN_USER`, `ADMIN_PASS` to strong values. (If you skip this, a strong random super-admin password is generated on first boot and printed once in the **Logs** tab.)
+   Forgot the super admin login? Set a **new** `SUPER_ADMIN_PASS` (and `SUPER_ADMIN_USER` if you like) and redeploy; the account is reset to those values.
 4. **Deploy.** Render gives you an HTTPS URL like `https://coding4kids.onrender.com`. Point your `coding4kids.com` domain at it under **Settings ▸ Custom Domains**.
 
 Notes:

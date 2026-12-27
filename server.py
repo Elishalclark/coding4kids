@@ -1297,11 +1297,45 @@ def _seed_one(conn, role, username, password, name):
     )
 
 
+def _apply_super_admin_env(conn):
+    """Reset the super admin login when the hosting SUPER_ADMIN_USER / SUPER_ADMIN_PASS change.
+
+    _seed_one only creates the account, so without this a new value in the hosting settings
+    would never reach the database. We remember a hash of the last applied values, so a
+    password changed in the dashboard survives restarts until the hosting values change.
+    """
+    password = os.environ.get("SUPER_ADMIN_PASS")
+    if not password:
+        return
+    username = (os.environ.get("SUPER_ADMIN_USER") or "").strip()
+    wanted = username + "\0" + password
+    last = conn.execute("SELECT value FROM settings WHERE key='super_admin_env'").fetchone()
+    if last:
+        salt, _, digest = last["value"].partition(":")
+        if verify_password(wanted, salt, digest):
+            return
+    row = conn.execute("SELECT id, username FROM users WHERE role='super_admin' ORDER BY id LIMIT 1").fetchone()
+    if not row:
+        return
+    if username and username != row["username"]:
+        if conn.execute("SELECT 1 FROM users WHERE username=? AND id<>?", (username, row["id"])).fetchone():
+            print("SUPER_ADMIN_USER is taken by another account; keeping the current username.")
+        else:
+            conn.execute("UPDATE users SET username=? WHERE id=?", (username, row["id"]))
+    pwhash, salt = hash_password(password)
+    conn.execute("UPDATE users SET password_hash=?, salt=? WHERE id=?", (pwhash, salt, row["id"]))
+    conn.execute("DELETE FROM sessions WHERE user_id=?", (row["id"],))
+    digest, salt = hash_password(wanted)
+    conn.execute("INSERT OR REPLACE INTO settings (key,value) VALUES ('super_admin_env',?)", (salt + ":" + digest,))
+    print("Super admin login reset from the hosting settings.")
+
+
 def seed_admins():
     cfg = ensure_admin_config()
     conn = db()
     _seed_one(conn, "super_admin", cfg["super_admin_username"].strip(), cfg["super_admin_password"], "Owner")
     _seed_one(conn, "admin", cfg["admin_username"].strip(), cfg["admin_password"], "Admin")
+    _apply_super_admin_env(conn)
     conn.commit()
     conn.close()
 
