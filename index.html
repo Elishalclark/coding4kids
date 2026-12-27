@@ -786,7 +786,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- LOG IN VIEW -->
       <div id="loginView">
         <form style="padding:16px 24px 24px;display:flex;flex-direction:column;gap:14px;" onsubmit="handleLogin(event)">
-          <input type="text" id="loginUsername" placeholder="Username" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+          <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
           <input type="password" id="loginPassword" placeholder="Password" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
           <div id="loginError" style="color:#f87171;font-weight:700;font-size:0.88rem;min-height:18px;"></div>
           <button type="submit" class="btn btn-primary btn-lg" id="loginSubmitBtn">Log In →</button>
