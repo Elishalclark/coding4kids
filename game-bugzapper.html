@@ -277,7 +277,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     // Render code lines
     const cl = document.getElementById('codeLines');
-    cl.innerHTML = q.lines.map((line, i) => line.trim() === '' ? '' :
+    // Trailing blanks are padding, but a blank inside the snippet can be the answer itself
+    // (a missing return), so it has to stay tappable.
+    const last = q.lines.reduce((end, line, i) => line.trim() === '' ? end : i, 0);
+    cl.innerHTML = q.lines.map((line, i) => i > last ? '' :
       `<div class="code-line" id="line-${i}" onclick="guess(${i})">
         <span class="line-num">${i + 1}</span>
         <span class="line-code">${escHtml(line)}</span>
