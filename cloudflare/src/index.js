@@ -1356,7 +1356,7 @@ async function sendCertificateEmail(env, request, kid, unit, score) {
   const upgrade = isFree ? `
     <div style="background:#f3e8ff;border:1px solid #d8b4fe;border-radius:10px;padding:14px 16px;margin-top:18px;">
       <div style="font-weight:800;color:#6d28d9;">🚀 Unlock everything for ${kid.name}</div>
-      <p style="margin:6px 0 10px;color:#444;font-size:0.92rem;">Upgrade to <strong>Pro</strong> for all 245 lessons, the AI buddy "Byte", boss battles, and certificates.</p>
+      <p style="margin:6px 0 10px;color:#444;font-size:0.92rem;">Upgrade to <strong>Pro</strong> for all 293 lessons, the AI buddy "Byte", boss battles, and certificates.</p>
       <a href="${origin}/checkout.html?plan=pro" style="display:inline-block;background:#7c3aed;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;">See Pro →</a>
     </div>` : "";
   await sendEmail(env, kid.parent_email, `🎉 ${kid.name} earned a certificate on KidVibers!`,
@@ -2704,6 +2704,8 @@ async function deleteUserData(env, userId) {
     await env.DB.prepare(`DELETE FROM ${table} WHERE user_id=?`).bind(userId).run();
   }
   await env.DB.prepare("DELETE FROM messages WHERE child_id=?").bind(userId).run();
+  await env.DB.prepare("DELETE FROM assignments WHERE teacher_id=?").bind(userId).run();
+  await env.DB.prepare("DELETE FROM class_requests WHERE teacher_id=?").bind(userId).run();
   await env.DB.prepare("DELETE FROM settings WHERE key=?").bind(`sessionguest:${userId}`).run();
   await env.DB.prepare("DELETE FROM users WHERE id=?").bind(userId).run();
 }
@@ -4005,7 +4007,8 @@ async function adminStats(env, request) {
 // plain admin can see it too.
 async function adminDashboard(env, request) {
   const { err } = await requireRole(env, request, ADMIN_ROLES); if (err) return err;
-  const DAYS = 30;
+  const asked = parseInt(new URL(request.url).searchParams.get("days"), 10);
+  const DAYS = [7, 30, 90].includes(asked) ? asked : 30;
   const dates = [];
   for (let i = DAYS - 1; i >= 0; i--) dates.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
   const since = dates[0];
@@ -5311,7 +5314,7 @@ const EMAIL_FOOTER = `
     <tr>
       <td style="font-size:13px;color:#6b7280;line-height:1.7;">
         <strong style="color:#374151;">Made by a kid, for kids ❤️</strong><br/>
-        The fun, fast way to learn coding — 242+ lessons, games &amp; real projects.<br/><br/>
+        The fun, fast way to learn coding — 293 lessons, games &amp; real projects.<br/><br/>
         📧 <a href="mailto:support@kidvibers.com" style="color:#7c3aed;text-decoration:none;">support@kidvibers.com</a>
         &nbsp;·&nbsp;
         🌐 <a href="https://kidvibers.com" style="color:#7c3aed;text-decoration:none;">kidvibers.com</a>

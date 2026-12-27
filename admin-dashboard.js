@@ -11,7 +11,7 @@
   }
 
   // Columns over time. One or two series; two are stacked and get a legend.
-  function columns(title, dates, series) {
+  function columns(title, dates, series, showTotal = true) {
     const totals = dates.map((_, i) => series.reduce((a, s) => a + s.values[i], 0));
     const max = Math.max(1, ...totals);
     const legend = series.length > 1
@@ -25,7 +25,7 @@
       dates.map((d, i) => `<tr><td>${shortDate(d)}</td>${series.map((s) => `<td>${num(s.values[i])}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
     const sum = totals.reduce((a, b) => a + b, 0);
     return `<section class="viz-card"><h3>${title}</h3>${legend}
-      <div class="viz-max">${sum ? 'peak ' + num(max) : 'nothing in the last 30 days'}</div>
+      <div class="viz-max">${sum ? (showTotal ? 'total ' + num(sum) + ' · ' : '') + 'peak ' + num(max) : 'nothing in this period'}</div>
       <div class="viz-cols">${bars}</div>
       <div class="viz-axis"><span>${shortDate(dates[0])}</span><span>${shortDate(dates[dates.length - 1])}</span></div>${table}</section>`;
   }
@@ -39,9 +39,12 @@
     return `<section class="viz-card"><h3>${title}</h3>${body}</section>`;
   }
 
-  window.loadDashboardCharts = async function () {
+  let days = 30;
+
+  window.loadDashboardCharts = async function (pick) {
+    if (pick) days = pick;
     const host = document.getElementById('dashCharts');
-    const { ok, status, data } = await C4K.api('/api/admin/dashboard');
+    const { ok, status, data } = await C4K.api('/api/admin/dashboard?days=' + days);
     if (!ok) {
       host.innerHTML = `<p class="viz-empty">The numbers didn't load (${esc((data && data.error) || 'server returned ' + (status || 'nothing'))}).
         <button class="mini-btn" onclick="loadDashboardCharts()">Retry</button></p>`;
@@ -64,11 +67,13 @@
         ${tile('Online now', t.online)}${tile('Lessons finished', t.lessonsDone)}${tile('Certificates', t.certificates)}
         ${tile('Paying accounts', t.paying)}
       </div>
-      <h3 class="viz-head">Last 30 days</h3>
+      <div class="viz-period"><h3 class="viz-head">Last ${days} days</h3>
+        <div role="group" aria-label="Chart period">${[7, 30, 90].map((n) => `<button class="mini-btn" aria-pressed="${n === days}" onclick="loadDashboardCharts(${n})">${n} days</button>`).join('')}</div>
+      </div>
       <div class="viz-grid">
         ${columns('New accounts', data.dates, [{ name: 'Kids', values: data.newKids }, { name: 'Grown-ups', values: data.newGrownups }])}
         ${columns('Lessons finished', data.dates, [{ name: 'Lessons', values: data.lessons }])}
-        ${columns('Kids who finished a lesson', data.dates, [{ name: 'Kids', values: data.activeKids }])}
+        ${columns('Kids who finished a lesson', data.dates, [{ name: 'Kids', values: data.activeKids }], false)}
         ${columns('Screen time (minutes)', data.dates, [{ name: 'Minutes', values: data.screenMinutes }])}
         ${columns('Game rewards earned', data.dates, [{ name: 'Games', values: data.games }])}
       </div>
