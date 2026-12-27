@@ -4,6 +4,7 @@
 
 import WORLDS from "./worlds.json";
 import SHOP_ITEMS from "./shop.json";
+import { verifyAppleJWS, IAP_PRODUCTS, BUNDLE_ID, APPLE_ROOT_G3 } from "./iap.js";
 const UNIT_NAMES = Object.fromEntries(Object.entries(WORLDS).map(([u, w]) => [u, `${w.emoji} ${w.name}`]));
 const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
@@ -2377,7 +2378,7 @@ async function apiParentAddKid(env, request, data) {
   if (err) return json({ error: err }, 400);
   const isTeacher = u.role === "teacher";
   // Parents: 1 kid free. More kids require the paid Family plan (up to 4).
-  const paidFamily = u.role === "parent" && u.plan === "family" && !!u.stripe_subscription_id;
+  const paidFamily = u.role === "parent" && u.plan === "family" && (!!u.stripe_subscription_id || !!(await iapActive(env, u.id)));
   if (isTeacher) {
     const cfg = teacherPlanCfg(u.plan), limit = cfg.students;
     if (limit !== -1 && (await studentsInFamily(env, u.family_id)) >= limit) {
@@ -2700,7 +2701,7 @@ async function deleteGuestKid(env, kidId) {
 // Everything stored against one account, then the account. Every delete path goes through here,
 // so a new table only has to be added once.
 async function deleteUserData(env, userId) {
-  for (const table of ["progress", "unit_tests", "sessions", "chat_usage", "screen_time", "notices", "projects", "lessons_daily", "push_subs"]) {
+  for (const table of ["progress", "unit_tests", "sessions", "chat_usage", "screen_time", "notices", "projects", "lessons_daily", "push_subs", "iap_subscriptions"]) {
     await env.DB.prepare(`DELETE FROM ${table} WHERE user_id=?`).bind(userId).run();
   }
   await env.DB.prepare("DELETE FROM messages WHERE child_id=?").bind(userId).run();
@@ -5570,6 +5571,100 @@ async function apiCheckoutSession(env, request, data) {
   catch (e) { console.log("stripe session error:", e); return json({ error: "Could not start checkout. Please try again." }, 502); }
 }
 
+// ───────────────────────── Apple in-app purchases ─────────────────────────
+// Offered only once plans cost something. IAP_TEST="1" shows it early, for App Store sandbox testing.
+const iapEnabled = (env) => !EVERYTHING_FREE || env.IAP_TEST === "1";
+// The certificate every Apple signature must chain to. Overridable so tests can sign their own.
+const appleRoot = (env) => env.APPLE_ROOT_FINGERPRINT || APPLE_ROOT_G3;
+
+// The UUID sent to Apple with a purchase, so a transaction can only ever be claimed by the
+// account that made it.
+async function iapToken(env, userId) {
+  await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)").bind(`iaptoken:${userId}`, crypto.randomUUID()).run();
+  return (await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(`iaptoken:${userId}`).first()).value;
+}
+
+async function iapActive(env, userId) {
+  return ((await env.DB.prepare("SELECT product_id, expires_at FROM iap_subscriptions WHERE user_id=? AND expires_at > ? ORDER BY expires_at DESC")
+    .bind(userId, new Date().toISOString()).all()).results || []).find((r) => IAP_PRODUCTS[r.product_id]) || null;
+}
+
+// Make the account match what Apple says it's paying for right now.
+async function applyIapPlan(env, userId) {
+  const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(userId).first();
+  if (!u || u.stripe_subscription_id) return;   // a web subscription is left alone
+  const active = await iapActive(env, userId);
+  const product = active && IAP_PRODUCTS[active.product_id];
+  const plan = product ? product.plan : (u.role === "teacher" ? "none" : "free");
+  await env.DB.prepare("UPDATE users SET plan=?, plan_interval=?, plan_renews_at=? WHERE id=?")
+    .bind(plan, product ? product.interval : null, active ? active.expires_at : null, userId).run();
+  // A Family plan covers the children on the account.
+  if (u.role === "parent" && u.family_id != null) {
+    await env.DB.prepare("UPDATE users SET plan=? WHERE role='kid' AND family_id=? AND stripe_subscription_id IS NULL")
+      .bind(plan === "family" ? "family" : "free", u.family_id).run();
+  }
+}
+
+async function saveIapTransaction(env, userId, t) {
+  const expires = new Date(t.revocationDate ? t.revocationDate : t.expiresDate).toISOString();
+  // A later expiry wins, so an old transaction replayed can't undo a renewal; a refund always wins.
+  await env.DB.prepare("INSERT INTO iap_subscriptions (original_id,user_id,product_id,expires_at,environment,updated_at) VALUES (?,?,?,?,?,?) " +
+    "ON CONFLICT(original_id) DO UPDATE SET product_id=excluded.product_id, expires_at=excluded.expires_at, updated_at=excluded.updated_at " +
+    (t.revocationDate ? "" : "WHERE excluded.expires_at >= iap_subscriptions.expires_at"))
+    .bind(String(t.originalTransactionId), userId, t.productId, expires, t.environment || "", nowIso()).run();
+  await applyIapPlan(env, userId);
+}
+
+const validIapTransaction = (t) => t && t.bundleId === BUNDLE_ID && IAP_PRODUCTS[t.productId] && t.originalTransactionId && t.expiresDate;
+
+async function apiIapStart(env, request) {
+  const u = await userFromToken(env, bearer(request));
+  if (!u) return json({ error: "Please log in first." }, 401);
+  if (!iapEnabled(env)) return json({ enabled: false });
+  if (!["parent", "teacher"].includes(u.role)) return json({ enabled: true, grownUpNeeded: true });
+  const products = Object.keys(IAP_PRODUCTS).filter((id) => IAP_PRODUCTS[id].role === u.role);
+  const active = await iapActive(env, u.id);
+  return json({ enabled: true, token: await iapToken(env, u.id), products, active: active ? { product: active.product_id, renews: active.expires_at.slice(0, 10) } : null });
+}
+
+async function apiIapVerify(env, request, data) {
+  const u = await userFromToken(env, bearer(request));
+  if (!u || !["parent", "teacher"].includes(u.role)) return json({ error: "Only a parent or teacher account can buy a plan." }, 403);
+  if (!iapEnabled(env)) return json({ error: "Plans aren't on sale." }, 403);
+  const t = verifyAppleJWS(data.jws, appleRoot(env));
+  if (!validIapTransaction(t)) return json({ error: "That purchase couldn't be verified." }, 400);
+  if (IAP_PRODUCTS[t.productId].role !== u.role) return json({ error: "That plan is for a different kind of account." }, 403);
+  if (String(t.appAccountToken || "").toLowerCase() !== (await iapToken(env, u.id)).toLowerCase())
+    return json({ error: "This Apple subscription belongs to a different KidVibers account." }, 409);
+  await saveIapTransaction(env, u.id, t);
+  const row = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+  return json({ ok: true, user: await publicUser(env, row) });
+}
+
+// Apple calls this on renewals, expiries and refunds. The signature is the authentication.
+async function apiIapNotification(env, data) {
+  const note = verifyAppleJWS(data.signedPayload, appleRoot(env));
+  if (!note) return json({ error: "bad signature" }, 401);
+  const signed = note.data && note.data.signedTransactionInfo;
+  const t = signed ? verifyAppleJWS(signed, appleRoot(env)) : null;
+  if (!validIapTransaction(t)) return json({ received: true });
+  let owner = await env.DB.prepare("SELECT user_id id FROM iap_subscriptions WHERE original_id=?").bind(String(t.originalTransactionId)).first();
+  if (!owner && t.appAccountToken) {
+    const s = await env.DB.prepare("SELECT key FROM settings WHERE key LIKE 'iaptoken:%' AND lower(value)=?").bind(String(t.appAccountToken).toLowerCase()).first();
+    if (s) owner = { id: parseInt(s.key.slice("iaptoken:".length), 10) };
+  }
+  if (owner) await saveIapTransaction(env, owner.id, t);
+  return json({ received: true });
+}
+
+// Daily safety net for an expiry Apple never told us about.
+async function runIapExpiry(env) {
+  const since = new Date(Date.now() - 3 * 86400000).toISOString();
+  const rows = (await env.DB.prepare("SELECT DISTINCT user_id FROM iap_subscriptions WHERE expires_at <= ? AND expires_at > ?")
+    .bind(new Date().toISOString(), since).all()).results || [];
+  for (const r of rows) await applyIapPlan(env, r.user_id);
+}
+
 async function apiStripeWebhook(env, rawBody, sigHeader) {
   if (!(await stripeVerifySig(env, rawBody, sigHeader))) return json({ error: "bad signature" }, 400);
   let event; try { event = JSON.parse(rawBody); } catch { return json({ error: "bad payload" }, 400); }
@@ -5979,6 +6074,9 @@ async function apiPendingDeny(env, request) {
 // nothing afterwards. A failure is logged and swallowed rather than taking the API down —
 // if the tables already exist (the normal case) nothing here matters anyway.
 const SCHEMA_DDL = [
+  `CREATE TABLE IF NOT EXISTS iap_subscriptions (
+     original_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, product_id TEXT NOT NULL,
+     expires_at TEXT NOT NULL, environment TEXT, updated_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS assignments (
      id INTEGER PRIMARY KEY AUTOINCREMENT, family_id INTEGER, teacher_id INTEGER, title TEXT,
      unit INTEGER, lesson_ids TEXT, due_date TEXT, created_at TEXT)`,
@@ -6286,6 +6384,9 @@ async function handleApi(env, request, path) {
   if (path === "/api/reset-password" && method === "POST") return apiResetPassword(env, request, data);
 
   // billing + consent flows
+  if (path === "/api/iap/start" && method === "POST") return apiIapStart(env, request);
+  if (path === "/api/iap/verify" && method === "POST") return apiIapVerify(env, request, data);
+  if (path === "/api/iap/notifications" && method === "POST") return apiIapNotification(env, data);
   if (path === "/api/checkout" && method === "POST") return apiCheckout(env, request, data);
   if (path === "/api/checkout/session" && method === "POST") return apiCheckoutSession(env, request, data);
   if (path === "/api/consent/self" && method === "POST") return apiConsentSelf(env, request);
@@ -7336,6 +7437,7 @@ export default {
     ctx.waitUntil(runDailySafetyDigest(env));
     ctx.waitUntil(runDormantStaffReport(env));
     ctx.waitUntil(runPushReminders(env));
+    ctx.waitUntil(runIapExpiry(env));
     ctx.waitUntil(runRenewalReminders(env));
     // Housekeeping: drop expired session rows (userFromToken already rejects them).
     ctx.waitUntil((async () => {

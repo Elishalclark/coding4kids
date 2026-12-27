@@ -169,6 +169,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // subscriptions unless it goes through Apple's in-app purchase. Block the
     // whole checkout flow inside the wrapped app and send people to the website.
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      // With in-app purchases on sale, the app has its own screen for this.
+      C4K.api('/api/iap/start', 'POST', {}).then(r => { if (r.ok && r.data.enabled) location.replace('upgrade.html'); });
       document.getElementById('coMain').innerHTML =
         '<div class="co-card" style="grid-column:1/-1;text-align:center;">' +
         '<h2>Subscriptions aren\'t available in the app</h2>' +
