@@ -708,8 +708,18 @@ async function apiAuthGoogle(env, request, data) {
   // Find by Google id, then by email (link existing grown-up accounts).
   let row = await env.DB.prepare("SELECT * FROM users WHERE google_sub=?").bind(sub).first();
   if (!row) {
-    row = await env.DB.prepare("SELECT * FROM users WHERE lower(parent_email)=? AND role IN ('parent','teacher','admin','super_admin')").bind(email).first();
-    if (row) await env.DB.prepare("UPDATE users SET google_sub=? WHERE id=?").bind(sub, row.id).run();
+    // Emails typed at signup are never verified, so someone could have registered with another
+    // person's address. Google has just proved who owns it: they get the account, and the old
+    // password and sessions stop working. Admin accounts are never matched by email.
+    row = await env.DB.prepare("SELECT * FROM users WHERE lower(parent_email)=? AND role IN ('parent','teacher') AND google_sub IS NULL").bind(email).first();
+    if (row) {
+      const { hash, salt } = await hashPassword(randToken(24));
+      await env.DB.prepare("UPDATE users SET google_sub=?, password_hash=?, salt=?, reset_token=NULL, reset_expires=NULL WHERE id=?").bind(sub, hash, salt, row.id).run();
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(row.id).run();
+      await sendEmail(env, email, "Google sign-in was added to your KidVibers account",
+        `<p>You can now sign in to KidVibers (username <strong>${escHtml(row.username)}</strong>) with Google.</p>
+         <p>For your safety the old password no longer works. If you want one again, use "Forgot password" on the sign-in page.</p>`);
+    }
   }
   if (row) {
     // Returning Google user → log in.

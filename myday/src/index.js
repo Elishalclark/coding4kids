@@ -20,6 +20,9 @@ async function pbkdf2Hex(secret, saltHex) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: hexToBytes(saltHex), iterations: PBKDF2_ITERS, hash: "SHA-256" }, km, 256);
   return bytesToHex(new Uint8Array(bits));
 }
+// A plain digest used only to find the row. Recovery keys are long and random, so this can't be
+// guessed backwards; the slow salted hash still has to match.
+async function keyLookup(secret) { return bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)))); }
 async function hashSecret(secret) { const salt = randHex(16); return { hash: await pbkdf2Hex(secret, salt), salt }; }
 async function verifySecret(secret, saltHex, expected) {
   if (!saltHex || !expected) return false;
@@ -74,6 +77,8 @@ async function ensureSchema(env) {
   // column existed) get it added here; the "duplicate column" failure on every run after
   // the first is expected and ignored.
   try { await env.DB.prepare("ALTER TABLE myday_classes ADD COLUMN tour_done INTEGER NOT NULL DEFAULT 0").run(); } catch {}
+  try { await env.DB.prepare("ALTER TABLE myday_classes ADD COLUMN key_lookup TEXT").run(); } catch {}
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_myday_key_lookup ON myday_classes (key_lookup)").run();
 }
 
 async function rateLimited(env, key, max, windowSec) {
@@ -106,19 +111,24 @@ async function apiCreateClass(env, request, data) {
   if (!name) return json({ error: "Give your class a name." }, 400);
   const key = genRecoveryKey();
   const { hash, salt } = await hashSecret(key);
-  const r = await env.DB.prepare("INSERT INTO myday_classes (name,key_hash,key_salt,created_at) VALUES (?,?,?,?)")
-    .bind(name, hash, salt, nowIso()).run();
+  const r = await env.DB.prepare("INSERT INTO myday_classes (name,key_hash,key_salt,key_lookup,created_at) VALUES (?,?,?,?,?)")
+    .bind(name, hash, salt, await keyLookup(key), nowIso()).run();
   return json({ ok: true, id: r.meta.last_row_id, recoveryKey: key });
 }
 
-// Recovery keys are hashed, so there's no direct lookup column - the key is the only
-// credential the owner has to remember, so we scan and check each hash. Fine at this
-// scale (a personal/small-school tool, not a multi-tenant SaaS with thousands of rows).
+// Recovery keys are the only credential the owner has to remember. Classes made before
+// key_lookup existed are checked one by one, once, and get their lookup filled in.
 async function findClassForKey(env, key) {
   if (!key) return null;
-  const rows = (await env.DB.prepare("SELECT * FROM myday_classes").all()).results || [];
+  const lookup = await keyLookup(key);
+  const hit = await env.DB.prepare("SELECT * FROM myday_classes WHERE key_lookup=?").bind(lookup).first();
+  if (hit) return (await verifySecret(key, hit.key_salt, hit.key_hash)) ? hit : null;
+  const rows = (await env.DB.prepare("SELECT * FROM myday_classes WHERE key_lookup IS NULL").all()).results || [];
   for (const row of rows) {
-    if (await verifySecret(key, row.key_salt, row.key_hash)) return row;
+    if (await verifySecret(key, row.key_salt, row.key_hash)) {
+      await env.DB.prepare("UPDATE myday_classes SET key_lookup=? WHERE id=?").bind(lookup, row.id).run();
+      return row;
+    }
   }
   return null;
 }
