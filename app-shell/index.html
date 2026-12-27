@@ -3,24 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Can't connect - KidVibers</title>
+  <title>Offline practice - KidVibers</title>
   <!-- Shown by the app when kidvibers.com fails to load (server.errorPath). It is bundled in the
-       app on its own, so styles and script stay inline: nothing else is here to load. -->
+       app on its own, so styles, script and puzzles stay inline: nothing else is here to load. -->
   <style>
-    html, body { margin: 0; background: #0c0a18; color: #fff; font-family: -apple-system, Roboto, sans-serif; }
-    main { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+    html, body { margin: 0; background: #0c0a18; color: #fff; font-family: ui-rounded, -apple-system, Roboto, sans-serif; }
+    main { min-height: 100vh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
     .icon { font-size: 3.5rem; }
     h1 { font-size: 1.6rem; margin: 10px 0; }
-    p { color: #b6b0cc; max-width: 360px; margin: 0 0 22px; line-height: 1.5; }
-    button { font: inherit; font-weight: 700; color: #fff; border: 0; border-radius: 999px; padding: 14px 34px; background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    p { color: #b6b0cc; margin: 0 0 18px; line-height: 1.5; }
+    button { font: inherit; font-weight: 700; color: #fff; border: 0; border-radius: 999px; padding: 14px 34px; margin: 6px 0; background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    button.plain { background: none; border: 1px solid #6f6890; }
+    pre { text-align: left; background: #1a1730; border-radius: 14px; padding: 16px; font-size: 1.05rem; line-height: 1.5; white-space: pre-wrap; }
+    .choice { width: 100%; border-radius: 14px; background: #1a1730; border: 2px solid #3b3558; text-align: left; padding: 14px 18px; font-family: ui-monospace, monospace; }
+    .choice.right { border-color: #34d399; }
+    .choice.wrong { border-color: #f87171; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <main>
-    <div class="icon">📡</div>
-    <h1>Can't connect</h1>
-    <p>KidVibers didn't load. Check your internet connection. We'll keep trying.</p>
-    <button type="button" id="retry">Try again</button>
+    <section id="home">
+      <div class="icon">📡</div>
+      <h1>You're offline</h1>
+      <p>You can still practice. Solve code puzzles here while we try to reconnect.</p>
+      <button type="button" id="start">🧩 Practice offline</button><br />
+      <p id="best"></p>
+    </section>
+    <section id="game" hidden>
+      <p id="count"></p>
+      <h1>What does this print?</h1>
+      <pre id="code"></pre>
+      <div id="choices"></div>
+      <p id="feedback" role="status"></p>
+      <button type="button" id="next" hidden>Next</button>
+    </section>
+    <button type="button" id="retry" class="plain">Try to reconnect</button>
   </main>
   <script>
     (function () {
@@ -29,12 +47,84 @@
       // The splash only hides when a page asks it to, so this page has to ask too.
       if (plugins.SplashScreen) plugins.SplashScreen.hide().catch(function () {});
 
-      function open() { window.location.replace(SITE); }
-      document.getElementById('retry').addEventListener('click', open);
+      // code, then the choices; the first choice is the right one and they are shuffled.
+      var PUZZLES = [
+        ['print("Hi " + "there")', 'Hi there', 'Hi + there', 'Hithere'],
+        ['apples = 3\napples = apples + 2\nprint(apples)', '5', '3', '32'],
+        ['for i in range(3):\n    print("🚀")', '🚀 three times', '🚀 once', '🚀 four times'],
+        ['age = 9\nif age > 10:\n    print("big")\nelse:\n    print("small")', 'small', 'big', 'age'],
+        ['pets = ["cat", "dog", "fish"]\nprint(pets[1])', 'dog', 'cat', 'fish'],
+        ['def double(n):\n    return n * 2\n\nprint(double(4))', '8', '4', '44'],
+        ['total = 0\nfor i in [1, 2, 3]:\n    total = total + i\nprint(total)', '6', '3', '123'],
+        ['print(len("code"))', '4', 'code', '3'],
+        ['x = 10\nwhile x > 7:\n    x = x - 1\nprint(x)', '7', '10', '8'],
+        ['word = "ha"\nprint(word * 3)', 'hahaha', 'ha3', 'ha ha ha']
+      ];
+      function el(id) { return document.getElementById(id); }
+      function shuffle(list) {
+        for (var i = list.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), t = list[i];
+          list[i] = list[j]; list[j] = t;
+        }
+        return list;
+      }
+      var round = [], at = 0, score = 0, practicing = false;
+      function showBest() {
+        var best = Number(localStorage.getItem('kv_offline_best') || 0);
+        el('best').textContent = best ? 'Your best: ' + best + ' of 5' : '';
+      }
+      function start() {
+        practicing = true; at = 0; score = 0;
+        round = shuffle(PUZZLES.slice()).slice(0, 5);
+        el('home').hidden = true; el('game').hidden = false;
+        ask();
+      }
+      function ask() {
+        var puzzle = round[at];
+        el('count').textContent = 'Puzzle ' + (at + 1) + ' of ' + round.length;
+        el('code').textContent = puzzle[0];
+        el('feedback').textContent = '';
+        el('next').hidden = true;
+        el('choices').innerHTML = '';
+        shuffle(puzzle.slice(1)).forEach(function (text) {
+          var button = document.createElement('button');
+          button.type = 'button'; button.className = 'choice'; button.textContent = text;
+          button.onclick = function () { answer(button, puzzle[1]); };
+          el('choices').appendChild(button);
+        });
+      }
+      function answer(picked, right) {
+        var ok = picked.textContent === right;
+        if (ok) score++;
+        Array.prototype.forEach.call(el('choices').children, function (b) {
+          b.disabled = true;
+          if (b.textContent === right) b.className = 'choice right';
+        });
+        if (!ok) picked.className = 'choice wrong';
+        el('feedback').textContent = ok ? '✅ Yes!' : 'Not quite. The answer is ' + right + '.';
+        el('next').textContent = at + 1 < round.length ? 'Next' : 'See score';
+        el('next').hidden = false;
+      }
+      el('next').onclick = function () {
+        if (++at < round.length) return ask();
+        if (score > Number(localStorage.getItem('kv_offline_best') || 0)) localStorage.setItem('kv_offline_best', score);
+        practicing = false;
+        el('game').hidden = true; el('home').hidden = false;
+        el('start').textContent = 'Play again (you got ' + score + ' of 5)';
+        showBest();
+      };
+      el('start').onclick = start;
+      showBest();
 
-      // Go back on our own once the site answers again.
+      function open() { window.location.replace(SITE); }
+      el('retry').addEventListener('click', open);
+
+      // Go back on our own once the site answers, but never in the middle of a round.
       setInterval(function () {
-        fetch(SITE + '/favicon.svg', { mode: 'no-cors', cache: 'no-store' }).then(open, function () {});
+        fetch(SITE + '/favicon.svg', { mode: 'no-cors', cache: 'no-store' }).then(function () {
+          if (practicing) el('retry').textContent = "You're back online. Continue";
+          else open();
+        }, function () {});
       }, 8000);
     })();
   </script>

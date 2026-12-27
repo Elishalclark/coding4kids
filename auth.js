@@ -155,7 +155,7 @@ const C4K = {
     { emoji: '🛡️', title: 'Admin account management', text: 'Super admins can now create/suspend other admin accounts and see a full staff login history, right from the panel.', audience: ['admin'] },
     { emoji: '🔐', title: 'Force-logout-everyone', text: "A one-click incident-response tool that revokes every active login platform-wide — for a suspected credential leak.", audience: ['admin'] },
   ],
-  wnItemsFor(audience) { return this.WN_ITEMS.filter(i => (i.audience || []).includes(audience) && !(window.KV_IN_APP && i.emoji === '💳')); },
+  wnItemsFor(audience) { return this.WN_ITEMS.filter(i => (i.audience || []).includes(audience) && !(window.KV_IN_APP && (i.emoji === '💳' || /Pro-only/.test(i.text)))); },
   // Shared popup renderer — each page provides the DOM ids it already has (they all follow the
   // same markup pattern) plus which audience bucket to filter to and its own storage key, so
   // "seen" state never collides between the kid/staff/admin/general popups.
