@@ -229,8 +229,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       else { cb.checked = !cb.checked; msg.style.color = '#f87171'; msg.textContent = (data && data.error) || 'Could not update.'; }
     }
 
+    // In the app, reminders are scheduled on the device (MainViewController.swift).
+    const appReminders = window.KV_IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.Reminders;
+    if (appReminders) {
+      appReminders.status().then(r => {
+        document.getElementById('notifCard').style.display = '';
+        document.getElementById('notifToggle').checked = r.on;
+        document.getElementById('notifMsg').textContent = r.on ? 'On: every day at 5 PM.' : '';
+      });
+    }
+
     async function toggleNotif(cb) {
       const msg = document.getElementById('notifMsg');
+      if (appReminders) {
+        const r = cb.checked ? await appReminders.enable({ hour: 17 }) : await appReminders.disable();
+        cb.checked = r.on;
+        msg.textContent = r.on ? '✅ On: every day at 5 PM.'
+          : r.denied ? 'Allow notifications for KidVibers in the Settings app, then try again.' : 'Reminders off.';
+        return;
+      }
       if (cb.checked) {
         msg.textContent = 'Turning on…';
         const ok = await C4KPush.enable();

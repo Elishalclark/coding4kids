@@ -959,10 +959,9 @@ async function apiSignup(env, request, data) {
   // If a parent email is given, it must look like a real email so consent/notices can be delivered.
   if (email && !validEmail(email))
     return json({ error: "Please enter a valid parent email address." }, 400);
-  // A child's email is now required at signup.
-  if (!kidEmail)
-    return json({ error: "A child's email is required." }, 400);
-  if (!validEmail(kidEmail))
+  // The child's email is optional here: the apps don't ask for it (a children's app should
+  // collect no more than it needs), while the website's form still does.
+  if (kidEmail && !validEmail(kidEmail))
     return json({ error: "Please enter a valid email address for the child." }, 400);
   // A parent email is still required so we can notify the parent and let them manage/withdraw.
   if (!email)

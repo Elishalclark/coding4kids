@@ -913,6 +913,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     load();
 
+    // In the app, offer Apple's in-app purchase screen once plans are on sale.
+    if (window.KV_IN_APP) C4K.api('/api/iap/start', 'POST', {}).then(r => {
+      if (!r.ok || !r.data.enabled || r.data.grownUpNeeded) return;
+      const link = document.createElement('a');
+      link.href = 'upgrade.html'; link.className = 'btn btn-outline'; link.textContent = 'Plans';
+      document.getElementById('planPill').after(link);
+    });
+
 
     // ── School Hours Schedule ──────────────────────────
     // ── Progress + Leaderboard ──────────────────────────
