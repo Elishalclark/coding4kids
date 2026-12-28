@@ -177,7 +177,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   let order=[], idx=0, score=0, streak=0, best=0, correct=0, totalTime=0, timer=null, qStart=0, answered=false;
   const TOTAL=12, TIME=12;
 
-  (async () => { try { if (typeof C4K==='undefined') return; const me=await C4K.loadMe(); if (me && me.role==='kid') document.getElementById('dashLink').style.display=''; } catch(e){} })();
+  (async () => { try { if (typeof C4K==='undefined') return; const me=await C4K.loadMe(); if (!C4K.token()) C4K.loginGate('Games'); if (me && me.role==='kid') document.getElementById('dashLink').style.display=''; } catch(e){} })();
 
   function startGame() {
     order=[...ALL].sort(()=>Math.random()-0.5).slice(0,TOTAL);

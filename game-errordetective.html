@@ -164,7 +164,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   (async () => {
     try {
       if (typeof C4K === 'undefined') { showLock(); return; }
-      const me = await C4K.loadMe();
+      const me = await C4K.loadMe(); if (!C4K.token()) C4K.loginGate('Games');
       if (me && me.role === 'kid') document.getElementById('dashLink').style.display = '';
       _canPlay = me && (me.effectivePlan === 'pro' || me.effectivePlan === 'family');
       if (!_canPlay) showLock();

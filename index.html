@@ -97,669 +97,62 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- NAV -->
   <nav class="nav" aria-label="Main navigation">
-    <div class="nav-inner">
-      <a href="#" class="logo">
+    <div class="nav-inner home-nav">
+      <a href="index.html" class="logo">
         <span class="logo-icon">🚀</span>
         <span>Kid<strong>Vibers</strong></span>
       </a>
-      <ul class="nav-links">
-        <li><a href="#how">How It Works</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="pricing.html">Pricing</a></li>
-        <li><a href="#schools">Schools &amp; Libraries</a></li>
-        <li><a href="trust.html">Trust &amp; Safety</a></li>
-        <li><a href="page.html?p=about">About</a></li>
-      </ul>
-      <div class="nav-cta" id="navCta">
-        <button id="langToggle" onclick="toggleLang()" aria-label="Cambiar idioma / Switch language" title="English / Español"
-          style="background:var(--surface-2);border:1px solid var(--border);border-radius:50px;padding:7px 14px;font-weight:900;font-family:inherit;font-size:0.82rem;color:var(--text);cursor:pointer;margin-right:8px;">🌐 ES</button>
-        <a href="#" class="btn btn-ghost" onclick="openJoinSession();return false;" data-i18n="navJoin">🎟️ Join a Session</a>
-        <a href="#" class="btn btn-primary" onclick="openLogin('login');return false;" data-i18n="navLogin">Log In / Sign Up</a>
+      <div class="home-nav-btns">
+        <button id="langToggle" class="home-lang" onclick="toggleLang()" aria-label="Cambiar idioma / Switch language" title="English / Español">🌐 ES</button>
+        <a href="for-everyone.html" class="btn btn-outline" data-i18n="navEveryone">For Everyone</a>
+        <span id="navCta"><a href="#" class="btn btn-ghost" onclick="openLogin('login');return false;" data-i18n="navLogin">Log In</a></span>
       </div>
-      <button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
-    </div>
-    <div class="mobile-menu" id="mobileMenu">
-      <a href="#how">How It Works</a>
-      <a href="#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="#schools">Schools &amp; Libraries</a>
-      <a href="trust.html">Trust &amp; Safety</a>
-      <a href="#" onclick="openJoinSession();return false;">🎟️ Join a Session</a>
-      <a href="page.html?p=about">About</a>
-      <a href="#" class="btn btn-primary" style="margin-top:8px;" onclick="openLogin('login');return false;">Log In / Sign Up</a>
     </div>
   </nav>
 
-  <!-- HERO -->
-  <section class="hero" id="main">
-    <div class="hero-bg-blobs">
-      <div class="blob blob1"></div>
-      <div class="blob blob2"></div>
-      <div class="blob blob3"></div>
+  <!-- HOME: kids only need to sign up or play. Anything to read belongs on for-everyone.html
+       or for-schools.html, not here. -->
+  <style>
+    .home-nav { flex-wrap: nowrap; }
+    .home-nav-btns { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    #navCta { display: inline-flex; }
+    .home-lang { background: var(--surface-2); border: 1px solid var(--border); border-radius: 50px; padding: 7px 12px; font: inherit; font-weight: 900; font-size: 0.82rem; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .home { min-height: calc(100vh - 170px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 20px; }
+    .home-bot { width: clamp(120px, 24vw, 190px); height: auto; margin-bottom: 20px; }
+    .home h1 { font-size: clamp(2.2rem, 7vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 30px; }
+    .home h1 span { color: var(--gold); }
+    .home-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; max-width: 560px; }
+    .home-go .btn { flex: 1 1 220px; justify-content: center; text-align: center; font-size: 1.35rem; padding: 20px 24px; }
+    .home-play { background: var(--gold); color: #000; }
+    .home-codes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 28px; }
+    .home-codes a { color: var(--text); font-weight: 800; padding: 8px 0; }
+    .home-foot { text-align: center; padding: 18px 20px 84px; font-size: 0.85rem; color: var(--text-dim); }
+    .home-foot a { color: var(--text-dim); font-weight: 700; margin: 0 8px; display: inline-block; padding: 4px 0; }
+    .home-foot p { margin-top: 10px; }
+    @media (max-width: 420px) { .home-nav-btns .btn { padding: 8px 10px; font-size: 0.8rem; } .home-lang { padding: 7px 9px; } .home-nav-btns { gap: 4px; } }
+  </style>
+  <main class="home" id="main">
+    <img class="home-bot" src="favicon.svg" alt="" width="190" height="190" />
+    <h1 data-i18n="heroTitle">Learn to code <span>by playing!</span></h1>
+    <div class="home-go">
+      <a href="#" class="btn btn-primary" onclick="openLogin('signup');return false;" data-i18n="heroCta">Sign Up Free</a>
+      <a href="games.html" class="btn home-play" onclick="if(!C4K.token()){openLogin('signup');return false;}" data-i18n="heroPlay">▶ Play</a>
     </div>
-    <div class="hero-inner">
-    <div class="hero-content">
-      <div class="hero-badge" data-i18n="heroBadge">🎮 The Duolingo of Coding for Kids</div>
-      <h1 data-i18n="heroTitle">Learn to Code.<br /><span class="gradient-text">Level Up Your Life.</span></h1>
-      <p class="hero-sub" data-i18n="heroSub">Short, fun lessons. Real projects. Epic rewards. No boring textbooks - just a coding adventure made for kids ages 6-16.</p>
-      <div class="hero-btns">
-        <a href="#" class="btn btn-primary btn-lg" onclick="openLogin('signup');return false;" data-i18n="heroCta">Start for Free 🚀</a>
-        <a href="#" class="btn btn-outline btn-lg" onclick="openDemoPicker();return false;" data-i18n="heroDemo">🎬 Demo</a>
-      </div>
-      <div style="margin-top:14px;">
-        <a href="#" onclick="openJoinSession();return false;" data-i18n="heroJoin"
-           style="display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--purple-mid);color:#fff;font-weight:800;font-size:0.9rem;padding:10px 18px;border-radius:50px;text-decoration:none;">
-          🎟️ At a library or class? Join a session with a code →
-        </a>
-      </div>
-      <!-- Separate from the drop-in session link above: that one is a one-off room you leave
-           when it ends, this one asks a teacher for a real account that keeps your progress. -->
-      <div style="margin-top:10px;">
-        <a href="#" onclick="openClassJoin();return false;"
-           style="display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--purple-mid);color:#fff;font-weight:800;font-size:0.9rem;padding:10px 18px;border-radius:50px;text-decoration:none;text-align:center;text-wrap:balance;">
-          🎓 Got a class code from your teacher? Join their class&nbsp;→
-        </a>
-      </div>
-      <div class="hero-stats">
-        <div class="stat"><span class="stat-num">293</span><span class="stat-label" data-i18n="statLessons">Fun Lessons</span></div>
-        <div class="stat-divider"></div>
-        <div class="stat"><span class="stat-num">100%</span><span class="stat-label" data-i18n="statAdFree">Ad-Free</span></div>
-        <div class="stat-divider"></div>
-        <div class="stat"><span class="stat-num">100%</span><span class="stat-label" data-i18n="statSafe">Safe</span></div>
-      </div>
+    <!-- A session is a one-off room you leave when it ends; a class code asks a teacher for a
+         real account. Printed handouts tell kids to look for "Join a Session", so keep that name. -->
+    <div class="home-codes">
+      <a href="#" onclick="openJoinSession();return false;" data-i18n="heroJoin">🎟️ Join a Session</a>
+      <a href="#" onclick="openClassJoin();return false;" data-i18n="heroClass">🎓 I have a class code</a>
     </div>
-    <div class="hero-visual">
-      <div class="app-card">
-        <div class="app-card-header">
-          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-          <span class="app-card-title">Level 3 - Variables</span>
-        </div>
-        <div class="app-card-body">
-          <p class="lesson-prompt">🧩 Drag the blocks to say hello!</p>
-          <div class="block-area">
-            <div class="code-block block-purple">🖨️ print</div>
-            <div class="code-block block-blue">" Hello, World! "</div>
-          </div>
-          <div class="output-box">
-            <span class="output-label">Output:</span>
-            <span class="output-text" id="outputText">Hello, World! 🎉</span>
-          </div>
-          <div class="xp-bar-wrap">
-            <span class="xp-label">XP  ⚡ 340 / 500</span>
-            <div class="xp-bar"><div class="xp-fill" style="width:68%"></div></div>
-          </div>
-        </div>
-        <div class="badge-row">
-          <span class="badge">🔥 5 Day Streak</span>
-          <span class="badge">⭐ Star Coder</span>
-          <span class="badge">🏆 Top 10%</span>
-        </div>
-      </div>
-    </div>
-    </div>
-  </section>
+  </main>
 
-  <!-- WHY KIDVIBERS -->
-  <section class="trusted">
-    <p class="trusted-label">Built for kids, made by a kid</p>
-    <div class="trusted-logos">
-      <span>🆕 Brand new</span>
-      <span>📚 293 lessons &amp; 25 worlds</span>
-      <span>🚫 100% ad-free</span>
-      <span>🛡️ Safe &amp; COPPA-minded</span>
-    </div>
-  </section>
-
-  <!-- FEATURES -->
-  <section class="features section" id="features">
-    <div class="section-inner">
-      <div class="section-tag">Core Features</div>
-      <h2 class="section-title">Everything a Kid Needs to Become a Coder</h2>
-      <p class="section-sub">No boring textbooks. No confusing jargon. Just pure coding fun.</p>
-      <div class="features-grid">
-
-        <div class="feature-card">
-          <div class="feature-icon" style="background:#f5f8fb;">🧩</div>
-          <h3>Drag-and-Drop Coding</h3>
-          <p>Start with visual blocks before typing a single line of code. Perfect for ages 6+.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon" style="background:#fef9c3;">🎮</div>
-          <h3>Gamified Lessons</h3>
-          <p>Earn XP, unlock worlds, collect badges, and compete on leaderboards - learning feels like playing.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon" style="background:#dcfce7;">🤖</div>
-          <h3>AI Code Buddy</h3>
-          <p>Stuck? Your AI helper explains errors simply, gives hints, and cheers you on every step of the way.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon" style="background:#fee2e2;">🔥</div>
-          <h3>Daily Streaks</h3>
-          <p>Build a habit with 5-minute daily challenges. Miss a day? Streak shields keep you protected.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon" style="background:#e0f2fe;">🛡️</div>
-          <h3>100% Safe & Ad-Free</h3>
-          <p>No ads, no toxic chats, no private messages. Full parent controls and activity reports.</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon" style="background:#e4eef6;">🌍</div>
-          <h3>Build Real Projects</h3>
-          <p>Kids make actual games, animations, and websites - not just exercises. Real results, real pride.</p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="how section" id="how">
-    <div class="section-inner">
-      <div class="section-tag">How It Works</div>
-      <h2 class="section-title">Go from Zero to Coder in 3 Simple Steps</h2>
-      <div class="steps">
-
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-icon">🗺️</div>
-          <h3>Pick Your Path</h3>
-          <p>Choose a learning adventure: Game Maker, Web Creator, or AI Explorer. Ages 6-16 all have a perfect starting point.</p>
-        </div>
-
-        <div class="step-arrow">→</div>
-
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-icon">⚡</div>
-          <h3>Complete Mini Lessons</h3>
-          <p>5-minute interactive lessons with drag-and-drop, mini challenges, and instant visual feedback. No reading walls!</p>
-        </div>
-
-        <div class="step-arrow">→</div>
-
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-icon">🏆</div>
-          <h3>Build Real Things</h3>
-          <p>Use the Vibe Studio to make your own websites, cards, fan pages and more - just tell our AI buddy what you want to build!</p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- GAMIFICATION BAND -->
-  <section class="gamification">
-    <div class="gami-inner">
-      <div class="gami-text">
-        <div class="section-tag light">Gamification</div>
-        <h2>Learning That Feels Like a Game</h2>
-        <p>We borrowed the best parts of your favorite games and turned them into a coding adventure.</p>
-        <ul class="gami-list">
-          <li>⚡ <strong>XP & Levels</strong> - Gain experience for every lesson and challenge you complete</li>
-          <li>🔥 <strong>Daily Streaks</strong> - Come back every day to keep your flame alive</li>
-          <li>🌍 <strong>Unlock Worlds</strong> - Space, Ocean, Jungle, and more - each with unique coding themes</li>
-          <li>⚔️ <strong>Boss Battles</strong> - Epic coding challenges at the end of every world</li>
-          <li>🏅 <strong>Badges</strong> - Collect achievements and show them off on your profile</li>
-          <li>👥 <strong>Multiplayer Challenges</strong> - Race friends to solve coding puzzles</li>
-        </ul>
-      </div>
-      <div class="gami-visual">
-        <div class="level-card">
-          <div class="level-header">
-            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=cody&backgroundColor=b6e3f4" alt="Avatar" class="avatar" />
-            <div>
-              <div class="player-name">Cody ⚡</div>
-              <div class="player-level">Level 12 - Star Coder</div>
-            </div>
-          </div>
-          <div class="xp-section">
-            <div class="xp-info"><span>XP Progress</span><span>340 / 500</span></div>
-            <div class="xp-bar"><div class="xp-fill" style="width:68%"></div></div>
-          </div>
-          <div class="badges-grid">
-            <div class="badge-item" title="5-Day Streak">🔥</div>
-            <div class="badge-item" title="First Game">🎮</div>
-            <div class="badge-item" title="Loop Master">🔄</div>
-            <div class="badge-item" title="Bug Squasher">🐛</div>
-            <div class="badge-item" title="AI Whisperer">🤖</div>
-            <div class="badge-item locked" title="???">🔒</div>
-          </div>
-          <div class="streak-row">
-            <div class="streak-day active">M</div>
-            <div class="streak-day active">T</div>
-            <div class="streak-day active">W</div>
-            <div class="streak-day active">T</div>
-            <div class="streak-day active">F</div>
-            <div class="streak-day">S</div>
-            <div class="streak-day">S</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BUILD REAL THINGS -->
-  <section class="build section" id="build">
-    <div class="section-inner">
-      <div class="section-tag">Build Real Things</div>
-      <h2 class="section-title">Kids Make Stuff They're Actually Proud Of</h2>
-      <p class="section-sub">Every lesson leads toward a real creation. Not homework - actual cool projects.</p>
-      <div class="projects-grid">
-
-        <div class="project-card" style="--card-color: #177cba;">
-          <div class="project-emoji">🎮</div>
-          <h3>Mini Games</h3>
-          <p>Build platformers, quizzes, and arcade games using drag-and-drop or Python.</p>
-          <span class="project-tag">Ages 8+</span>
-        </div>
-
-        <div class="project-card" style="--card-color: #059669;">
-          <div class="project-emoji">🌐</div>
-          <h3>Websites</h3>
-          <p>Design and publish your own website with HTML, CSS, and a dash of JavaScript.</p>
-          <span class="project-tag">Ages 10+</span>
-        </div>
-
-        <div class="project-card" style="--card-color: #d97706;">
-          <div class="project-emoji">✨</div>
-          <h3>Animations</h3>
-          <p>Make characters move, dance, and tell stories with visual coding blocks.</p>
-          <span class="project-tag">Ages 6+</span>
-        </div>
-
-        <div class="project-card" style="--card-color: #dc2626;">
-          <div class="project-emoji">🤖</div>
-          <h3>AI Chatbots</h3>
-          <p>Build your own AI assistant that can answer questions and have conversations.</p>
-          <span class="project-tag">Ages 12+</span>
-        </div>
-
-        <div class="project-card" style="--card-color: #0284c7;">
-          <div class="project-emoji">📱</div>
-          <h3>Simple Apps</h3>
-          <p>Create to-do lists, calculators, and fun apps you can actually use every day.</p>
-          <span class="project-tag">Ages 10+</span>
-        </div>
-
-        <div class="project-card" style="--card-color: #177cba;">
-          <div class="project-emoji">🎨</div>
-          <h3>Digital Art</h3>
-          <p>Use code to create generative art, patterns, and interactive drawings.</p>
-          <span class="project-tag">Ages 7+</span>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- AI BUDDY -->
-  <section class="ai-buddy section">
-    <div class="section-inner ai-inner">
-      <div class="ai-chat" id="aiChatWrap">
-        <div class="ai-lock hidden" id="aiLock">
-          <div class="ai-lock-inner">
-            <div class="ai-lock-icon">🔒</div>
-            <h3>Sign in to chat with Byte</h3>
-            <p id="aiLockMsg">Byte and the AI chatbots are free for everyone — you just need an account first.</p>
-            <a href="#" onclick="openLogin('signup');return false;" class="btn btn-primary">Create a free account 🚀</a>
-          </div>
-        </div>
-        <div class="chat-header">
-          <span class="chat-avatar">🤖</span>
-          <div>
-            <div class="chat-name">Byte - Your AI Code Buddy</div>
-            <div class="chat-status">● Online & ready to help</div>
-          </div>
-        </div>
-        <div class="chat-messages" id="byteMessages">
-          <div class="msg msg-ai">
-            <span class="msg-avatar">🤖</span>
-            <div class="msg-bubble">Hi! I'm Byte, your AI code buddy! 🎉 Ask me anything about coding - try "what is a variable?" or "how do loops work?"</div>
-          </div>
-        </div>
-        <div class="chat-input-row">
-          <input type="text" class="chat-input" id="byteInput" placeholder="Ask Byte a question..." onkeydown="if(event.key==='Enter')sendToByte()" />
-          <button class="chat-send" onclick="sendToByte()" aria-label="Send">➤</button>
-        </div>
-      </div>
-      <div class="ai-text">
-        <div class="section-tag">AI Code Buddy</div>
-        <h2>Meet Byte - Your Personal Coding Coach</h2>
-        <p>Byte is an always-available AI assistant that speaks kid. No confusing error messages - just friendly hints, simple explanations, and non-stop encouragement.</p>
-        <ul class="ai-features">
-          <li>✅ Explains errors in plain English</li>
-          <li>✅ Gives hints instead of just answers</li>
-          <li>✅ Teaches concepts step-by-step</li>
-          <li>✅ Celebrates every win, big or small</li>
-          <li>✅ Never makes kids feel dumb</li>
-          <li>✅ Available 24/7, always patient</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- CHATBOT LAB -->
-  <section class="botlab section" id="botlab">
-    <div class="section-inner">
-      <div class="section-tag">AI Chatbot Lab · Pro 🔒</div>
-      <h2 class="section-title">Pre-Made AI Chatbots to Play With</h2>
-      <p class="section-sub">We built these bots for you! Available on the Pro plan - click any one to start chatting.</p>
-      <div class="bot-grid">
-
-        <div class="bot-card" onclick="openBot('joke')">
-          <div class="bot-emoji">😂</div>
-          <h3>Giggle Bot</h3>
-          <p>Tells you a fresh joke every time you ask. Warning: very silly!</p>
-          <button class="btn btn-primary">Chat Now</button>
-        </div>
-
-        <div class="bot-card" onclick="openBot('math')">
-          <div class="bot-emoji">🔢</div>
-          <h3>Math Buddy</h3>
-          <p>Type a sum like "12 + 8" and it solves it instantly with a smile.</p>
-          <button class="btn btn-primary">Chat Now</button>
-        </div>
-
-        <div class="bot-card" onclick="openBot('story')">
-          <div class="bot-emoji">📖</div>
-          <h3>Story Spark</h3>
-          <p>Give it a hero and a place - it writes a mini adventure for you.</p>
-          <button class="btn btn-primary">Chat Now</button>
-        </div>
-
-        <div class="bot-card" onclick="openBot('quiz')">
-          <div class="bot-emoji">🧠</div>
-          <h3>Quiz Master</h3>
-          <p>Test your coding brain with fun questions. Type "start" to play!</p>
-          <button class="btn btn-primary">Chat Now</button>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- BOT MODAL -->
-  <div class="modal-overlay hidden" id="botModal">
-    <div class="modal">
-      <div class="chat-header">
-        <span class="chat-avatar" id="botModalEmoji">🤖</span>
-        <div style="flex:1;">
-          <div class="chat-name" id="botModalName">Bot</div>
-          <div class="chat-status">● Online & ready to play</div>
-        </div>
-        <button class="modal-close" onclick="closeBot()">✕</button>
-      </div>
-      <div class="chat-messages" id="botModalMessages" style="max-height:300px;"></div>
-      <div class="chat-input-row">
-        <input type="text" class="chat-input" id="botModalInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendToBot()" />
-        <button class="chat-send" onclick="sendToBot()" aria-label="Send">➤</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TESTIMONIALS -->
-  <!-- Pricing is intentionally NOT shown inline. It only appears in a popup
-       when a kid runs out of lessons, or via the #pricing link (see #pricingModal). -->
-
-  <!-- SIGNUP CTA -->
-  <!-- PRICING TEASER -->
-  <section class="section" id="pricingTeaser">
-    <div class="section-inner" style="text-align:center;">
-      <div class="section-tag">💎 Pricing</div>
-      <h2 class="section-title">Simple Pricing for Every Coder</h2>
-      <p class="section-sub" style="margin:8px auto 0;max-width:620px;">Every account gets <strong>everything, free</strong> - all 293 lessons, all 25 worlds, and Byte the AI coding buddy. No credit card, no trial. Same for families, teachers, schools and districts.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:28px 0 4px;">
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 22px;min-width:130px;">
-          <div style="font-weight:900;color:var(--purple);text-transform:uppercase;font-size:0.74rem;letter-spacing:0.05em;">Free</div>
-          <div style="font-size:1.7rem;font-weight:900;">$0<span style="font-size:0.7rem;color:var(--text-dim);font-weight:700;">/mo</span></div>
-        </div>
-        <div style="background:var(--surface);border:2px solid var(--purple);border-radius:14px;padding:16px 22px;min-width:130px;position:relative;">
-          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple-mid,#177cba),var(--pink,#177cba));color:#fff;font-size:0.6rem;font-weight:900;padding:3px 10px;border-radius:50px;white-space:nowrap;">MOST POPULAR</div>
-          <div style="font-weight:900;color:var(--purple);text-transform:uppercase;font-size:0.74rem;letter-spacing:0.05em;">Pro</div>
-          <div style="font-size:1.7rem;font-weight:900;">$0<span style="font-size:0.7rem;color:var(--text-dim);font-weight:700;">/mo</span></div>
-        </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 22px;min-width:130px;">
-          <div style="font-weight:900;color:var(--purple);text-transform:uppercase;font-size:0.74rem;letter-spacing:0.05em;">Family</div>
-          <div style="font-size:1.7rem;font-weight:900;">$0<span style="font-size:0.7rem;color:var(--text-dim);font-weight:700;">/mo</span></div>
-        </div>
-      </div>
-      <a href="pricing.html" class="btn btn-primary btn-lg" style="margin-top:18px;">See our pricing →</a>
-    </div>
-  </section>
-
-  <!-- FOR SCHOOLS -->
-  <section class="section" id="schools" style="background:var(--bg-alt);">
-    <div class="section-inner" style="text-align:center;">
-      <div class="section-tag">🏫 For Schools &amp; Libraries</div>
-      <h2 class="section-title">Bring KidVibers to Your School or Library</h2>
-      <p class="section-sub" style="margin:0 auto 8px;">Give every kid a safe, ad-free coding adventure — whether you're a classroom teacher, a school, or a library serving your whole community. One account manages all your students with custom branding and a full dashboard.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:760px;margin:28px auto 0;">
-        <!-- School Plan -->
-        <div style="background:var(--surface);border:1px solid var(--border-bright);border-radius:var(--radius);padding:28px;text-align:left;display:flex;flex-direction:column;">
-          <div style="font-size:2.2rem;">🏫</div>
-          <h3 style="font-size:1.3rem;font-weight:900;margin:6px 0;">School Plan</h3>
-          <div style="font-size:2.2rem;font-weight:900;color:var(--purple);">Free<span style="font-size:1rem;color:var(--text-dim);font-weight:700;"> · unlimited students</span></div>
-          <ul style="list-style:none;margin:14px 0;display:flex;flex-direction:column;gap:8px;color:var(--text-dim);font-weight:700;font-size:0.9rem;flex:1;">
-            <li>✅ Up to <strong>550 students</strong></li>
-            <li>✅ Full curriculum - 25 worlds, 293 lessons</li>
-            <li>✅ AI buddy for every student</li>
-            <li>✅ District dashboard - branding &amp; management</li>
-            <li>✅ School-wide consent</li>
-          </ul>
-          <button class="btn btn-primary btn-lg btn-full" onclick="openSchoolSignup('school')">Choose School →</button>
-        </div>
-        <!-- District Plan -->
-        <div style="background:var(--surface);border:2px solid var(--purple);border-radius:var(--radius);padding:28px;text-align:left;display:flex;flex-direction:column;position:relative;">
-          <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple-mid,#177cba),var(--pink,#177cba));color:#fff;font-size:0.66rem;font-weight:900;padding:4px 12px;border-radius:50px;white-space:nowrap;">BEST FOR DISTRICTS &amp; LIBRARIES</div>
-          <div style="font-size:2.2rem;">🏛️</div>
-          <h3 style="font-size:1.3rem;font-weight:900;margin:6px 0;">District Plan</h3>
-          <div style="font-size:2.2rem;font-weight:900;color:var(--purple);">Free<span style="font-size:1rem;color:var(--text-dim);font-weight:700;"> · unlimited students</span></div>
-          <ul style="list-style:none;margin:14px 0;display:flex;flex-direction:column;gap:8px;color:var(--text-dim);font-weight:700;font-size:0.9rem;flex:1;">
-            <li>✅ <strong>Unlimited students</strong></li>
-            <li>✅ Everything in School</li>
-            <li>✅ Custom branding (your name &amp; logo)</li>
-            <li>✅ Suspend, edit logins, or remove students</li>
-            <li>✅ Priority support</li>
-          </ul>
-          <button class="btn btn-primary btn-lg btn-full" onclick="openSchoolSignup('district')">Choose District →</button>
-          <a href="mailto:support@kidvibers.com?subject=Library Partnership - KidVibers" style="display:block;text-align:center;margin-top:10px;font-size:0.85rem;font-weight:800;color:var(--purple);">📧 Library? Contact us for a custom plan →</a>
-        </div>
-      </div>
-      <div style="background:linear-gradient(135deg,#151c2a,#1e5a85);border:1px solid var(--border-bright);border-radius:14px;padding:20px 24px;max-width:760px;margin:20px auto 0;text-align:center;">
-        <div style="font-weight:900;font-size:1.1rem;margin-bottom:4px;">🏫 Not sure which plan? Want to talk to a human first?</div>
-        <p style="color:#e4eef6;font-size:0.9rem;margin-bottom:14px;">Tell us about your school, district, or library and we'll send a custom quote within one business day.</p>
-        <a href="quote.html" class="btn btn-primary btn-lg">📋 Get a Quote →</a>
-      </div>
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.82rem;color:var(--text-dim);max-width:760px;margin:16px auto 0;">💳 You subscribe first - your account activates and you can add &amp; manage students right after payment.</div>
-      <p class="signup-fine" style="margin-top:14px;">Just one classroom? <a href="#" onclick="openTeacherSignup();return false;">Create a Teacher account</a> instead (free, unlimited students).</p>
-      <div style="margin-top:20px;display:flex;justify-content:center;">
-        <a href="https://join.slack.com/t/kidviberscommunity/shared_invite/zt-42c5812o4-fYR6zj_0_sxYcGNvcdM~4w" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border-bright);border-radius:50px;padding:12px 22px;font-weight:800;font-size:0.95rem;color:var(--text);text-decoration:none;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#177cba"/></svg>
-          Join the KidVibers Educator Community on Slack
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHAT'S NEW -->
-  <section class="section" id="whatsnew" style="background:var(--bg-alt);">
-    <div class="section-inner">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
-        <div>
-          <div class="section-tag">Release Notes</div>
-          <h2 class="section-title" style="margin:8px 0 0;">✨ What's New</h2>
-        </div>
-        <a href="whats-new.html" class="btn btn-outline" style="flex-shrink:0;">See full changelog →</a>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-
-        <div style="background:linear-gradient(135deg,rgba(21,128,61,0.18),rgba(6,182,212,0.08));border:1px solid rgba(34,197,94,0.45);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
-          <span style="font-size:1.8rem;flex-shrink:0;">🎟️</span>
-          <div>
-            <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#4ade80;margin-bottom:4px;">New in v1.9</div>
-            <div style="font-weight:900;font-size:1rem;margin-bottom:4px;">Live drop-in sessions</div>
-            <div style="color:var(--text-dim);font-size:0.86rem;line-height:1.5;">Libraries &amp; classes can run a session — kids tap "Join a Session", pick a nickname, and code instantly. No sign-up, no passwords.</div>
-          </div>
-        </div>
-
-        <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(23,124,186,0.08));border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
-          <span style="font-size:1.8rem;flex-shrink:0;">🌐</span>
-          <div>
-            <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#22d3ee;margin-bottom:4px;">New in v1.9</div>
-            <div style="font-weight:900;font-size:1rem;margin-bottom:4px;">Now in Español</div>
-            <div style="color:var(--text-dim);font-size:0.86rem;line-height:1.5;">A one-tap English / Spanish toggle on the homepage — it even auto-picks Spanish for Spanish-language browsers.</div>
-          </div>
-        </div>
-
-        <div style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(23,124,186,0.08));border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
-          <span style="font-size:1.8rem;flex-shrink:0;">🔥</span>
-          <div>
-            <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#22d3ee;margin-bottom:4px;">New in v1.9</div>
-            <div style="font-weight:900;font-size:1rem;margin-bottom:4px;">Streak calendar, daily bonus &amp; annual plans</div>
-            <div style="color:var(--text-dim);font-size:0.86rem;line-height:1.5;">See your last 14 coding days, grab a token bonus for showing up<span class="kv-web-only">, and pick monthly or annual billing at checkout</span>.</div>
-          </div>
-        </div>
-
-        <div style="background:linear-gradient(135deg,rgba(124,45,18,0.2),rgba(245,158,11,0.08));border:1px solid rgba(245,158,11,0.35);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
-          <span style="font-size:1.8rem;flex-shrink:0;">⚔️</span>
-          <div>
-            <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#f59e0b;margin-bottom:4px;">v1.6</div>
-            <div style="font-weight:900;font-size:1rem;margin-bottom:4px;">World Part 2 — Elite Mode</div>
-            <div style="color:var(--text-dim);font-size:0.86rem;line-height:1.5;">Beat all 25 worlds to unlock 6 elite worlds with a whole new dark-gold dashboard.</div>
-          </div>
-        </div>
-
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
-          <span style="font-size:1.8rem;flex-shrink:0;">🤖</span>
-          <div>
-            <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--purple);margin-bottom:4px;">v1.7</div>
-            <div style="font-weight:900;font-size:1rem;margin-bottom:4px;">Vibe Studio & Prompt Lab</div>
-            <div style="color:var(--text-dim);font-size:0.86rem;line-height:1.5;">Build without code using templates, and learn to prompt AI in every lesson.</div>
-          </div>
-        </div>
-
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;display:flex;gap:14px;align-items:flex-start;">
-          <span style="font-size:1.8rem;flex-shrink:0;">🏆</span>
-          <div>
-            <div style="font-size:0.68rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--purple);margin-bottom:4px;">v1.6</div>
-            <div style="font-weight:900;font-size:1rem;margin-bottom:4px;">Leaderboard & streak freeze</div>
-            <div style="color:var(--text-dim);font-size:0.86rem;line-height:1.5;">Climb the weekly XP leaderboard and protect your streak with freeze tokens from the shop.</div>
-          </div>
-        </div>
-
-      </div>
-
-      <div style="text-align:center;margin-top:28px;">
-        <a href="whats-new.html" class="btn btn-outline btn-lg">📋 Full changelog — every update since launch</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="signup section" id="getstarted">
-    <div class="signup-inner">
-      <div class="section-tag light">Get Started Today</div>
-      <h2>Your Kid's Coding Adventure Starts Now</h2>
-      <p style="max-width:620px;margin:0 auto 26px;">Join free in under a minute - no credit card, no ads, and a parent approves every account. Then explore 293 lessons across 25 worlds, beat boss battles, and build real projects.</p>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:760px;margin:0 auto 28px;">
-        <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:20px;">
-          <div style="font-size:1.8rem;">🆓</div>
-          <div style="font-weight:900;margin:6px 0 4px;">Free to start</div>
-          <div style="font-size:0.86rem;opacity:0.9;">Real lessons, no credit card. Upgrade only if you love it.</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:20px;">
-          <div style="font-size:1.8rem;">🛡️</div>
-          <div style="font-weight:900;margin:6px 0 4px;">Safe by design</div>
-          <div style="font-size:0.86rem;opacity:0.9;">Ad-free, no private messaging, parent-approved. <a href="trust.html" style="color:#fff;text-decoration:underline;">See how →</a></div>
-        </div>
-        <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:20px;">
-          <div style="font-size:1.8rem;">💜</div>
-          <div style="font-weight:900;margin:6px 0 4px;">Made by a kid</div>
-          <div style="font-size:0.86rem;opacity:0.9;">Built to feel like a game, not homework - by someone who gets it.</div>
-        </div>
-      </div>
-
-      <!-- Was a "first 50 kids get 30 days of Pro free" scarcity banner. There's no scarcity
-           and no Pro to win any more — everyone gets everything — so it says that instead. -->
-      <div style="background:rgba(0,0,0,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:14px;padding:14px 20px;max-width:560px;margin:0 auto 22px;">
-        <span style="font-weight:900;">🎉 Everything is free.</span> All 293 lessons, all 25 worlds, and Byte the AI coding buddy — no trial, no credit card.
-      </div>
-
-      <button class="btn btn-primary btn-lg" onclick="openLogin('signup')" style="font-size:1.05rem;padding:14px 32px;">Log In / Sign Up 🚀</button>
-      <p class="signup-fine" style="margin-top:12px;">Already have an account? <a href="#" onclick="openLogin('login');return false;">Log in here</a></p>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <a href="#" class="logo">
-          <span class="logo-icon">🚀</span>
-          <span>Kid<strong>Vibers</strong></span>
-        </a>
-        <p>Making coding accessible, fun, and safe for every kid on the planet.</p>
-        <div class="footer-contact" style="margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:0.88rem;">
-          <a href="mailto:support@kidvibers.com">📬 support@kidvibers.com</a>
-          <a href="https://www.youtube.com/@kidviberscoding" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;">
-            <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-hidden="true"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-            @kidviberscoding
-          </a>
-          <a href="https://forms.gle/ord5haJP4cpQz8UA8" target="_blank" rel="noopener" class="btn btn-outline" style="margin-top:8px;align-self:flex-start;font-size:0.85rem;padding:8px 16px;">📝 Contact Us</a>
-          <button class="btn btn-outline" onclick="shareSite()" style="align-self:flex-start;font-size:0.85rem;padding:8px 16px;">📣 Share KidVibers</button>
-        </div>
-      </div>
-      <div class="footer-links">
-        <div class="footer-col">
-          <h4>Product</h4>
-          <a href="#features">Features</a>
-          <a href="page.html?p=curriculum">Curriculum</a>
-          <a href="pricing.html">Pricing</a>
-          <a href="gift.html">🎁 Gift Pro</a>
-          <a href="leaderboard.html">🏆 Leaderboard</a>
-          <a href="for-libraries.html">📚 For Schools &amp; Libraries</a>
-        </div>
-        <div class="footer-col">
-          <h4>Learn</h4>
-          <a href="page.html?p=blog">Blog</a>
-          <a href="page.html?p=parent-guide">Parent Guide</a>
-          <a href="page.html?p=teachers">Teacher Resources</a>
-          <a href="help.html">💬 Help &amp; FAQ</a>
-          <a href="p/answers/">❓ Questions Parents Ask</a>
-          <a href="p/for/">👨‍👩‍👧 Who KidVibers Is For</a>
-          <a href="verify.html">🔐 Verify a Certificate</a>
-        </div>
-        <div class="footer-col">
-          <h4>Company</h4>
-          <a href="about.html">About Us</a>
-          <a href="page.html?p=careers">Careers</a>
-          <a href="press.html">Press &amp; Media Kit</a>
-          <a href="page.html?p=contact">Contact</a>
-          <a href="whats-new.html">✨ What's New</a>
-          <a href="status.html">📡 System Status</a>
-          <a href="logo.svg" download="kidvibers-logo.svg">⬇️ Download Logo</a>
-        </div>
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <a href="trust.html">🛡️ Trust &amp; Safety</a>
-          <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Service</a>
-          <a href="privacy.html#coppa">COPPA Compliance</a>
-          <a href="accessibility.html">♿ Accessibility</a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2026 CXelerate LLC · KidVibers.com - Made by a kid, for kids ❤️<br>Owner: Elisha Clark</p>
-    </div>
+  <footer class="home-foot">
+    <a href="for-everyone.html" data-i18n="navEveryone">For Everyone</a>
+    <a href="for-schools.html" data-i18n="footSchools">Schools &amp; Libraries</a>
+    <a href="help.html" data-i18n="footHelp">Help</a>
+    <a href="privacy.html" data-i18n="footPrivacy">Privacy</a>
+    <a href="terms.html" data-i18n="footTerms">Terms</a>
+    <p>© 2026 CXelerate LLC · KidVibers.com</p>
   </footer>
 
   <!-- LOGIN / SIGN UP MODAL -->
@@ -1077,34 +470,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 
-  <!-- ✨ What's New popup -->
-  <div id="whatsNew" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
-    <div style="max-width:460px;width:100%;background:linear-gradient(160deg,#0e131d,#0e131d);border:1px solid var(--border-bright);border-radius:22px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <span style="font-size:1.8rem;">✨</span>
-        <h2 style="font-size:1.4rem;font-weight:900;color:#fff;margin:0;flex:1;">What's New</h2>
-        <span id="wnVersion" style="font-size:0.72rem;font-weight:900;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;padding:3px 10px;border-radius:50px;">v1.5</span>
-      </div>
-      <p style="color:var(--text-dim);font-size:0.88rem;margin:0 0 16px;">Here's the latest on KidVibers 🚀</p>
-      <ul id="wnList" style="list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:12px;"></ul>
-      <button onclick="closeWhatsNew()" style="width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;">Let's go! 🎉</button>
-      <div style="text-align:center;margin-top:12px;"><a href="whats-new.html" onclick="closeWhatsNew()" style="color:var(--text-dim);font-size:0.82rem;font-weight:700;text-decoration:none;">📋 See full changelog →</a></div>
-    </div>
-  </div>
-
   <script>
-    // ── What's New — shared item list + version live in auth.js (C4K.WN_ITEMS), tagged by
-    // audience so kid/staff/admin dashboards each only show what's relevant to them. This page
-    // (public homepage) shows the 'general' bucket to every visitor, logged in or not. ──
-    function openWhatsNew(force) {
-      C4K.showWhatsNew({ audience: 'general', storageKey: 'c4k_wn_seen', listId: 'wnList', versionId: 'wnVersion', popupId: 'whatsNew', force });
-    }
-    function closeWhatsNew() {
-      C4K.closeWhatsNew({ storageKey: 'c4k_wn_seen', popupId: 'whatsNew' });
-    }
-    // Show on entry, shortly after load.
-    window.addEventListener('load', () => setTimeout(() => openWhatsNew(false), 800));
-
     // ── Join a live drop-in session (library / classroom kiosk) ──
     // No sign-up: kid enters the session code from the librarian and picks a nickname.
     function openJoinSession(prefill) {
@@ -1157,18 +523,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // Translates the key marketing strings; the full app/lessons stay English for now.
     const I18N = {
       es: {
-        heroBadge: '🎮 El Duolingo de Programación para Niños',
-        heroTitle: 'Aprende a Programar.<br /><span class="gradient-text">Sube de Nivel tu Vida.</span>',
-        heroSub: 'Lecciones cortas y divertidas. Proyectos reales. Recompensas épicas. Sin libros aburridos — una aventura de código para niños de 6 a 16 años.',
-        heroCta: 'Empieza Gratis 🚀',
-        heroCta2: 'Mira Cómo Funciona',
-        statLessons: 'Lecciones Divertidas',
-        statAdFree: 'Sin Anuncios',
-        statSafe: 'Seguro',
-        navLogin: 'Entrar / Registrarse',
-        navJoin: '🎟️ Unirse a una Sesión',
-        heroJoin: '🎟️ ¿En una biblioteca o clase? Únete con un código →',
-        heroDemo: '🎬 Ver Demostración',
+        heroTitle: '¡Aprende a programar <span>jugando!</span>',
+        heroCta: 'Regístrate Gratis',
+        heroPlay: '▶ Jugar',
+        heroJoin: '🎟️ Unirse a una Sesión',
+        heroClass: '🎓 Tengo un código de clase',
+        navLogin: 'Entrar',
+        navEveryone: 'Para Todos',
+        footSchools: 'Escuelas y Bibliotecas',
+        footHelp: 'Ayuda',
+        footPrivacy: 'Privacidad',
+        footTerms: 'Términos',
       }
     };
     function applyLang(lang) {

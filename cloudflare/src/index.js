@@ -3000,15 +3000,14 @@ async function apiRecommend(env, request, data) {
   const from = cleanName(data.fromName || "").slice(0, 100);
   const note = (data.note || "").toString().trim().slice(0, 500);
   if (!org) return json({ error: "Please tell us the library or school name." }, 400);
-  await notifyAdmin(env, `📚 Library recommendation: ${org}`,
+  const got = await notifyLead(env, `📚 Library recommendation: ${org}`,
     `📚 *Someone recommended KidVibers to their library/school!*\n• Organization: ${org}\n• Their contact info: ${contact || "(not given)"}\n• From: ${from || "a parent"}\n• Note: ${note || "(none)"}`);
-  await sendEmail(env, "support@kidvibers.com", `Library lead: ${org}`,
-    `<p><strong>${escHtml(from) || "A parent"}</strong> recommended KidVibers to <strong>${escHtml(org)}</strong>.</p><p>Contact/where to reach them: ${escHtml(contact) || "(not given)"}</p><p>Note: ${escHtml(note) || "(none)"}</p>`);
+  if (!got) return json(LEAD_FAILED, 502);
   return json({ ok: true });
 }
 
 // Public "Ask a question" form — anyone browsing the site (no account needed) can submit a
-// question and it lands straight in the KidVibers inbox (via notifyAdmin -> ADMIN_EMAIL).
+// question and it lands straight in the owner's inbox (via notifyLead -> ADMIN_EMAIL).
 async function apiAskQuestion(env, request, data) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (await rateLimited(env, `askq:${ip}`, 5, 3600)) return json({ error: "Too many requests — please try again later." }, 429);
@@ -3018,8 +3017,9 @@ async function apiAskQuestion(env, request, data) {
   const question = (data.question || "").toString().trim().slice(0, 1500);
   if (!question) return json({ error: "Please write your question." }, 400);
   if (!email || !email.includes("@")) return json({ error: "Please enter a valid email so we can reply." }, 400);
-  await notifyAdmin(env, `❓ New question from the site: ${topic}`,
-    `❓ *Someone submitted a question on kidvibers.com*\n• Name: ${name || "(not given)"}\n• Email: ${email}\n• Topic: ${topic}\n• Question: ${question}`);
+  const got = await notifyLead(env, `❓ New question from the site: ${topic}`,
+    `❓ *Someone submitted a question on kidvibers.com*\n• Name: ${name || "(not given)"}\n• Email: ${email}\n• Topic: ${topic}\n• Question: ${question}`, email);
+  if (!got) return json(LEAD_FAILED, 502);
   return json({ ok: true });
 }
 
@@ -5293,15 +5293,32 @@ async function sendSlack(env, text) {
 
 // Operational alerts (new signups, reports) go to the owner's email instead of Slack.
 // Markdown-ish text in -> simple HTML out.
-async function notifyAdmin(env, subject, text) {
+async function notifyAdmin(env, subject, text, opts) {
   const to = env.ADMIN_EMAIL || "support@kidvibers.com";
   const html = `<div style="font-family:Arial,sans-serif;max-width:520px;color:#222;line-height:1.6;">
     <div style="background:#177cba;color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;font-weight:800;">🚀 KidVibers — Admin Alert</div>
     <div style="border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;padding:18px 20px;">
       ${escHtml(text).replace(/\*(.+?)\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
     </div></div>`;
-  await sendEmail(env, to, subject, html, "KidVibers <support@kidvibers.com>");
+  return sendEmail(env, to, subject, html, "KidVibers <support@kidvibers.com>", opts);
 }
+
+// Someone is trying to reach the owner: a quote, a question, a contact form. Goes to
+// ADMIN_EMAIL, and Reply answers the person who wrote rather than support@.
+//
+// A copy is kept in Admin → Email Issues when the send fails, and also when ADMIN_EMAIL is
+// unset: support@ only forwards, so mail sent there can be accepted and still never arrive.
+async function notifyLead(env, subject, text, replyTo) {
+  const reply = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(replyTo || "") ? replyTo : "";
+  const sent = await notifyAdmin(env, subject, text, reply ? { replyTo: reply } : undefined);
+  if (sent && env.ADMIN_EMAIL) return true;
+  try {
+    await env.DB.prepare("INSERT INTO email_events (direction,kind,peer_email,subject,body,created_at) VALUES ('inbound','received',?,?,?,?)")
+      .bind((replyTo || "").slice(0, 160), subject.slice(0, 200), text.slice(0, 4000), nowIso()).run();
+    return true;
+  } catch (e) { console.log("lead not saved:", e); return sent; }
+}
+const LEAD_FAILED = { error: "Sorry, that didn't send. Please email support@kidvibers.com instead." };
 
 const EMAIL_FOOTER = `
 <div style="margin-top:40px;padding-top:24px;border-top:2px solid #f5f8fb;">
@@ -5398,7 +5415,7 @@ async function sendEmail(env, to, subject, html, from, opts) {
       from: from || (marketing && env.MARKETING_FROM) || env.EMAIL_FROM || "KidVibers <support@kidvibers.com>",
       to: [to], subject,
       html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#222;max-width:600px;margin:0 auto;padding:24px 20px;">${html}${footer}</div>`,
-      reply_to: env.REPLY_TO || "support@kidvibers.com",
+      reply_to: (opts && opts.replyTo) || env.REPLY_TO || "support@kidvibers.com",
     };
     // One-click unsubscribe: Gmail and Yahoo require this on bulk mail, and honouring it
     // is what keeps a campaign out of the spam folder.
@@ -6536,13 +6553,14 @@ async function handleApi(env, request, path) {
   if (path === "/api/admin/lesson/delete" && method === "POST") return adminDeleteLesson(env, request, data);
 
   if (path === "/api/contact" && method === "POST") {
+    const cip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (await rateLimited(env, `contact:${cip}`, 5, 3600)) return json({ error: "Too many requests — please try again later." }, 429);
     const cname = (data.name || "").trim().slice(0, 100);
     const cemail = (data.email || "").trim().slice(0, 200);
     const cmsg = (data.message || "").trim().slice(0, 2000);
     if (!cname || !cemail || !cmsg) return json({ error: "Name, email and message are required." }, 400);
-    await notifyAdmin(env, `📬 Contact form: ${cname}`, `📬 *New contact form message!*\n• From: ${cname} (${cemail})\n• Message: ${cmsg}`);
-    await sendEmail(env, "support@kidvibers.com", `Contact form: ${cname}`,
-      `<p><strong>From:</strong> ${escHtml(cname)} (${escHtml(cemail)})</p><p><strong>Message:</strong></p><p>${escHtml(cmsg).replace(/\n/g,"<br>")}</p>`);
+    const got = await notifyLead(env, `📬 Contact form: ${cname}`, `📬 *New contact form message!*\n• From: ${cname} (${cemail})\n• Message: ${cmsg}`, cemail);
+    if (!got) return json(LEAD_FAILED, 502);
     return json({ ok: true });
   }
 
@@ -6667,11 +6685,9 @@ async function handleApi(env, request, path) {
     const msg = (data.message || "").trim().slice(0, 1500);
     if (!name || !email || !org) return json({ error: "Name, email and organization are required." }, 400);
     if (!/^\S+@\S+\.\S+$/.test(email)) return json({ error: "Enter a valid email." }, 400);
-    await notifyAdmin(env, `🏫 School quote request: ${org}`,
-      `🏫 *New school/district quote request!*\n• Contact: ${name} (${role || "?"})\n• Org: ${org}\n• Students: ${students || "?"}\n• Email: ${email}\n• Message: ${msg || "(none)"}`);
-    await sendEmail(env, "support@kidvibers.com", `School quote: ${org}`,
-      `<p><strong>${escHtml(name)}</strong> (${escHtml(role)}) from <strong>${escHtml(org)}</strong> wants a quote.</p>
-       <p>Students: ${escHtml(students)}<br>Email: ${escHtml(email)}</p><p>Message:</p><p>${escHtml(msg).replace(/\n/g, "<br>")}</p>`);
+    const got = await notifyLead(env, `🏫 School quote request: ${org}`,
+      `🏫 *New school/district quote request!*\n• Contact: ${name} (${role || "?"})\n• Org: ${org}\n• Students: ${students || "?"}\n• Email: ${email}\n• Message: ${msg || "(none)"}`, email);
+    if (!got) return json(LEAD_FAILED, 502);
     // Confirmation to the requester
     await sendEmail(env, email, "We got your KidVibers request 🚀",
       `<p>Hi ${escHtml(name)},</p><p>Thanks for your interest in KidVibers for <strong>${escHtml(org)}</strong>! We received your request and will get back to you within 1 business day with a quote and next steps.</p><p>— Elisha, KidVibers</p>`);
