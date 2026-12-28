@@ -136,7 +136,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1 data-i18n="heroTitle">Learn to code <span>by playing!</span></h1>
     <div class="home-go">
       <a href="#" class="btn btn-primary" onclick="openLogin('signup');return false;" data-i18n="heroCta">Sign Up Free</a>
-      <a href="games.html" class="btn home-play" data-i18n="heroPlay">▶ Play</a>
+      <a href="games.html" class="btn home-play" onclick="if(!C4K.token()){openLogin('signup');return false;}" data-i18n="heroPlay">▶ Play</a>
     </div>
     <!-- A session is a one-off room you leave when it ends; a class code asks a teacher for a
          real account. Printed handouts tell kids to look for "Join a Session", so keep that name. -->
