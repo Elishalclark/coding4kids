@@ -8,29 +8,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Nunito', Arial, sans-serif; background: #f3f4f6; color: #1e1040; padding: 20px; }
+    body { font-family: 'Nunito', Arial, sans-serif; background: #f3f4f6; color: #0e131d; padding: 20px; }
     .controls { max-width: 800px; margin: 0 auto 16px; display: flex; gap: 10px; justify-content: flex-end; }
-    .btn { background: #7c3aed; color: #fff; border: none; border-radius: 50px; padding: 10px 22px; font-weight: 900; font-size: 0.9rem; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
-    .btn.ghost { background: #fff; color: #7c3aed; border: 1px solid #d8b4fe; }
+    .btn { background: #177cba; color: #fff; border: none; border-radius: 50px; padding: 10px 22px; font-weight: 900; font-size: 0.9rem; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
+    .btn.ghost { background: #fff; color: #177cba; border: 1px solid #5fb4e6; }
     .sheet { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
-    .r-head { background: linear-gradient(135deg, #2e1457, #4c1d95, #6d28d9); padding: 28px 32px; color: #fff; display: flex; align-items: center; gap: 16px; }
+    .r-head { background: linear-gradient(135deg, #151c2a, #1e5a85, #177cba); padding: 28px 32px; color: #fff; display: flex; align-items: center; gap: 16px; }
     .r-logo { font-size: 1.6rem; font-weight: 900; }
-    .r-logo span { color: #c4b5fd; }
-    .r-head .meta { margin-left: auto; text-align: right; font-size: 0.82rem; color: #d6c9ff; }
+    .r-logo span { color: #5fb4e6; }
+    .r-head .meta { margin-left: auto; text-align: right; font-size: 0.82rem; color: #e4eef6; }
     .r-title { padding: 20px 32px 6px; }
     .r-title h1 { font-size: 1.5rem; font-weight: 900; }
     .r-title p { color: #6b7280; font-size: 0.9rem; margin-top: 3px; }
     table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-    th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; padding: 10px 32px; border-bottom: 2px solid #ede9fe; }
-    td { padding: 12px 32px; border-bottom: 1px solid #f3f0ff; font-size: 0.9rem; }
+    th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; padding: 10px 32px; border-bottom: 2px solid #f5f8fb; }
+    td { padding: 12px 32px; border-bottom: 1px solid #f5f8fb; font-size: 0.9rem; }
     td.name { font-weight: 800; }
-    .bar { height: 8px; background: #ede9fe; border-radius: 50px; overflow: hidden; width: 120px; display: inline-block; vertical-align: middle; }
-    .bar > div { height: 100%; background: linear-gradient(90deg,#7c3aed,#db2777); }
+    .bar { height: 8px; background: #f5f8fb; border-radius: 50px; overflow: hidden; width: 120px; display: inline-block; vertical-align: middle; }
+    .bar > div { height: 100%; background: linear-gradient(90deg,#177cba,#177cba); }
     .stat-row { display: flex; gap: 12px; padding: 12px 32px 20px; flex-wrap: wrap; }
-    .stat { flex: 1; min-width: 120px; background: #faf5ff; border: 1px solid #ede9fe; border-radius: 12px; padding: 14px 16px; text-align: center; }
-    .stat .n { font-size: 1.6rem; font-weight: 900; color: #7c3aed; }
+    .stat { flex: 1; min-width: 120px; background: #f5f8fb; border: 1px solid #f5f8fb; border-radius: 12px; padding: 14px 16px; text-align: center; }
+    .stat .n { font-size: 1.6rem; font-weight: 900; color: #177cba; }
     .stat .l { font-size: 0.72rem; color: #6b7280; font-weight: 700; }
-    .r-foot { padding: 16px 32px; background: #faf5ff; border-top: 1px solid #ede9fe; font-size: 0.78rem; color: #6b7280; text-align: center; }
+    .r-foot { padding: 16px 32px; background: #f5f8fb; border-top: 1px solid #f5f8fb; font-size: 0.78rem; color: #6b7280; text-align: center; }
     .empty { padding: 40px 32px; text-align: center; color: #9ca3af; }
     @media print {
       body { background: #fff; padding: 0; }

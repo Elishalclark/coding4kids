@@ -8,26 +8,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=220" />
   <style>
-    body { background:#0d0a18; }
+    body { background:#000000; }
     .cert-page { max-width:880px; margin:0 auto; padding:24px 18px 70px; }
     .toolbar { display:flex; gap:10px; justify-content:center; margin-bottom:22px; flex-wrap:wrap; }
     .cert {
-      background:linear-gradient(135deg,#fffdf7,#fff6e6); color:#2a2150; border-radius:18px;
+      background:linear-gradient(135deg,#fffdf7,#fff6e6); color:#151c2a; border-radius:18px;
       border:10px solid #b78a2e; box-shadow:0 18px 50px rgba(0,0,0,.45); padding:46px 40px; text-align:center;
       position:relative; overflow:hidden;
     }
     .cert::before { content:""; position:absolute; inset:14px; border:2px solid #d8b65c; border-radius:8px; pointer-events:none; }
     .cert .seal { font-size:3.2rem; }
     .cert .kicker { letter-spacing:3px; text-transform:uppercase; font-weight:800; color:#a8772a; font-size:0.85rem; margin-top:6px; }
-    .cert h1 { font-size:2.1rem; font-weight:900; margin:8px 0 4px; color:#1c1640; }
-    .cert .awarded { color:#5b5480; margin:14px 0 4px; font-size:0.95rem; }
-    .cert .name { font-size:2.4rem; font-weight:900; color:#7c3aed; margin:4px 0 8px; border-bottom:2px dashed #cdbce8; display:inline-block; padding:0 18px 6px; }
+    .cert h1 { font-size:2.1rem; font-weight:900; margin:8px 0 4px; color:#151c2a; }
+    .cert .awarded { color:#1e5a85; margin:14px 0 4px; font-size:0.95rem; }
+    .cert .name { font-size:2.4rem; font-weight:900; color:#177cba; margin:4px 0 8px; border-bottom:2px dashed #5fb4e6; display:inline-block; padding:0 18px 6px; }
     .cert .world { font-size:1.25rem; font-weight:800; margin:14px 0 2px; }
-    .cert .score { color:#5b5480; font-weight:700; }
+    .cert .score { color:#1e5a85; font-weight:700; }
     .cert .footer { display:flex; justify-content:space-between; align-items:flex-end; margin-top:34px; gap:20px; }
     .cert .footer .blk { flex:1; }
-    .cert .footer .line { border-top:2px solid #b9a9da; margin-top:30px; padding-top:6px; font-size:0.82rem; color:#5b5480; font-weight:700; }
-    .cert .sig { font-size:1.2rem; font-weight:900; color:#1c1640; }
+    .cert .footer .line { border-top:2px solid #b0c0d3; margin-top:30px; padding-top:6px; font-size:0.82rem; color:#1e5a85; font-weight:700; }
+    .cert .sig { font-size:1.2rem; font-weight:900; color:#151c2a; }
     .msg { text-align:center; color:var(--text-dim); padding:60px 20px; }
     @media print {
       .nav, .toolbar { display:none !important; }
@@ -112,7 +112,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div class="world">is a ${C4K.esc(label)}</div>
             <div class="score">having conquered all ${units.length} worlds and mastered every lesson 🎉</div>
             <div class="footer">
-              <div class="blk"><div class="line">${C4K.esc(today0)}</div><div style="font-size:0.75rem;color:#8a82ad;">Date earned</div></div>
+              <div class="blk"><div class="line">${C4K.esc(today0)}</div><div style="font-size:0.75rem;color:#8295ad;">Date earned</div></div>
               <div class="blk"><div class="sig">Byte the Robot 🤖</div><div class="line">Chief Coding Buddy</div></div>
             </div>
           </div>`;
@@ -152,10 +152,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="world">conquered ${C4K.esc(worldName)}</div>
           <div class="score">by defeating ${C4K.esc(boss)}${best != null ? ' with a score of ' + best + '%' : ''} 🎉</div>
           <div class="footer">
-            <div class="blk"><div class="line">${C4K.esc(today)}</div><div style="font-size:0.75rem;color:#8a82ad;">Date earned</div></div>
+            <div class="blk"><div class="line">${C4K.esc(today)}</div><div style="font-size:0.75rem;color:#8295ad;">Date earned</div></div>
             <div class="blk"><div class="sig">Byte the Robot 🤖</div><div class="line">Chief Coding Buddy</div></div>
           </div>
-          ${verifyCode ? `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(138,130,173,0.4);font-size:0.72rem;color:#8a82ad;">🔐 Verify this certificate at <strong>kidvibers.com/verify</strong> · code <strong>${C4K.esc(verifyCode)}</strong></div>` : ''}
+          ${verifyCode ? `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(130,149,173,0.4);font-size:0.72rem;color:#8295ad;">🔐 Verify this certificate at <strong>kidvibers.com/verify</strong> · code <strong>${C4K.esc(verifyCode)}</strong></div>` : ''}
         </div>`;
     })();
   </script>

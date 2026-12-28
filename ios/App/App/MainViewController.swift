@@ -34,6 +34,7 @@ class MainViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(RemindersPlugin())
+        bridge?.registerPluginInstance(IAPPlugin())
     }
 
     private func startSite() {

@@ -94,7 +94,7 @@ WORLDS = {
          "tagline": "Where every coder's adventure begins.", "boss": {"name": "Buggle the Glitch", "emoji": "🐛"}},
     2:  {"name": "Builder's Bay", "emoji": "🌊", "color": "#0ea5e9",
          "tagline": "Loops, choices and functions by the sea.", "boss": {"name": "Krakode", "emoji": "🦑"}},
-    3:  {"name": "Cosmic Code Station", "emoji": "🚀", "color": "#a78bfa",
+    3:  {"name": "Cosmic Code Station", "emoji": "🚀", "color": "#5fb4e6",
          "tagline": "Master data among the stars.", "boss": {"name": "Glitchoid", "emoji": "👾"}},
     4:  {"name": "Algorithm Castle", "emoji": "🏰", "color": "#f59e0b",
          "tagline": "Conquer the ancient algorithms.", "boss": {"name": "Recursor the Dragon", "emoji": "🐉"}},
@@ -106,16 +106,16 @@ WORLDS = {
          "tagline": "Bring web pages to life.", "boss": {"name": "Scriptasaurus", "emoji": "🦖"}},
     8:  {"name": "AI Island", "emoji": "🤖", "color": "#06b6d4",
          "tagline": "Discover how smart machines think.", "boss": {"name": "Mecha-Mind", "emoji": "🧠"}},
-    9:  {"name": "Math Mountain", "emoji": "🔢", "color": "#f472b6",
+    9:  {"name": "Math Mountain", "emoji": "🔢", "color": "#177cba",
          "tagline": "Power up with math in code.", "boss": {"name": "Count Calculon", "emoji": "🧮"}},
     10: {"name": "Master's Summit", "emoji": "🏆", "color": "#f59e0b",
          "tagline": "Combine everything you've learned.", "boss": {"name": "The Grand Compiler", "emoji": "👑"}},
     # ── Older-kid / teen track (ages 11-16): deeper, real-world programming ──
-    11: {"name": "Function Forge", "emoji": "🛠️", "color": "#8b5cf6",
+    11: {"name": "Function Forge", "emoji": "🛠️", "color": "#177cba",
          "tagline": "Build reusable code like a pro.", "boss": {"name": "Lord Lambda", "emoji": "λ"}},
     12: {"name": "Data Structures Dojo", "emoji": "🥋", "color": "#14b8a6",
          "tagline": "Master lists, dicts, sets & more.", "boss": {"name": "Sensei Nesting", "emoji": "🧩"}},
-    13: {"name": "Object Orbit", "emoji": "🪐", "color": "#6366f1",
+    13: {"name": "Object Orbit", "emoji": "🪐", "color": "#177cba",
          "tagline": "Think in objects and classes.", "boss": {"name": "Class Titan", "emoji": "🛰️"}},
     14: {"name": "Pro Coder Peak", "emoji": "⛰️", "color": "#ef4444",
          "tagline": "Errors, recursion & real algorithms.", "boss": {"name": "The Architect", "emoji": "🏛️"}},
@@ -164,10 +164,10 @@ SHOP_ITEMS = [
     {"id": "pet_cat",    "name": "Cat Buddy",   "cat": "companion",  "emoji": "🐱", "price": 70},
     {"id": "pet_dog",    "name": "Dog Buddy",   "cat": "companion",  "emoji": "🐶", "price": 70},
     {"id": "pet_bot",    "name": "Robot Pal",   "cat": "companion",  "emoji": "🤖", "price": 100},
-    {"id": "bg_purple",  "name": "Purple",      "cat": "background",  "color": "#7c3aed", "price": 0},
+    {"id": "bg_purple",  "name": "Purple",      "cat": "background",  "color": "#177cba", "price": 0},
     {"id": "bg_blue",    "name": "Ocean",       "cat": "background",  "color": "#0ea5e9", "price": 20},
     {"id": "bg_green",   "name": "Jungle",      "cat": "background",  "color": "#10b981", "price": 20},
-    {"id": "bg_pink",    "name": "Bubblegum",   "cat": "background",  "color": "#ec4899", "price": 25},
+    {"id": "bg_pink",    "name": "Bubblegum",   "cat": "background",  "color": "#177cba", "price": 25},
     {"id": "bg_gold",    "name": "Gold",        "cat": "background",  "color": "#f59e0b", "price": 60},
 ]
 FREE_ITEMS = [i["id"] for i in SHOP_ITEMS if i.get("price", 0) == 0]
@@ -1297,11 +1297,45 @@ def _seed_one(conn, role, username, password, name):
     )
 
 
+def _apply_super_admin_env(conn):
+    """Reset the super admin login when the hosting SUPER_ADMIN_USER / SUPER_ADMIN_PASS change.
+
+    _seed_one only creates the account, so without this a new value in the hosting settings
+    would never reach the database. We remember a hash of the last applied values, so a
+    password changed in the dashboard survives restarts until the hosting values change.
+    """
+    password = os.environ.get("SUPER_ADMIN_PASS")
+    if not password:
+        return
+    username = (os.environ.get("SUPER_ADMIN_USER") or "").strip()
+    wanted = username + "\0" + password
+    last = conn.execute("SELECT value FROM settings WHERE key='super_admin_env'").fetchone()
+    if last:
+        salt, _, digest = last["value"].partition(":")
+        if verify_password(wanted, salt, digest):
+            return
+    row = conn.execute("SELECT id, username FROM users WHERE role='super_admin' ORDER BY id LIMIT 1").fetchone()
+    if not row:
+        return
+    if username and username != row["username"]:
+        if conn.execute("SELECT 1 FROM users WHERE username=? AND id<>?", (username, row["id"])).fetchone():
+            print("SUPER_ADMIN_USER is taken by another account; keeping the current username.")
+        else:
+            conn.execute("UPDATE users SET username=? WHERE id=?", (username, row["id"]))
+    pwhash, salt = hash_password(password)
+    conn.execute("UPDATE users SET password_hash=?, salt=? WHERE id=?", (pwhash, salt, row["id"]))
+    conn.execute("DELETE FROM sessions WHERE user_id=?", (row["id"],))
+    digest, salt = hash_password(wanted)
+    conn.execute("INSERT OR REPLACE INTO settings (key,value) VALUES ('super_admin_env',?)", (salt + ":" + digest,))
+    print("Super admin login reset from the hosting settings.")
+
+
 def seed_admins():
     cfg = ensure_admin_config()
     conn = db()
     _seed_one(conn, "super_admin", cfg["super_admin_username"].strip(), cfg["super_admin_password"], "Owner")
     _seed_one(conn, "admin", cfg["admin_username"].strip(), cfg["admin_password"], "Admin")
+    _apply_super_admin_env(conn)
     conn.commit()
     conn.close()
 

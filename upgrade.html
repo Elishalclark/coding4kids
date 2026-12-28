@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Plans - KidVibers</title>
+  <link rel="stylesheet" href="styles.css?v=220" />
+  <style>
+    main { max-width: 520px; margin: 0 auto; padding: 32px 20px 80px; }
+    .plan { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; }
+    .plan h2 { font-size: 1.15rem; margin: 0 0 4px; }
+    .plan p, .fine { color: var(--text-dim); font-size: 0.88rem; line-height: 1.5; }
+    #msg { min-height: 22px; font-weight: 800; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">← Back</a></p>
+    <h1>Plans</h1>
+    <div id="plans"><p class="fine">Loading…</p></div>
+    <p id="msg" role="status"></p>
+    <div id="extras" hidden>
+      <button class="btn btn-outline btn-full" id="restore">Restore purchases</button>
+      <button class="btn btn-outline btn-full" id="manage" style="margin-top:8px;">Manage or cancel</button>
+      <p class="fine">Payment is charged to your Apple ID. Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Deleting your KidVibers account does not cancel a subscription; cancel it here or in Settings.
+        <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy policy</a></p>
+    </div>
+  </main>
+  <script src="auth.js?v=220"></script>
+  <script src="upgrade.js?v=220"></script>
+</body>
+</html>

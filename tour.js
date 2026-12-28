@@ -59,29 +59,29 @@
       spot = document.createElement('div');
       const r = target.getBoundingClientRect();
       spot.style.cssText = `position:fixed;left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px;
-        border-radius:14px;box-shadow:0 0 0 9999px rgba(10,6,20,0.72);border:2px solid #a78bfa;pointer-events:none;transition:all 0.25s ease;`;
+        border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,0.72);border:2px solid #5fb4e6;pointer-events:none;transition:all 0.25s ease;`;
       wrap.appendChild(spot);
     } else {
       const dim = document.createElement('div');
-      dim.style.cssText = 'position:fixed;inset:0;background:rgba(10,6,20,0.72);pointer-events:none;';
+      dim.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);pointer-events:none;';
       wrap.appendChild(dim);
     }
 
     const card = document.createElement('div');
     card.style.cssText = `pointer-events:auto;position:fixed;left:50%;bottom:32px;transform:translateX(-50%);max-width:420px;width:calc(100% - 40px);
-      background:var(--surface,#1a1030);color:var(--text,#fff);border:1px solid var(--border-bright,#7c3aed);border-radius:16px;
+      background:var(--surface,#0e131d);color:var(--text,#fff);border:1px solid var(--border-bright,#177cba);border-radius:16px;
       padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,0.5);font-family:inherit;`;
-    const dots = STEPS.map((_, i) => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:${i === idx ? '#a78bfa' : 'rgba(255,255,255,0.25)'};"></span>`).join('');
+    const dots = STEPS.map((_, i) => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:${i === idx ? '#5fb4e6' : 'rgba(255,255,255,0.25)'};"></span>`).join('');
     card.innerHTML = `
       <div style="margin-bottom:8px;">${dots}</div>
       <h3 style="margin:0 0 6px;font-size:1.1rem;font-weight:900;">${step.title}</h3>
-      <p style="margin:0 0 14px;font-size:0.92rem;line-height:1.55;color:var(--text-dim,#c9bfe0);">${step.text}</p>
+      <p style="margin:0 0 14px;font-size:0.92rem;line-height:1.55;color:var(--text-dim,#c2cedd);">${step.text}</p>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         ${step.final
-          ? `<button id="tourSkip" style="background:none;border:none;color:var(--text-dim,#c9bfe0);font-weight:700;cursor:pointer;font-family:inherit;">Close</button>
-             <a href="index.html?startTour=1" id="tourFinish" style="text-decoration:none;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;padding:9px 18px;border-radius:10px;">Start for free 🚀</a>`
-          : `<button id="tourSkip" style="background:none;border:none;color:var(--text-dim,#c9bfe0);font-weight:700;cursor:pointer;font-family:inherit;">Skip tour</button>
-             <button id="tourNext" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;font-weight:800;padding:9px 18px;border-radius:10px;cursor:pointer;font-family:inherit;">Next →</button>`
+          ? `<button id="tourSkip" style="background:none;border:none;color:var(--text-dim,#c2cedd);font-weight:700;cursor:pointer;font-family:inherit;">Close</button>
+             <a href="index.html?startTour=1" id="tourFinish" style="text-decoration:none;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:800;padding:9px 18px;border-radius:10px;">Start for free 🚀</a>`
+          : `<button id="tourSkip" style="background:none;border:none;color:var(--text-dim,#c2cedd);font-weight:700;cursor:pointer;font-family:inherit;">Skip tour</button>
+             <button id="tourNext" style="background:linear-gradient(135deg,#177cba,#177cba);color:#fff;border:none;font-weight:800;padding:9px 18px;border-radius:10px;cursor:pointer;font-family:inherit;">Next →</button>`
         }
       </div>`;
     wrap.appendChild(card);

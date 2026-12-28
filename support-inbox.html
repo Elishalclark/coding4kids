@@ -12,37 +12,37 @@
   <style>
     /* Not included: analytics.js. Real support messages (parent emails, message text) render
        here — deliberately kept out of any session-recording/analytics tool. */
-    body { background: #0c0a18; }
+    body { background: #000000; }
     .si-wrap { max-width: 900px; margin: 0 auto; padding: 28px 20px 90px; }
     .si-hero { text-align:center; margin-bottom:20px; }
     .si-hero h1 { font-size:1.8rem; font-weight:900; color:#fff; }
-    .si-hero p { color:#a5a0c0; margin-top:6px; }
-    .si-login { max-width:360px; margin:80px auto; background:#161327; border:1px solid rgba(167,139,250,.25); border-radius:16px; padding:28px; }
+    .si-hero p { color:#a0aec0; margin-top:6px; }
+    .si-login { max-width:360px; margin:80px auto; background:#0e131d; border:1px solid rgba(95,180,230,.25); border-radius:16px; padding:28px; }
     .si-login h2 { color:#fff; font-weight:900; margin-bottom:14px; text-align:center; }
-    .si-login input { width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; border:1px solid rgba(167,139,250,.3); background:#0c0a18; color:#fff; font-family:inherit; margin-bottom:10px; }
-    .si-login button { width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#db2777); color:#fff; font-weight:900; cursor:pointer; }
+    .si-login input { width:100%; box-sizing:border-box; padding:11px 14px; border-radius:10px; border:1px solid rgba(95,180,230,.3); background:#000000; color:#fff; font-family:inherit; margin-bottom:10px; }
+    .si-login button { width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#177cba,#177cba); color:#fff; font-weight:900; cursor:pointer; }
     .si-login .err { color:#f87171; font-size:0.85rem; margin-top:8px; text-align:center; min-height:1.2em; }
     .si-setup { background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.35); border-radius:12px; padding:16px 18px; color:#fde68a; font-size:0.88rem; line-height:1.6; margin-bottom:22px; }
     .si-setup code { background:rgba(0,0,0,.3); padding:1px 6px; border-radius:5px; }
-    .si-card { background:#161327; border:1px solid rgba(167,139,250,.25); border-radius:14px; padding:16px 20px; margin-bottom:14px; }
-    .si-card.unread { border-color:rgba(124,58,237,.6); }
+    .si-card { background:#0e131d; border:1px solid rgba(95,180,230,.25); border-radius:14px; padding:16px 20px; margin-bottom:14px; }
+    .si-card.unread { border-color:rgba(23,124,186,.6); }
     .si-top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start; }
     .si-from { color:#fff; font-weight:900; }
-    .si-subj { color:#e6dcff; font-weight:700; margin-top:2px; }
-    .si-meta { color:#6f6890; font-size:0.78rem; font-weight:800; }
-    .si-body { color:#c9c3e0; white-space:pre-wrap; font-size:0.9rem; line-height:1.6; margin-top:10px; }
+    .si-subj { color:#e4eef6; font-weight:700; margin-top:2px; }
+    .si-meta { color:#687a90; font-size:0.78rem; font-weight:800; }
+    .si-body { color:#5fb4e6; white-space:pre-wrap; font-size:0.9rem; line-height:1.6; margin-top:10px; }
     .si-btns { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-    .si-btn { background:rgba(167,139,250,.12); border:1px solid rgba(167,139,250,.3); color:#c4b5fd; border-radius:8px; padding:6px 12px; font-weight:800; font-size:0.78rem; cursor:pointer; font-family:inherit; }
+    .si-btn { background:rgba(95,180,230,.12); border:1px solid rgba(95,180,230,.3); color:#5fb4e6; border-radius:8px; padding:6px 12px; font-weight:800; font-size:0.78rem; cursor:pointer; font-family:inherit; }
     .si-btn.danger { color:#f87171; border-color:rgba(239,68,68,.4); }
-    .si-empty { color:#6f6890; text-align:center; padding:40px 0; }
-    .si-badge { display:inline-block; background:linear-gradient(135deg,#7c3aed,#db2777); color:#fff; font-size:0.72rem; font-weight:900; border-radius:50px; padding:2px 10px; margin-left:8px; }
+    .si-empty { color:#687a90; text-align:center; padding:40px 0; }
+    .si-badge { display:inline-block; background:linear-gradient(135deg,#177cba,#177cba); color:#fff; font-size:0.72rem; font-weight:900; border-radius:50px; padding:2px 10px; margin-left:8px; }
   </style>
 </head>
 <body>
   <div class="si-wrap">
     <div id="siLoginBox" class="si-login" style="display:none;">
       <h2>🔐 Super Admin Sign-In</h2>
-      <input id="siUser" placeholder="Username" autocomplete="username" />
+      <input id="siUser" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
       <input id="siPass" type="password" placeholder="Password" autocomplete="current-password" />
       <button onclick="siLogin()">Sign In</button>
       <div class="err" id="siLoginErr"></div>

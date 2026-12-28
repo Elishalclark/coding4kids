@@ -90,20 +90,20 @@ const C4K = {
     const f = this.esc(feature || 'this');
     const ov = document.createElement('div');
     ov.id = 'c4kGate';
-    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:rgba(8,6,18,0.97);' +
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0.97);' +
       'backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;' +
       "font-family:'Nunito',system-ui,sans-serif;");
     ov.innerHTML =
-      '<div style="width:min(92vw,520px);text-align:center;background:#171327;border:1px solid #3a2f63;' +
+      '<div style="width:min(92vw,520px);text-align:center;background:#0e131d;border:1px solid #23364d;' +
       'border-radius:22px;padding:40px 30px;color:#eee;box-shadow:0 20px 60px rgba(0,0,0,.5);">' +
         '<div style="font-size:3.4rem;">🔒</div>' +
         '<h1 style="font-size:1.5rem;font-weight:900;margin:12px 0;color:#fff;">Log in to use ' + f + '</h1>' +
-        '<p style="color:#bdb6d6;line-height:1.6;margin-bottom:22px;">Create a free account or log in to start coding on KidVibers! 🚀</p>' +
+        '<p style="color:#b6c4d6;line-height:1.6;margin-bottom:22px;">Create a free account or log in to start coding on KidVibers! 🚀</p>' +
         '<a href="index.html?login=1" style="display:block;text-decoration:none;margin-bottom:10px;padding:13px;border-radius:12px;' +
-          'background:linear-gradient(135deg,#7c5cff,#b14cff);color:#fff;font-weight:900;font-size:1rem;">Log In →</a>' +
+          'background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;font-size:1rem;">Log In →</a>' +
         '<a href="index.html#signup" style="display:block;text-decoration:none;margin-bottom:16px;padding:13px;border-radius:12px;' +
-          'border:1px solid #3a2f63;color:#cdb8ff;font-weight:800;">Create a Free Account</a>' +
-        '<a href="index.html" style="color:#8b83b0;font-size:0.85rem;text-decoration:none;">← Back to home</a>' +
+          'border:1px solid #23364d;color:#e4eef6;font-weight:800;">Create a Free Account</a>' +
+        '<a href="index.html" style="color:#8397b0;font-size:0.85rem;text-decoration:none;">← Back to home</a>' +
       '</div>';
     document.body.appendChild(ov);
     document.documentElement.style.overflow = 'hidden';
@@ -261,50 +261,50 @@ const C4K = {
     if (document.getElementById('c4kLock')) return true;
     const ov = document.createElement('div');
     ov.id = 'c4kLock';
-    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,6,18,0.97);' +
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0.97);' +
       'backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;' +
       "font-family:'Nunito',system-ui,sans-serif;");
     const email = me.parentEmail || '';
     ov.innerHTML =
-      '<div style="width:min(92vw,600px);text-align:center;background:#171327;border:1px solid #3a2f63;' +
+      '<div style="width:min(92vw,600px);text-align:center;background:#0e131d;border:1px solid #23364d;' +
       'border-radius:22px;padding:40px 30px;color:#eee;box-shadow:0 20px 60px rgba(0,0,0,.5);">' +
         '<div style="font-size:3.4rem;">🔒</div>' +
         '<h1 style="font-size:1.5rem;font-weight:900;margin:12px 0;color:#fff;">Hi ' + this.esc(me.name) + '! Your account is locked</h1>' +
-        '<p style="color:#bdb6d6;line-height:1.6;">A parent or guardian has to <strong>approve your account</strong> before you can play, ' +
+        '<p style="color:#b6c4d6;line-height:1.6;">A parent or guardian has to <strong>approve your account</strong> before you can play, ' +
         'do lessons, use the playground, or anything else. Nothing works until then - to keep you safe! 🛡️</p>' +
-        '<div style="background:#0f0c1e;border:1px solid #2c2450;border-radius:14px;padding:16px;margin:18px 0;text-align:left;">' +
-          '<label style="font-size:0.82rem;font-weight:800;color:#9b93c4;">👨‍👩‍👧 Is a parent or guardian with you right now?</label>' +
-          '<p style="font-size:0.8rem;color:#8b84a8;margin:4px 0 10px;">We\'ll email them the approval link - they can tap it on their own phone.</p>' +
+        '<div style="background:#07090f;border:1px solid #151c2a;border-radius:14px;padding:16px;margin:18px 0;text-align:left;">' +
+          '<label style="font-size:0.82rem;font-weight:800;color:#94a9c3;">👨‍👩‍👧 Is a parent or guardian with you right now?</label>' +
+          '<p style="font-size:0.8rem;color:#8494a8;margin:4px 0 10px;">We\'ll email them the approval link - they can tap it on their own phone.</p>' +
           '<button id="c4kLockApprove" style="width:100%;padding:12px;border:none;border-radius:10px;' +
             'background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">' +
             '✅ Yes - email them now</button>' +
           '<p id="c4kLockApproveMsg" style="font-size:0.82rem;margin:8px 0 0;min-height:1em;"></p>' +
         '</div>' +
-        '<div style="background:#0f0c1e;border:1px solid #2c2450;border-radius:14px;padding:16px;margin:18px 0;text-align:left;">' +
-          '<label style="font-size:0.82rem;font-weight:800;color:#9b93c4;">Or send it to a different address</label>' +
+        '<div style="background:#07090f;border:1px solid #151c2a;border-radius:14px;padding:16px;margin:18px 0;text-align:left;">' +
+          '<label style="font-size:0.82rem;font-weight:800;color:#94a9c3;">Or send it to a different address</label>' +
           '<input id="c4kLockEmail" type="email" value="' + this.esc(email) + '" placeholder="grownup@email.com" ' +
-            'style="width:100%;margin-top:6px;padding:11px 13px;border-radius:10px;border:1px solid #3a2f63;' +
-            'background:#08060f;color:#fff;font-family:inherit;font-weight:700;box-sizing:border-box;" />' +
-          '<button id="c4kLockSend" style="width:100%;margin-top:10px;padding:11px;border:1px solid #3a2f63;border-radius:10px;' +
-            'background:none;color:#bdb6d6;font-weight:800;font-size:0.9rem;cursor:pointer;">' +
+            'style="width:100%;margin-top:6px;padding:11px 13px;border-radius:10px;border:1px solid #23364d;' +
+            'background:#000000;color:#fff;font-family:inherit;font-weight:700;box-sizing:border-box;" />' +
+          '<button id="c4kLockSend" style="width:100%;margin-top:10px;padding:11px;border:1px solid #23364d;border-radius:10px;' +
+            'background:none;color:#b6c4d6;font-weight:800;font-size:0.9rem;cursor:pointer;">' +
             '📨 Send approval email instead</button>' +
           '<p id="c4kLockMsg" style="font-size:0.82rem;margin:8px 0 0;color:#7ee0a0;min-height:1em;"></p>' +
         '</div>' +
-        '<div style="display:flex;align-items:center;gap:10px;color:#6f6890;font-size:0.74rem;font-weight:800;margin:6px 0 14px;">' +
-          '<span style="flex:1;height:1px;background:#2c2450;"></span>OR<span style="flex:1;height:1px;background:#2c2450;"></span></div>' +
-        '<div style="background:#0f0c1e;border:1px solid #2c2450;border-radius:14px;padding:16px;margin-bottom:18px;text-align:left;">' +
-          '<label style="font-size:0.82rem;font-weight:800;color:#9b93c4;">🏫 Have a class code from your teacher?</label>' +
+        '<div style="display:flex;align-items:center;gap:10px;color:#687a90;font-size:0.74rem;font-weight:800;margin:6px 0 14px;">' +
+          '<span style="flex:1;height:1px;background:#151c2a;"></span>OR<span style="flex:1;height:1px;background:#151c2a;"></span></div>' +
+        '<div style="background:#07090f;border:1px solid #151c2a;border-radius:14px;padding:16px;margin-bottom:18px;text-align:left;">' +
+          '<label style="font-size:0.82rem;font-weight:800;color:#94a9c3;">🏫 Have a class code from your teacher?</label>' +
           '<div style="display:flex;gap:8px;margin-top:6px;">' +
             '<input id="c4kLockCode" maxlength="8" placeholder="CODE" ' +
-              'style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:900;padding:11px 13px;border-radius:10px;border:1px solid #3a2f63;background:#08060f;color:#fff;font-family:inherit;box-sizing:border-box;" />' +
-            '<button id="c4kLockJoin" style="padding:11px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#b14cff);color:#fff;font-weight:900;cursor:pointer;">Join</button>' +
+              'style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:900;padding:11px 13px;border-radius:10px;border:1px solid #23364d;background:#000000;color:#fff;font-family:inherit;box-sizing:border-box;" />' +
+            '<button id="c4kLockJoin" style="padding:11px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;cursor:pointer;">Join</button>' +
           '</div>' +
           '<p id="c4kLockCodeMsg" style="font-size:0.82rem;margin:8px 0 0;color:#7ee0a0;min-height:1em;"></p>' +
         '</div>' +
-        '<button id="c4kLockRefresh" style="background:none;border:1px solid #3a2f63;color:#bdb6d6;font-weight:800;' +
+        '<button id="c4kLockRefresh" style="background:none;border:1px solid #23364d;color:#b6c4d6;font-weight:800;' +
           'padding:9px 16px;border-radius:50px;cursor:pointer;">✅ My parent approved - check again</button>' +
-        '<p style="color:#6f6890;font-size:0.78rem;margin-top:16px;">Need help? Email ' +
-          '<a href="mailto:support@kidvibers.com" style="color:#9b8cff;">support@kidvibers.com</a></p>' +
+        '<p style="color:#687a90;font-size:0.78rem;margin-top:16px;">Need help? Email ' +
+          '<a href="mailto:support@kidvibers.com" style="color:#5fb4e6;">support@kidvibers.com</a></p>' +
       '</div>';
     document.body.appendChild(ov);
     document.documentElement.style.overflow = 'hidden';
@@ -362,19 +362,19 @@ const C4K = {
     if (document.getElementById('c4kScheduleLock')) return true;
     const ov = document.createElement('div');
     ov.id = 'c4kScheduleLock';
-    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,6,18,0.97);' +
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0.97);' +
       'backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;' +
       "font-family:'Nunito',system-ui,sans-serif;");
     ov.innerHTML =
-      '<div style="width:min(92vw,540px);text-align:center;background:#171327;border:1px solid #3a2f63;' +
+      '<div style="width:min(92vw,540px);text-align:center;background:#0e131d;border:1px solid #23364d;' +
       'border-radius:22px;padding:40px 30px;color:#eee;box-shadow:0 20px 60px rgba(0,0,0,.5);">' +
         '<div style="font-size:3.5rem;">🏫</div>' +
         '<h1 style="font-size:1.5rem;font-weight:900;margin:12px 0;color:#fff;">School hours</h1>' +
-        '<p style="color:#bdb6d6;line-height:1.6;margin-bottom:12px;">' + this.esc(me.scheduleMsg || "KidVibers isn't available right now.") + '</p>' +
-        '<p style="color:#7c6faa;font-size:0.88rem;line-height:1.6;">Your teacher controls when you can access KidVibers.<br>Come back during school hours and you\'ll be able to jump right in! 📚</p>' +
-        '<div style="margin-top:24px;padding:14px;background:#0f0c1e;border:1px solid #2c2450;border-radius:14px;">' +
-          '<p style="font-size:0.82rem;color:#9b93c4;font-weight:800;margin:0 0 8px;">👤 Signed in as <strong style="color:#fff;">' + this.esc(me.name) + '</strong></p>' +
-          '<button onclick="C4K.logout().then(()=>location.href=\'index.html\')" style="width:100%;padding:10px;border:1px solid #3a2f63;border-radius:10px;background:none;color:#bdb6d6;font-weight:800;font-size:0.9rem;cursor:pointer;">Switch account</button>' +
+        '<p style="color:#b6c4d6;line-height:1.6;margin-bottom:12px;">' + this.esc(me.scheduleMsg || "KidVibers isn't available right now.") + '</p>' +
+        '<p style="color:#6f8aaa;font-size:0.88rem;line-height:1.6;">Your teacher controls when you can access KidVibers.<br>Come back during school hours and you\'ll be able to jump right in! 📚</p>' +
+        '<div style="margin-top:24px;padding:14px;background:#07090f;border:1px solid #151c2a;border-radius:14px;">' +
+          '<p style="font-size:0.82rem;color:#94a9c3;font-weight:800;margin:0 0 8px;">👤 Signed in as <strong style="color:#fff;">' + this.esc(me.name) + '</strong></p>' +
+          '<button onclick="C4K.logout().then(()=>location.href=\'index.html\')" style="width:100%;padding:10px;border:1px solid #23364d;border-radius:10px;background:none;color:#b6c4d6;font-weight:800;font-size:0.9rem;cursor:pointer;">Switch account</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(ov);
@@ -447,7 +447,7 @@ const C4K = {
     const cloth = av.clothing && this.shopItem(av.clothing);
     const pet = av.companion && this.shopItem(av.companion);
     const fs = Math.round(size * 0.5);
-    let h = `<div class="c4k-avatar" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:${bg ? bg.color : '#7c3aed'};display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">`;
+    let h = `<div class="c4k-avatar" style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:${bg ? bg.color : '#177cba'};display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">`;
     h += `<span style="font-size:${fs}px;line-height:1;">${face ? face.emoji : '🧒'}</span>`;
     if (cloth) h += `<span style="position:absolute;bottom:-2px;font-size:${Math.round(size*0.34)}px;">${cloth.emoji}</span>`;
     if (hat) h += `<span style="position:absolute;top:-2px;font-size:${Math.round(size*0.36)}px;">${hat.emoji}</span>`;
@@ -493,11 +493,11 @@ const C4K = {
     if (!C4K.isImpersonating() || document.getElementById('c4kImpersonateBar')) return;
     const bar = document.createElement('div');
     bar.id = 'c4kImpersonateBar';
-    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:linear-gradient(135deg,#6d28d9,#db2777);' +
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:linear-gradient(135deg,#177cba,#177cba);' +
       'color:#fff;font-family:Nunito,sans-serif;font-weight:800;font-size:0.9rem;padding:10px 16px;display:flex;' +
       'align-items:center;justify-content:center;gap:14px;box-shadow:0 -4px 20px rgba(0,0,0,0.4);';
     bar.innerHTML = '👑 You are viewing as another user (super-admin preview).' +
-      '<button style="background:#fff;color:#6d28d9;border:none;border-radius:50px;padding:7px 16px;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif;">Return to Super Admin</button>';
+      '<button style="background:#fff;color:#177cba;border:none;border-radius:50px;padding:7px 16px;font-weight:900;cursor:pointer;font-family:Nunito,sans-serif;">Return to Super Admin</button>';
     bar.querySelector('button').onclick = () => C4K.endImpersonation();
     document.body.appendChild(bar);
     document.body.style.paddingBottom = '52px';
@@ -557,12 +557,12 @@ const C4K = {
     if (document.getElementById('c4kScreenLock')) return;
     const ov = document.createElement('div');
     ov.id = 'c4kScreenLock';
-    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:rgba(8,6,18,0.97);' +
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0.97);' +
       "backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Nunito',system-ui,sans-serif;");
-    ov.innerHTML = '<div style="max-width:440px;text-align:center;background:#171327;border:1px solid #3a2f63;border-radius:22px;padding:40px 30px;color:#eee;">' +
+    ov.innerHTML = '<div style="max-width:440px;text-align:center;background:#0e131d;border:1px solid #23364d;border-radius:22px;padding:40px 30px;color:#eee;">' +
       '<div style="font-size:3.4rem;">⏰</div>' +
       '<h1 style="font-size:1.5rem;font-weight:900;margin:12px 0;color:#fff;">Time\'s up for today!</h1>' +
-      '<p style="color:#bdb6d6;line-height:1.6;">You\'ve reached your ' + limit + '-minute daily limit set by your grown-up. Come back tomorrow to keep coding! 🌙</p></div>';
+      '<p style="color:#b6c4d6;line-height:1.6;">You\'ve reached your ' + limit + '-minute daily limit set by your grown-up. Come back tomorrow to keep coding! 🌙</p></div>';
     document.body.appendChild(ov);
     document.documentElement.style.overflow = 'hidden';
   }
@@ -604,7 +604,7 @@ const C4K = {
     if (sessionStorage.getItem(dismissedKey)) return;   // don't nag after dismiss this session
     const bar = document.createElement('div');
     bar.id = 'c4kSiteBanner';
-    bar.style.cssText = 'position:relative;z-index:120;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;' +
+    bar.style.cssText = 'position:relative;z-index:120;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;' +
       'font-family:Nunito,sans-serif;font-weight:800;font-size:0.92rem;padding:11px 44px 11px 16px;text-align:center;line-height:1.4;';
     bar.innerHTML = '📢 ' + C4K.esc(data.text) +
       '<button aria-label="Dismiss" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.25);' +
@@ -634,12 +634,12 @@ const C4K = {
   const P = window.Capacitor.Plugins || {};
 
   // 'DARK' style = light (white) status bar text/icons — correct for this dark background
-  // (#0c0a18). Verified against @capacitor/status-bar's own definitions rather than guessed:
+  // (#000000). Verified against @capacitor/status-bar's own definitions rather than guessed:
   // the naming refers to which background the style suits, not the text color itself.
   try {
     if (P.StatusBar) {
       P.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
-      P.StatusBar.setBackgroundColor({ color: '#0c0a18' }).catch(() => {});
+      P.StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {});
       P.StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
     }
   } catch (e) {}

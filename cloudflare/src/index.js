@@ -4,6 +4,7 @@
 
 import WORLDS from "./worlds.json";
 import SHOP_ITEMS from "./shop.json";
+import { verifyAppleJWS, IAP_PRODUCTS, BUNDLE_ID, APPLE_ROOT_G3 } from "./iap.js";
 const UNIT_NAMES = Object.fromEntries(Object.entries(WORLDS).map(([u, w]) => [u, `${w.emoji} ${w.name}`]));
 const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
@@ -151,7 +152,7 @@ async function alertSchool(env, kid, title, detail, followUp) {
              <p style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 16px;color:#991b1b;font-weight:700;">${escHtml(title)}${detail ? " — " + escHtml(detail) : ""}</p>
              ${followUp ? `<p style="color:#991b1b;font-weight:700;">${escHtml(kid.name)} asked to be checked on again later — please follow up when you can. 💜</p>` : ""}
              <p>This doesn't block their account — it's just a heads-up so you can check in with them. 💜</p>
-             <p><a href="https://kidvibers.com/parent.html" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Open dashboard →</a></p>`,
+             <p><a href="https://kidvibers.com/parent.html" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Open dashboard →</a></p>`,
             "KidVibers Safety <support@kidvibers.com>");
         }
         // A school/district can optionally set a counselor contact who gets cc'd on these too.
@@ -210,12 +211,12 @@ function stagingPasswordPage(msg) {
   return new Response(
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>KidVibers Staging</title></head>` +
-    `<body style="font-family:system-ui,'Nunito',sans-serif;background:#0c0a18;color:#eee;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">` +
-    `<form method="POST" action="/__unlock" style="background:#171327;border:1px solid #3a2f63;border-radius:18px;padding:34px 30px;width:300px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);">` +
+    `<body style="font-family:system-ui,'Nunito',sans-serif;background:#000000;color:#eee;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">` +
+    `<form method="POST" action="/__unlock" style="background:#0e131d;border:1px solid #23364d;border-radius:18px;padding:34px 30px;width:300px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);">` +
     `<div style="font-size:2.6rem;">🔒</div><h1 style="font-size:1.2rem;font-weight:900;margin:8px 0;">KidVibers Staging</h1>` +
-    `<p style="color:#bdb6d6;font-size:0.85rem;margin-bottom:6px;">Private preview - enter the password.</p>` +
-    `<input name="pw" type="password" autofocus placeholder="Password" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #3a2f63;background:#08060f;color:#fff;font-weight:700;margin:10px 0;">` +
-    `<button style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#b14cff);color:#fff;font-weight:900;cursor:pointer;">Unlock →</button>${err}</form></body></html>`,
+    `<p style="color:#b6c4d6;font-size:0.85rem;margin-bottom:6px;">Private preview - enter the password.</p>` +
+    `<input name="pw" type="password" autofocus placeholder="Password" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #23364d;background:#000000;color:#fff;font-weight:700;margin:10px 0;">` +
+    `<button style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;cursor:pointer;">Unlock →</button>${err}</form></body></html>`,
     { status: msg ? 401 : 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 async function stagingGate(env, request) {
@@ -1013,7 +1014,7 @@ async function apiSignup(env, request, data) {
       `<p><strong>${name}</strong> just started learning to code on KidVibers - a safe, ad-free coding app for kids.</p>
        <p>You're listed as their parent/guardian. Please confirm you approve of ${name} using KidVibers (this is our verifiable parental consent under COPPA):</p>
        <p><a href="${verifyUrl}" style="display:inline-block;background:#22c55e;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:800;">✓ Verify &amp; Approve ${name}'s account</a></p>
-       <p style="margin-top:14px;">Or <a href="${manageUrl}" style="color:#7c3aed;font-weight:700;">manage / remove the account</a> at any time.</p>
+       <p style="margin-top:14px;">Or <a href="${manageUrl}" style="color:#177cba;font-weight:700;">manage / remove the account</a> at any time.</p>
        <p style="color:#666;font-size:0.9rem;">If you didn't expect this, use the manage link to remove the account. No ads, no data selling - ever.</p>`);
   }
   const token = await createSession(env, r.uid);
@@ -1353,23 +1354,23 @@ async function sendCertificateEmail(env, request, kid, unit, score) {
   // a family who already has everything.
   const isFree = !["pro", "family"].includes(effectivePlan(kid));
   const upgrade = isFree ? `
-    <div style="background:#f3e8ff;border:1px solid #d8b4fe;border-radius:10px;padding:14px 16px;margin-top:18px;">
-      <div style="font-weight:800;color:#6d28d9;">🚀 Unlock everything for ${kid.name}</div>
+    <div style="background:#f5f8fb;border:1px solid #5fb4e6;border-radius:10px;padding:14px 16px;margin-top:18px;">
+      <div style="font-weight:800;color:#177cba;">🚀 Unlock everything for ${kid.name}</div>
       <p style="margin:6px 0 10px;color:#444;font-size:0.92rem;">Upgrade to <strong>Pro</strong> for all 293 lessons, the AI buddy "Byte", boss battles, and certificates.</p>
-      <a href="${origin}/checkout.html?plan=pro" style="display:inline-block;background:#7c3aed;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;">See Pro →</a>
+      <a href="${origin}/checkout.html?plan=pro" style="display:inline-block;background:#177cba;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700;">See Pro →</a>
     </div>` : "";
   await sendEmail(env, kid.parent_email, `🎉 ${kid.name} earned a certificate on KidVibers!`,
     `<div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;color:#222;">
-      <div style="background:#7c3aed;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
+      <div style="background:#177cba;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
       <div style="border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px;line-height:1.6;">
         <p style="font-size:1.05rem;"><strong>${kid.name}</strong> just conquered <strong>${worldName}</strong> with a score of <strong>${score}%</strong> and earned a certificate! 🏆</p>
         <div style="display:flex;gap:10px;margin:16px 0;">
-          <div style="flex:1;background:#faf5ff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:1.4rem;font-weight:900;color:#7c3aed;">${done}</div><div style="font-size:0.78rem;color:#666;">lessons done</div></div>
-          <div style="flex:1;background:#faf5ff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:1.4rem;font-weight:900;color:#7c3aed;">${worlds}</div><div style="font-size:0.78rem;color:#666;">worlds cleared</div></div>
+          <div style="flex:1;background:#f5f8fb;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:1.4rem;font-weight:900;color:#177cba;">${done}</div><div style="font-size:0.78rem;color:#666;">lessons done</div></div>
+          <div style="flex:1;background:#f5f8fb;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:1.4rem;font-weight:900;color:#177cba;">${worlds}</div><div style="font-size:0.78rem;color:#666;">worlds cleared</div></div>
         </div>
         <p style="color:#444;">Way to go, ${kid.name}! Keep the streak alive. 💜</p>
         ${upgrade}
-        <p style="margin-top:20px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#7c3aed;">kidvibers.com</a></p>
+        <p style="margin-top:20px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#177cba;">kidvibers.com</a></p>
       </div></div>`,
     "KidVibers <support@kidvibers.com>");
 }
@@ -2185,10 +2186,10 @@ async function adminMassEmail(env, request, data) {
 
   // Wrap the message in a simple branded template.
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;">
-    <div style="background:#7c3aed;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
+    <div style="background:#177cba;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
     <div style="border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px;color:#222;line-height:1.6;">
       ${body.replace(/\n/g, "<br>")}
-      <p style="margin-top:24px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#7c3aed;">kidvibers.com</a></p>
+      <p style="margin-top:24px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#177cba;">kidvibers.com</a></p>
     </div></div>`;
 
   let sent = 0, failed = 0;
@@ -2376,7 +2377,7 @@ async function apiParentAddKid(env, request, data) {
   if (err) return json({ error: err }, 400);
   const isTeacher = u.role === "teacher";
   // Parents: 1 kid free. More kids require the paid Family plan (up to 4).
-  const paidFamily = u.role === "parent" && u.plan === "family" && !!u.stripe_subscription_id;
+  const paidFamily = u.role === "parent" && u.plan === "family" && (!!u.stripe_subscription_id || !!(await iapActive(env, u.id)));
   if (isTeacher) {
     const cfg = teacherPlanCfg(u.plan), limit = cfg.students;
     if (limit !== -1 && (await studentsInFamily(env, u.family_id)) >= limit) {
@@ -2699,7 +2700,7 @@ async function deleteGuestKid(env, kidId) {
 // Everything stored against one account, then the account. Every delete path goes through here,
 // so a new table only has to be added once.
 async function deleteUserData(env, userId) {
-  for (const table of ["progress", "unit_tests", "sessions", "chat_usage", "screen_time", "notices", "projects", "lessons_daily", "push_subs"]) {
+  for (const table of ["progress", "unit_tests", "sessions", "chat_usage", "screen_time", "notices", "projects", "lessons_daily", "push_subs", "iap_subscriptions"]) {
     await env.DB.prepare(`DELETE FROM ${table} WHERE user_id=?`).bind(userId).run();
   }
   await env.DB.prepare("DELETE FROM messages WHERE child_id=?").bind(userId).run();
@@ -5005,7 +5006,7 @@ async function adminSetCredentials(env, request, data) {
         `<p>Hi ${escHtml(target.name || "")},</p>
          <p>An administrator just reset the password on your KidVibers account (@${escHtml(target.username)}).</p>
          <p>For security, we'd recommend choosing your own password now:</p>
-         <p><a href="${url}" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Set your own password →</a></p>
+         <p><a href="${url}" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Set your own password →</a></p>
          <p style="color:#666;font-size:0.9rem;">This link is valid for 3 days. If you didn't expect this, contact support@kidvibers.com right away.</p>`,
         FROM_PASSWORD);
     }
@@ -5083,7 +5084,7 @@ async function sendStaffWelcome(env, request, uid, name, username, email, plan) 
      <p>A KidVibers <strong>${kind}</strong> account has been created for you. 🎉</p>
      <p><strong>Your username:</strong> ${escHtml(username)}</p>
      <p>To finish setup, choose your own password:</p>
-     <p><a href="${url}" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Set your password →</a></p>
+     <p><a href="${url}" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Set your password →</a></p>
      <p style="color:#666;font-size:0.9rem;">This link is valid for 7 days. After that, use "Forgot password" on the login page. Questions? Reply to this email or reach us at support@kidvibers.com.</p>`,
     FROM_PASSWORD);
   return !!ok;
@@ -5295,7 +5296,7 @@ async function sendSlack(env, text) {
 async function notifyAdmin(env, subject, text) {
   const to = env.ADMIN_EMAIL || "support@kidvibers.com";
   const html = `<div style="font-family:Arial,sans-serif;max-width:520px;color:#222;line-height:1.6;">
-    <div style="background:#7c3aed;color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;font-weight:800;">🚀 KidVibers — Admin Alert</div>
+    <div style="background:#177cba;color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;font-weight:800;">🚀 KidVibers — Admin Alert</div>
     <div style="border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;padding:18px 20px;">
       ${escHtml(text).replace(/\*(.+?)\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
     </div></div>`;
@@ -5303,24 +5304,24 @@ async function notifyAdmin(env, subject, text) {
 }
 
 const EMAIL_FOOTER = `
-<div style="margin-top:40px;padding-top:24px;border-top:2px solid #ede9fe;">
+<div style="margin-top:40px;padding-top:24px;border-top:2px solid #f5f8fb;">
   <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;">
     <tr>
       <td style="padding-bottom:10px;">
-        <span style="font-size:22px;font-weight:900;color:#7c3aed;letter-spacing:-0.5px;">🚀 Kid<strong>Vibers</strong></span>
+        <span style="font-size:22px;font-weight:900;color:#177cba;letter-spacing:-0.5px;">🚀 Kid<strong>Vibers</strong></span>
       </td>
     </tr>
     <tr>
       <td style="font-size:13px;color:#6b7280;line-height:1.7;">
         <strong style="color:#374151;">Made by a kid, for kids ❤️</strong><br/>
         The fun, fast way to learn coding — 293 lessons, games &amp; real projects.<br/><br/>
-        📧 <a href="mailto:support@kidvibers.com" style="color:#7c3aed;text-decoration:none;">support@kidvibers.com</a>
+        📧 <a href="mailto:support@kidvibers.com" style="color:#177cba;text-decoration:none;">support@kidvibers.com</a>
         &nbsp;·&nbsp;
-        🌐 <a href="https://kidvibers.com" style="color:#7c3aed;text-decoration:none;">kidvibers.com</a>
+        🌐 <a href="https://kidvibers.com" style="color:#177cba;text-decoration:none;">kidvibers.com</a>
         &nbsp;·&nbsp;
-        🛡️ <a href="https://kidvibers.com/trust.html" style="color:#7c3aed;text-decoration:none;">Trust &amp; Safety</a>
+        🛡️ <a href="https://kidvibers.com/trust.html" style="color:#177cba;text-decoration:none;">Trust &amp; Safety</a>
         &nbsp;·&nbsp;
-        📄 <a href="https://kidvibers.com/privacy.html" style="color:#7c3aed;text-decoration:none;">Privacy Policy</a>
+        📄 <a href="https://kidvibers.com/privacy.html" style="color:#177cba;text-decoration:none;">Privacy Policy</a>
       </td>
     </tr>
     <tr>
@@ -5569,6 +5570,100 @@ async function apiCheckoutSession(env, request, data) {
   catch (e) { console.log("stripe session error:", e); return json({ error: "Could not start checkout. Please try again." }, 502); }
 }
 
+// ───────────────────────── Apple in-app purchases ─────────────────────────
+// Offered only once plans cost something. IAP_TEST="1" shows it early, for App Store sandbox testing.
+const iapEnabled = (env) => !EVERYTHING_FREE || env.IAP_TEST === "1";
+// The certificate every Apple signature must chain to. Overridable so tests can sign their own.
+const appleRoot = (env) => env.APPLE_ROOT_FINGERPRINT || APPLE_ROOT_G3;
+
+// The UUID sent to Apple with a purchase, so a transaction can only ever be claimed by the
+// account that made it.
+async function iapToken(env, userId) {
+  await env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)").bind(`iaptoken:${userId}`, crypto.randomUUID()).run();
+  return (await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(`iaptoken:${userId}`).first()).value;
+}
+
+async function iapActive(env, userId) {
+  return ((await env.DB.prepare("SELECT product_id, expires_at FROM iap_subscriptions WHERE user_id=? AND expires_at > ? ORDER BY expires_at DESC")
+    .bind(userId, new Date().toISOString()).all()).results || []).find((r) => IAP_PRODUCTS[r.product_id]) || null;
+}
+
+// Make the account match what Apple says it's paying for right now.
+async function applyIapPlan(env, userId) {
+  const u = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(userId).first();
+  if (!u || u.stripe_subscription_id) return;   // a web subscription is left alone
+  const active = await iapActive(env, userId);
+  const product = active && IAP_PRODUCTS[active.product_id];
+  const plan = product ? product.plan : (u.role === "teacher" ? "none" : "free");
+  await env.DB.prepare("UPDATE users SET plan=?, plan_interval=?, plan_renews_at=? WHERE id=?")
+    .bind(plan, product ? product.interval : null, active ? active.expires_at : null, userId).run();
+  // A Family plan covers the children on the account.
+  if (u.role === "parent" && u.family_id != null) {
+    await env.DB.prepare("UPDATE users SET plan=? WHERE role='kid' AND family_id=? AND stripe_subscription_id IS NULL")
+      .bind(plan === "family" ? "family" : "free", u.family_id).run();
+  }
+}
+
+async function saveIapTransaction(env, userId, t) {
+  const expires = new Date(t.revocationDate ? t.revocationDate : t.expiresDate).toISOString();
+  // A later expiry wins, so an old transaction replayed can't undo a renewal; a refund always wins.
+  await env.DB.prepare("INSERT INTO iap_subscriptions (original_id,user_id,product_id,expires_at,environment,updated_at) VALUES (?,?,?,?,?,?) " +
+    "ON CONFLICT(original_id) DO UPDATE SET product_id=excluded.product_id, expires_at=excluded.expires_at, updated_at=excluded.updated_at " +
+    (t.revocationDate ? "" : "WHERE excluded.expires_at >= iap_subscriptions.expires_at"))
+    .bind(String(t.originalTransactionId), userId, t.productId, expires, t.environment || "", nowIso()).run();
+  await applyIapPlan(env, userId);
+}
+
+const validIapTransaction = (t) => t && t.bundleId === BUNDLE_ID && IAP_PRODUCTS[t.productId] && t.originalTransactionId && t.expiresDate;
+
+async function apiIapStart(env, request) {
+  const u = await userFromToken(env, bearer(request));
+  if (!u) return json({ error: "Please log in first." }, 401);
+  if (!iapEnabled(env)) return json({ enabled: false });
+  if (!["parent", "teacher"].includes(u.role)) return json({ enabled: true, grownUpNeeded: true });
+  const products = Object.keys(IAP_PRODUCTS).filter((id) => IAP_PRODUCTS[id].role === u.role);
+  const active = await iapActive(env, u.id);
+  return json({ enabled: true, token: await iapToken(env, u.id), products, active: active ? { product: active.product_id, renews: active.expires_at.slice(0, 10) } : null });
+}
+
+async function apiIapVerify(env, request, data) {
+  const u = await userFromToken(env, bearer(request));
+  if (!u || !["parent", "teacher"].includes(u.role)) return json({ error: "Only a parent or teacher account can buy a plan." }, 403);
+  if (!iapEnabled(env)) return json({ error: "Plans aren't on sale." }, 403);
+  const t = verifyAppleJWS(data.jws, appleRoot(env));
+  if (!validIapTransaction(t)) return json({ error: "That purchase couldn't be verified." }, 400);
+  if (IAP_PRODUCTS[t.productId].role !== u.role) return json({ error: "That plan is for a different kind of account." }, 403);
+  if (String(t.appAccountToken || "").toLowerCase() !== (await iapToken(env, u.id)).toLowerCase())
+    return json({ error: "This Apple subscription belongs to a different KidVibers account." }, 409);
+  await saveIapTransaction(env, u.id, t);
+  const row = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+  return json({ ok: true, user: await publicUser(env, row) });
+}
+
+// Apple calls this on renewals, expiries and refunds. The signature is the authentication.
+async function apiIapNotification(env, data) {
+  const note = verifyAppleJWS(data.signedPayload, appleRoot(env));
+  if (!note) return json({ error: "bad signature" }, 401);
+  const signed = note.data && note.data.signedTransactionInfo;
+  const t = signed ? verifyAppleJWS(signed, appleRoot(env)) : null;
+  if (!validIapTransaction(t)) return json({ received: true });
+  let owner = await env.DB.prepare("SELECT user_id id FROM iap_subscriptions WHERE original_id=?").bind(String(t.originalTransactionId)).first();
+  if (!owner && t.appAccountToken) {
+    const s = await env.DB.prepare("SELECT key FROM settings WHERE key LIKE 'iaptoken:%' AND lower(value)=?").bind(String(t.appAccountToken).toLowerCase()).first();
+    if (s) owner = { id: parseInt(s.key.slice("iaptoken:".length), 10) };
+  }
+  if (owner) await saveIapTransaction(env, owner.id, t);
+  return json({ received: true });
+}
+
+// Daily safety net for an expiry Apple never told us about.
+async function runIapExpiry(env) {
+  const since = new Date(Date.now() - 3 * 86400000).toISOString();
+  const rows = (await env.DB.prepare("SELECT DISTINCT user_id FROM iap_subscriptions WHERE expires_at <= ? AND expires_at > ?")
+    .bind(new Date().toISOString(), since).all()).results || [];
+  for (const r of rows) await applyIapPlan(env, r.user_id);
+}
+
 async function apiStripeWebhook(env, rawBody, sigHeader) {
   if (!(await stripeVerifySig(env, rawBody, sigHeader))) return json({ error: "bad signature" }, 400);
   let event; try { event = JSON.parse(rawBody); } catch { return json({ error: "bad payload" }, 400); }
@@ -5585,13 +5680,13 @@ async function apiStripeWebhook(env, rawBody, sigHeader) {
         if (acct) {
           await env.DB.prepare("UPDATE users SET plan=?, stripe_customer_id=?, stripe_subscription_id=? WHERE id=?").bind(plan, obj.customer ?? null, obj.subscription ?? null, acct.id).run();
           await sendEmail(env, rEmail, `🎁 ${sender} gifted you KidVibers ${plan === "family" ? "Family" : "Pro"}!`,
-            `<p><strong>${sender}</strong> gifted you the KidVibers <strong>${plan}</strong> plan — it's now active on your account! 🎉</p><p><a href="https://kidvibers.com/dashboard.html" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Open KidVibers →</a></p>`);
+            `<p><strong>${sender}</strong> gifted you the KidVibers <strong>${plan}</strong> plan — it's now active on your account! 🎉</p><p><a href="https://kidvibers.com/dashboard.html" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Open KidVibers →</a></p>`);
         } else {
           // No account yet — invite them to sign up; a human can apply the plan.
           await sendEmail(env, rEmail, `🎁 ${sender} gifted you KidVibers ${plan === "family" ? "Family" : "Pro"}!`,
             `<p><strong>${sender}</strong> just gifted you a KidVibers <strong>${plan}</strong> subscription! 🎉</p>
              <p>Create your free account and we'll apply your gift:</p>
-             <p><a href="https://kidvibers.com/index.html#signup" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Get started →</a></p>
+             <p><a href="https://kidvibers.com/index.html#signup" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Get started →</a></p>
              <p style="color:#666;font-size:0.85rem;">Use this email (${rEmail}) when you sign up so we can match your gift. Questions? support@kidvibers.com</p>`);
           await notifyAdmin(env, `🎁 Gift needs manual apply: ${rEmail}`, `🎁 *Gift purchased for someone without an account*\n• Recipient: ${rEmail}\n• Plan: ${plan}\n• From: ${sender}\n• Apply the ${plan} plan once they sign up.`);
         }
@@ -5978,6 +6073,9 @@ async function apiPendingDeny(env, request) {
 // nothing afterwards. A failure is logged and swallowed rather than taking the API down —
 // if the tables already exist (the normal case) nothing here matters anyway.
 const SCHEMA_DDL = [
+  `CREATE TABLE IF NOT EXISTS iap_subscriptions (
+     original_id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, product_id TEXT NOT NULL,
+     expires_at TEXT NOT NULL, environment TEXT, updated_at TEXT)`,
   `CREATE TABLE IF NOT EXISTS assignments (
      id INTEGER PRIMARY KEY AUTOINCREMENT, family_id INTEGER, teacher_id INTEGER, title TEXT,
      unit INTEGER, lesson_ids TEXT, due_date TEXT, created_at TEXT)`,
@@ -6285,6 +6383,9 @@ async function handleApi(env, request, path) {
   if (path === "/api/reset-password" && method === "POST") return apiResetPassword(env, request, data);
 
   // billing + consent flows
+  if (path === "/api/iap/start" && method === "POST") return apiIapStart(env, request);
+  if (path === "/api/iap/verify" && method === "POST") return apiIapVerify(env, request, data);
+  if (path === "/api/iap/notifications" && method === "POST") return apiIapNotification(env, data);
   if (path === "/api/checkout" && method === "POST") return apiCheckout(env, request, data);
   if (path === "/api/checkout/session" && method === "POST") return apiCheckoutSession(env, request, data);
   if (path === "/api/consent/self" && method === "POST") return apiConsentSelf(env, request);
@@ -6647,12 +6748,12 @@ async function runReengagement(env) {
     if (k.last_active < new Date(now - 30 * 86400000).toISOString()) continue; // gone >30 days — skip
     const ok = await sendEmail(env, k.parent_email, `We miss ${k.name}! 👋 Ready for the next world?`,
       `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#222;line-height:1.6;">
-        <div style="background:#7c3aed;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
+        <div style="background:#177cba;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
         <div style="border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px;">
           <p style="font-size:1.05rem;">Hi! <strong>${k.name}</strong> hasn't coded on KidVibers in a little while — there's a whole new world waiting. 🗺️</p>
           <p style="color:#444;">Just 10 minutes keeps their streak alive and their skills growing.</p>
-          <p><a href="https://kidvibers.com/dashboard.html" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Jump back in →</a></p>
-          <p style="margin-top:20px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#7c3aed;">kidvibers.com</a><br>Don't want these? Just reply and we'll stop.</p>
+          <p><a href="https://kidvibers.com/dashboard.html" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">Jump back in →</a></p>
+          <p style="margin-top:20px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#177cba;">kidvibers.com</a><br>Don't want these? Just reply and we'll stop.</p>
         </div></div>`,
       "KidVibers <support@kidvibers.com>");
     if (ok) { sent++; await env.DB.prepare("UPDATE users SET last_nudge=? WHERE id=?").bind(nowIso(), k.id).run(); }
@@ -6689,10 +6790,10 @@ async function runWeeklyDigest(env) {
       const wonThisWeek = (await env.DB.prepare("SELECT unit FROM unit_tests WHERE user_id=? AND passed=1 AND updated_at>=? ORDER BY unit").bind(k.id, since).all()).results || [];
       const wonNames = wonThisWeek.map(w => { const wd = WORLDS[w.unit] || {}; return `${wd.emoji || "🏆"} ${wd.name || ("World " + w.unit)}`; });
       const highlight = wonNames.length
-        ? `<div style="background:linear-gradient(135deg,#f3e8ff,#fce7f3);border:1px solid #e9d5ff;border-radius:10px;padding:11px 14px;margin:10px 0 4px;font-weight:800;color:#6d28d9;">🎉 Conquered ${wonNames.length === 1 ? "a new world" : wonNames.length + " new worlds"} this week: ${wonNames.join(", ")}!</div>`
+        ? `<div style="background:linear-gradient(135deg,#f5f8fb,#e4eef6);border:1px solid #e4eef6;border-radius:10px;padding:11px 14px;margin:10px 0 4px;font-weight:800;color:#177cba;">🎉 Conquered ${wonNames.length === 1 ? "a new world" : wonNames.length + " new worlds"} this week: ${wonNames.join(", ")}!</div>`
         : (lessonsThisWeek === 0 ? `<div style="color:#999;font-size:0.86rem;margin:8px 0 4px;">😴 Quiet week — a little nudge from you goes a long way!</div>` : "");
-      kidsHtml += `<div style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:12px;padding:16px 20px;margin-bottom:12px;">
-        <div style="font-weight:900;font-size:1.05rem;color:#6d28d9;">${k.name}</div>
+      kidsHtml += `<div style="background:#f5f8fb;border:1px solid #f5f8fb;border-radius:12px;padding:16px 20px;margin-bottom:12px;">
+        <div style="font-weight:900;font-size:1.05rem;color:#177cba;">${k.name}</div>
         ${highlight}
         <table style="width:100%;margin-top:8px;">
           <tr><td style="color:#555;font-size:0.9rem;">📚 Lessons this week</td><td style="font-weight:800;text-align:right;">${lessonsThisWeek}</td></tr>
@@ -6709,7 +6810,7 @@ async function runWeeklyDigest(env) {
     const ok = await sendEmail(env, p.parent_email, subject,
       `<p style="font-size:1.05rem;">Hi <strong>${p.name}</strong>! Here's what happened on KidVibers this week:</p>
        ${kidsHtml}
-       <p><a href="https://kidvibers.com/parent.html" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">View full progress →</a></p>
+       <p><a href="https://kidvibers.com/parent.html" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">View full progress →</a></p>
        <p style="color:#888;font-size:0.85rem;margin-top:16px;">Keep encouraging them — every lesson counts! 🚀</p>`);
     if (ok) sent++;
   }
@@ -6734,8 +6835,8 @@ async function apiSendDigestNow(env, request) {
     const xpRow = await env.DB.prepare("SELECT COALESCE(SUM(l.xp),0) xp FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE p.user_id=?").bind(k.id).first();
     const creations = (await env.DB.prepare("SELECT COUNT(*) c FROM projects WHERE user_id=?").bind(k.id).first()).c || 0;
     const screenMinsRow = await env.DB.prepare("SELECT COALESCE(SUM(minutes),0) m FROM screen_time WHERE user_id=? AND day>=?").bind(k.id, since.slice(0, 10)).first();
-    kidsHtml += `<div style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:12px;padding:16px 20px;margin-bottom:12px;">
-      <div style="font-weight:900;font-size:1.05rem;color:#6d28d9;">${escHtml(k.name)}</div>
+    kidsHtml += `<div style="background:#f5f8fb;border:1px solid #f5f8fb;border-radius:12px;padding:16px 20px;margin-bottom:12px;">
+      <div style="font-weight:900;font-size:1.05rem;color:#177cba;">${escHtml(k.name)}</div>
       <table style="width:100%;margin-top:8px;">
         <tr><td style="color:#555;font-size:0.9rem;">📚 Lessons this week</td><td style="font-weight:800;text-align:right;">${lessonsThisWeek}</td></tr>
         <tr><td style="color:#555;font-size:0.9rem;">🏆 Total lessons done</td><td style="font-weight:800;text-align:right;">${totalLessons}</td></tr>
@@ -6749,7 +6850,7 @@ async function apiSendDigestNow(env, request) {
   const ok = await sendEmail(env, u.parent_email, `Your KidVibers progress update 📊`,
     `<p style="font-size:1.05rem;">Hi <strong>${escHtml(u.name)}</strong>! Here's where things stand right now:</p>
      ${kidsHtml}
-     <p><a href="https://kidvibers.com/parent.html" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">View full progress →</a></p>`);
+     <p><a href="https://kidvibers.com/parent.html" style="display:inline-block;background:#177cba;color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:700;">View full progress →</a></p>`);
   if (!ok) return json({ error: "Could not send the email — try again in a moment." }, 500);
   return json({ ok: true });
 }
@@ -6964,7 +7065,7 @@ async function runDailyOwnerDigest(env, toOverride) {
     const sentOk = await sendEmail(env, toOverride || env.ADMIN_EMAIL || "support@kidvibers.com",
       `☀️ KidVibers daily — ${headline}`,
       `<div style="font-family:Arial,sans-serif;max-width:520px;color:#222;line-height:1.6;">
-         <div style="background:#7c3aed;color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;font-weight:800;">☀️ Good morning — KidVibers</div>
+         <div style="background:#177cba;color:#fff;padding:14px 20px;border-radius:10px 10px 0 0;font-weight:800;">☀️ Good morning — KidVibers</div>
          <div style="border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;padding:18px 20px;">${html}</div>
        </div>`,
       "KidVibers <support@kidvibers.com>");
@@ -7335,6 +7436,7 @@ export default {
     ctx.waitUntil(runDailySafetyDigest(env));
     ctx.waitUntil(runDormantStaffReport(env));
     ctx.waitUntil(runPushReminders(env));
+    ctx.waitUntil(runIapExpiry(env));
     ctx.waitUntil(runRenewalReminders(env));
     // Housekeeping: drop expired session rows (userFromToken already rejects them).
     ctx.waitUntil((async () => {

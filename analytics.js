@@ -10,8 +10,11 @@
   window.KV_IN_APP = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   if (!window.KV_IN_APP) return;
 
-  // Pricing, checkout and gift pages have nothing to show in the app.
-  if (/^\/(pricing|checkout|gift)(\.html)?$/.test(location.pathname)) location.replace("/");
+  // Pricing and gift pages have nothing to show in the app. The only way to pay here is
+  // Apple's in-app purchase, so checkout goes to that screen (upgrade.html), which says
+  // there is nothing to buy while everything is free.
+  if (/^\/(pricing|gift)(\.html)?$/.test(location.pathname)) location.replace("/");
+  if (/^\/checkout(\.html)?$/.test(location.pathname)) location.replace("/upgrade.html");
 
   window["ga-disable-G-HZ95TLLKPL"] = true;
   // ga-disable alone would still download Google's tag, which tells Google the app was
@@ -32,15 +35,15 @@
     box.id = "kvGate";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
-    box.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(8,6,18,.92);display:flex;align-items:center;justify-content:center;padding:24px;";
+    box.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:24px;";
     box.innerHTML =
-      '<form style="background:#1a1730;border:1px solid #7c3aed;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center;color:#fff;">' +
+      '<form style="background:#0e131d;border:1px solid #177cba;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center;color:#fff;">' +
       '<h2 style="margin:0 0 8px;font-size:1.25rem;">Ask a grown-up</h2>' +
-      '<p style="margin:0 0 14px;color:#c9c4e0;">This leaves KidVibers. Grown-ups: what is ' + WORDS[a - 3] + ' times ' + WORDS[b - 3] + '?</p>' +
-      '<input inputmode="numeric" autocomplete="off" aria-label="Answer" style="width:120px;font-size:1.4rem;text-align:center;padding:8px;border-radius:10px;border:1px solid #7c3aed;background:#0c0a18;color:#fff;" />' +
+      '<p style="margin:0 0 14px;color:#b0bdcc;">This leaves KidVibers. Grown-ups: what is ' + WORDS[a - 3] + ' times ' + WORDS[b - 3] + '?</p>' +
+      '<input inputmode="numeric" autocomplete="off" aria-label="Answer" style="width:120px;font-size:1.4rem;text-align:center;padding:8px;border-radius:10px;border:1px solid #177cba;background:#000000;color:#fff;" />' +
       '<div style="display:flex;gap:10px;margin-top:16px;">' +
-      '<button type="button" style="flex:1;padding:12px;border-radius:50px;border:1px solid #6f6890;background:none;color:#fff;font-weight:800;">Cancel</button>' +
-      '<button type="submit" style="flex:1;padding:12px;border-radius:50px;border:0;background:#7c3aed;color:#fff;font-weight:800;">Continue</button></div></form>';
+      '<button type="button" style="flex:1;padding:12px;border-radius:50px;border:1px solid #e3bb45;background:none;color:#fff;font-weight:800;">Cancel</button>' +
+      '<button type="submit" style="flex:1;padding:12px;border-radius:50px;border:0;background:#177cba;color:#fff;font-weight:800;">Continue</button></div></form>';
     box.querySelector('button[type="button"]').onclick = function () { box.remove(); };
     box.querySelector("form").onsubmit = function (e) {
       e.preventDefault();
@@ -89,13 +92,16 @@
   document.addEventListener("DOMContentLoaded", function () {
     var kidEmail = document.getElementById("suKidEmail");
     if (kidEmail) kidEmail.remove();
+    // Nothing is for sale, so the arcade doesn't call any game a paid one.
+    var proGames = document.querySelector(".pro-heading");
+    if (proGames) proGames.textContent = "✨ More Games";
   });
 
   var style = document.createElement("style");
   style.textContent =
     'a[href*="pricing"], a[href*="checkout.html"], a[href*="gift.html"], ' +
     '[onclick="quizSeePlans()"], #pricingTeaser, #pricingModal, #upgradePricing, ' +
-    '#teacherUpgrade, #lockScreen p, #lockScreen h2, .pro-pill, .kv-web-only { display: none !important; } ' +
+    '#teacherUpgrade, #lockScreen p, #lockScreen h2, .pro-pill, .pro-badge, .kv-web-only { display: none !important; } ' +
     // The locked-game screen keeps its padlock, without the "Pro game" wording.
     '#lockScreen::after { content: "Log in to play this game."; font-size: 1.2rem; font-weight: 800; display: block; } ' +
     // The app sends nothing to other companies, so their images are not requested

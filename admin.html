@@ -36,21 +36,21 @@
 
     .admin-sidebar {
       width: 250px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
-      background: linear-gradient(165deg, #1a1030 0%, #120c22 55%, #0c0916 100%);
+      background: linear-gradient(165deg, #0e131d 0%, #07090f 55%, #000000 100%);
       border-right: 1px solid var(--border); padding: 20px 14px 24px; display: flex; flex-direction: column;
     }
     .admin-sidebar .sb-logo { display: flex; align-items: center; gap: 8px; padding: 4px 8px 20px; font-weight: 900; font-size: 1.05rem; color: #fff; }
-    .admin-sidebar .sb-group { font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #7c6fa8; padding: 14px 10px 6px; }
+    .admin-sidebar .sb-group { font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #6f89a8; padding: 14px 10px 6px; }
     .sb-link {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
-      color: #cbb8ef; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer;
+      color: #5fb4e6; font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer;
       background: none; border: none; width: 100%; text-align: left; font-family: inherit;
     }
     .sb-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .sb-link.active { background: linear-gradient(135deg,#7c3aed,#db2777); color: #fff; }
+    .sb-link.active { background: linear-gradient(135deg,#177cba,#177cba); color: #fff; }
     .admin-sidebar .sb-spacer { flex: 1; }
     .admin-sidebar .sb-footer { padding: 12px 10px 4px; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 10px; }
-    .admin-sidebar .sb-who { font-size: 0.78rem; color: #9a8fc4; font-weight: 700; padding: 6px 10px 10px; }
+    .admin-sidebar .sb-who { font-size: 0.78rem; color: #92a7c1; font-weight: 700; padding: 6px 10px 10px; }
     .admin-sidebar .sb-who strong { color: #fff; display: block; font-size: 0.9rem; }
 
     .admin-content { flex: 1; min-width: 0; }
@@ -114,7 +114,7 @@
     .pill { font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 50px; }
     .pill.active { background: rgba(52,211,153,0.16); color: var(--green); }
     .pill.free { background: var(--purple-light); color: var(--purple); }
-    .pill.pro { background: rgba(244,114,182,0.16); color: var(--pink); }
+    .pill.pro { background: rgba(23,124,186,0.16); color: var(--pink); }
     .mini-btn { font-size: 0.75rem; padding: 5px 12px; border-radius: 50px; border: 1px solid var(--border); background: var(--bg); color: var(--text-dim); cursor: pointer; font-weight: 700; }
     .mini-btn:hover { border-color: var(--border-bright); color: var(--purple); }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -140,7 +140,7 @@
       <form onsubmit="doLogin(event)">
         <div class="login-field">
           <label>Username</label>
-          <input type="text" id="username" placeholder="admin" autocomplete="username" />
+          <input type="text" id="username" placeholder="admin" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
         <div class="login-field">
           <label>Password</label>
@@ -185,7 +185,7 @@
       <div class="sb-spacer"></div>
       <div class="sb-footer">
         <div class="sb-who">Logged in as<strong id="whoName">owner</strong></div>
-        <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#cbb8ef;cursor:pointer;padding:6px 10px;" title="Browse the whole panel safely — every button still works, but nothing actually gets saved, suspended, deleted, or sent.">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:#5fb4e6;cursor:pointer;padding:6px 10px;" title="Browse the whole panel safely — every button still works, but nothing actually gets saved, suspended, deleted, or sent.">
           <input type="checkbox" id="previewToggle" onchange="toggleAdminPreview(this)" />
           🔍 Preview Mode
         </label>
@@ -194,7 +194,7 @@
     </aside>
 
     <div class="admin-content">
-      <button id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" style="display:none;position:fixed;bottom:24px;right:24px;z-index:50;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);">⬆️</button>
+      <button id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top" style="display:none;position:fixed;bottom:24px;right:24px;z-index:50;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);">⬆️</button>
       <div class="admin-topbar">
         <span style="font-weight:800;color:var(--text-dim);" id="panelLabel">/ Admin Panel</span>
         <div class="topbar-search">
