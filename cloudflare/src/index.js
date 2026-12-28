@@ -1024,11 +1024,16 @@ function lessonLimitFor(settings, user) {
   if (cfg.lessonLimit !== undefined) return cfg.lessonLimit;  // backwards compat
   return -1;
 }
+// This lesson was saved without its text, and deploys can't always reach the database to
+// repair it (migrations/007). Used only while the saved copy is broken.
+const LESSON_TEXT = {
+  l299: [{"h": "What is a dashboard?", "p": "A dashboard turns numbers into a picture so you can spot patterns fast. You can build one in the terminal with nothing but text."}, {"h": "Scale the bars", "p": "If one value is 60 and another is 6000, printing one # for each would run off the screen. So divide every value by the biggest one (max_val), then multiply by the widest bar you want. The biggest value fills the whole width and the rest shrink to match."}, {"h": "The full dashboard", "code": "def show_bars(data):\n    max_val = max(data.values())\n    for name, value in data.items():\n        bar = \"#\" * round(value / max_val * 20)\n        print(f\"{name:<6}{bar} {value}\")\n\nsales = {\"Mon\": 12, \"Tue\": 30, \"Wed\": 21, \"Thu\": 45, \"Fri\": 60}\nshow_bars(sales)\nprint(\"Total:\", sum(sales.values()))\nprint(\"Best day:\", max(sales, key=sales.get))"}, {"h": "What you used", "p": "Functions, dictionaries, loops, f-strings, max() and sum(). Try adding a day or changing the 20 to make the bars wider."}],
+};
 function lessonPublic(r) {
   let quiz = {}, steps = [];
   try { quiz = JSON.parse(r.quiz || "{}"); } catch {}
   try { steps = JSON.parse(r.steps || "[]"); } catch {}
-  if (!Array.isArray(steps)) steps = [];
+  if (!Array.isArray(steps)) steps = LESSON_TEXT[r.id] || [];
   // ANTI-CHEAT: never ship the correct answer (or the explanation that reveals it) to the
   // client. Quiz answers are checked server-side via /api/quiz/answer, and boss battles are
   // graded in apiTestSubmit. The client only needs the question + options.
