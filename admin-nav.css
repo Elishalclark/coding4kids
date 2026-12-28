@@ -1,0 +1,26 @@
+/* The admin menu: a few groups down the side, and the open group's pages as tabs on top. */
+.adm-tabs { display: flex; gap: 8px; flex-wrap: wrap; max-width: 1160px; margin: 0 auto; padding: 20px 24px 0; }
+.adm-tabs a { padding: 9px 16px; border: 1px solid var(--border); border-radius: 50px; background: var(--surface); color: var(--text-dim); font-size: 0.88rem; font-weight: 800; text-decoration: none; }
+.adm-tabs a:hover, .adm-tabs a:focus-visible { border-color: var(--border-bright); color: #fff; }
+.adm-tabs a.active { background: #177cba; border-color: #177cba; color: #fff; }
+#sbNav .sb-link { font-size: 1.05rem; font-weight: 800; padding: 13px 14px; margin-bottom: 4px; color: #e4eef6; }
+
+.adm-go { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; margin: 24px 0; }
+.adm-go a { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px; color: var(--text); text-decoration: none; }
+.adm-go a:hover, .adm-go a:focus-visible { border-color: #e3bb45; }
+.adm-go b { display: block; font-size: 1.2rem; font-weight: 900; margin-bottom: 4px; }
+.adm-go span { font-size: 0.86rem; font-weight: 700; color: var(--text-dim); }
+.adm-more > summary { cursor: pointer; font-weight: 800; padding: 14px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+
+/* Phones and small tablets used to lose the menu completely. Show it as a row on top. */
+@media (max-width: 900px) {
+  .admin-shell .admin-sidebar { display: flex; position: static; width: auto; height: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .admin-shell .admin-sidebar .sb-logo { padding-bottom: 10px; }
+  #sbNav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #sbNav .sb-link { justify-content: center; text-align: center; font-size: 0.88rem; padding: 11px 6px; margin: 0; background: rgba(255,255,255,0.05); }
+  #sbNav .sb-link.active { background: #177cba; }
+  .admin-sidebar .sb-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding: 6px 0 0; }
+  .admin-sidebar .sb-footer .sb-link { width: auto; }
+  .admin-sidebar .sb-who { padding: 0; }
+  .adm-tabs { padding: 16px 16px 0; }
+}

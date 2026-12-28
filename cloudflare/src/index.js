@@ -5,6 +5,7 @@
 import WORLDS from "./worlds.json";
 import SHOP_ITEMS from "./shop.json";
 import { verifyAppleJWS, IAP_PRODUCTS, BUNDLE_ID, APPLE_ROOT_G3 } from "./iap.js";
+import { stagingGate } from "./staging.js";
 const UNIT_NAMES = Object.fromEntries(Object.entries(WORLDS).map(([u, w]) => [u, `${w.emoji} ${w.name}`]));
 const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
@@ -197,42 +198,6 @@ function hexToBytes(hex) {
 }
 function bytesToHex(bytes) {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-async function sha256hex(s) {
-  return bytesToHex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))));
-}
-function parseCookies(str) {
-  const out = {};
-  (str || "").split(";").forEach((p) => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
-  return out;
-}
-function stagingPasswordPage(msg) {
-  const err = msg ? `<p style="color:#ff8a8a;font-size:0.82rem;margin-top:10px;">${msg}</p>` : "";
-  return new Response(
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>KidVibers Staging</title></head>` +
-    `<body style="font-family:system-ui,'Nunito',sans-serif;background:#000000;color:#eee;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">` +
-    `<form method="POST" action="/__unlock" style="background:#0e131d;border:1px solid #23364d;border-radius:18px;padding:34px 30px;width:300px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);">` +
-    `<div style="font-size:2.6rem;">🔒</div><h1 style="font-size:1.2rem;font-weight:900;margin:8px 0;">KidVibers Staging</h1>` +
-    `<p style="color:#b6c4d6;font-size:0.85rem;margin-bottom:6px;">Private preview - enter the password.</p>` +
-    `<input name="pw" type="password" autofocus placeholder="Password" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #23364d;background:#000000;color:#fff;font-weight:700;margin:10px 0;">` +
-    `<button style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;cursor:pointer;">Unlock →</button>${err}</form></body></html>`,
-    { status: msg ? 401 : 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
-}
-async function stagingGate(env, request) {
-  const url = new URL(request.url);
-  const expected = await sha256hex("kidvibers-stg-v1:" + (env.STAGING_PASS || ""));
-  if (url.pathname === "/__unlock" && request.method === "POST") {
-    let pw = "";
-    try { pw = (await request.formData()).get("pw") || ""; } catch (e) {}
-    if (pw === (env.STAGING_PASS || "")) {
-      return new Response("", { status: 302, headers: { Location: "/", "Set-Cookie": `stg_ok=${expected}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800` } });
-    }
-    return stagingPasswordPage("Wrong password - try again.");
-  }
-  const cookies = parseCookies(request.headers.get("Cookie"));
-  if (cookies.stg_ok === expected) return null;   // already unlocked
-  return stagingPasswordPage();
 }
 function randHex(nbytes) {
   const b = new Uint8Array(nbytes); crypto.getRandomValues(b); return bytesToHex(b);
@@ -1063,6 +1028,7 @@ function lessonPublic(r) {
   let quiz = {}, steps = [];
   try { quiz = JSON.parse(r.quiz || "{}"); } catch {}
   try { steps = JSON.parse(r.steps || "[]"); } catch {}
+  if (!Array.isArray(steps)) steps = [];
   // ANTI-CHEAT: never ship the correct answer (or the explanation that reveals it) to the
   // client. Quiz answers are checked server-side via /api/quiz/answer, and boss battles are
   // graded in apiTestSubmit. The client only needs the question + options.
@@ -2187,7 +2153,7 @@ async function adminMassEmail(env, request, data) {
 
   // Wrap the message in a simple branded template.
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;">
-    <div style="background:#177cba;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🚀 KidVibers</div>
+    <div style="background:#177cba;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🤖 KidVibers</div>
     <div style="border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px;color:#222;line-height:1.6;">
       ${body.replace(/\n/g, "<br>")}
       <p style="margin-top:24px;color:#888;font-size:0.85rem;">— The KidVibers Team · <a href="https://kidvibers.com" style="color:#177cba;">kidvibers.com</a></p>
@@ -5326,7 +5292,7 @@ const EMAIL_FOOTER = `
   <table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;">
     <tr>
       <td style="padding-bottom:10px;">
-        <span style="font-size:22px;font-weight:900;color:#177cba;letter-spacing:-0.5px;">🚀 Kid<strong>Vibers</strong></span>
+        <span style="font-size:22px;font-weight:900;color:#177cba;letter-spacing:-0.5px;">🤖 Kid<strong>Vibers</strong></span>
       </td>
     </tr>
     <tr>
@@ -6228,6 +6194,11 @@ async function handleApi(env, request, path) {
   const method = request.method;
   let data = {};
   if (method === "POST") { try { data = await request.json(); } catch { data = {}; } }
+  if (!data || typeof data !== "object") data = {};
+  // Handlers call .trim() and .slice() on these. Make sure they are text, so a stray number
+  // gets a normal "please fix this" answer instead of a crash and an alert email.
+  for (const k of ["username", "password", "name", "email", "parentEmail", "code", "token"])
+    if (data[k] != null && typeof data[k] !== "string") data[k] = String(data[k]);
 
   // ── Preview sessions are read-only, enforced here rather than per endpoint ──
   //
@@ -7526,7 +7497,7 @@ export default {
     }
 
     // Staging gate: when STAGING_USER is set (only on the staging deploy), the whole site
-    // is behind a password. Uses a cookie (not the Authorization header) so it doesn't clash
+    // is behind a password or passkey (staging.js). Uses a cookie (not the Authorization header) so it doesn't clash
     // with the app's login tokens. Production has no gate.
     if (env.STAGING_USER) {
       const gated = await stagingGate(env, request);

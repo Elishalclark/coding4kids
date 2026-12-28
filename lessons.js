@@ -260,12 +260,12 @@ function pickPromptSkill(lesson) {
 }
 
 function buildScreens(l) {
-  const s = [];
-  (l.steps || []).forEach(step => s.push({ type: 'content', step }));
+  const s = [], steps = Array.isArray(l.steps) ? l.steps : [];
+  steps.forEach(step => s.push({ type: 'content', step }));
   // drag-and-drop: first multi-line code step becomes an "order the code" activity
-  const codeStep = (l.steps || []).find(st => st.code && st.code.includes('\n'));
+  const codeStep = steps.find(st => st.code && st.code.includes('\n'));
   if (codeStep) {
-    const lines = codeStep.code.split('\n').filter(x => x.trim() !== '');
+    const lines = KVCode.clean(codeStep.code).split('\n').filter(x => x.trim() !== '');
     if (lines.length >= 2 && lines.length <= 6) s.push({ type: 'drag', correct: lines });
   }
   // 🤖 Prompt Lab — kids WRITE their own prompt and get feedback on it
@@ -322,7 +322,7 @@ function renderChecklist() {
 function byteTip(type) {
   const TIPS = {
     content: "📖 Read this, then try running the code below!",
-    drag: "🧲 Think about what needs to happen first — put the lines in order!",
+    drag: "🧲 Think about what needs to happen first, then put the lines in order!",
     prompt_lab: "🤖 Just give it a try — there's no wrong answer here!",
     quiz_set: "🧠 Take your time and pick your best answer. You've got this!",
   };
@@ -356,15 +356,7 @@ function renderScreen() {
     if (st.h) html += `<h4>${st.h}</h4>`;
     if (st.p) html += `<p>${st.p}</p>`;
     if (st.code) {
-      // Vibe: syntax-highlight keywords in code
-      const highlighted = escapeHtml(st.code)
-        .replace(/\b(def|for|if|else|elif|while|return|import|from|in|not|and|or|True|False|None|class|try|except|with|as|pass|break|continue|lambda|yield)\b/g,
-          '<span style="color:#c084fc;font-weight:700;">$1</span>')
-        .replace(/\b(print|input|len|range|int|str|float|list|dict|type|append|split|join)\b(?=\s*\()/g,
-          '<span style="color:#67e8f9;">$1</span>')
-        .replace(/(["'])([^"']*)\1/g, '<span style="color:#86efac;">$1$2$1</span>')
-        .replace(/(#[^\n]*)/g, '<span style="color:#6b7280;font-style:italic;">$1</span>');
-      html += `<div class="lv-code" style="line-height:1.7;">${highlighted}</div>`;
+      html += `<div class="lv-code" style="line-height:1.7;">${KVCode.highlight(st.code)}</div>`;
       html += `<button class="btn btn-outline run-btn" onclick="runCode(${scr})">▶ Run this code</button><div id="runOut${scr}"></div>`;
     }
     if (st.tip) html += `<div class="lv-tip">💡 ${st.tip}</div>`;
@@ -375,11 +367,11 @@ function renderScreen() {
   }
 
   if (s.type === 'drag') {
-    if (!s._shuffled) { s.order = shuffle(s.correct.slice()); s._shuffled = true; }
+    if (!s._shuffled) { do s.order = shuffle(s.correct.slice()); while (new Set(s.correct).size > 1 && s.order.join() === s.correct.join()); s._shuffled = true; }
     body.innerHTML = byteTip('drag') + `<div class="lv-step">
       <span class="activity-tag">🧲 Drag & Drop</span>
       <h4>Put the code in the right order</h4>
-      <p style="color:var(--text-dim);margin-bottom:12px;">Drag the lines so the program runs top to bottom correctly.</p>
+      <p style="color:var(--text-dim);margin-bottom:12px;">Use the arrows to move a line up or down, or drag it.</p>
       <div class="drag-list" id="dragList"></div>
       <button class="btn btn-primary" onclick="checkDrag(${scr})">✅ Check Order</button>
       <div class="feedback" id="dragFb"></div></div>`;
@@ -603,18 +595,68 @@ function readAloud(btn, text) {
   } catch (e) {}
 }
 
+// Runs a lesson's code sample for real and shows what it does.
 function runCode(i) {
-  const code = screens[i].step.code || '';
-  const prints = [...code.matchAll(/print\(\s*["']([^"']*)["']\s*\)/g)].map(m => m[1]);
-  let out = prints.length ? prints.join('\n') : '✅ Code ran successfully!';
-  document.getElementById('runOut' + i).innerHTML = `<div class="run-out">▶ Output:\n${out}</div>`;
+  const box = document.getElementById('runOut' + i), src = KVCode.clean(screens[i].step.code || ''), kind = KVCode.kind(src);
+  const show = (label, text, note, bad) => {
+    box.innerHTML = '<div class="run-out"><div class="run-label"></div><pre></pre><div class="run-note"></div></div>';
+    box.firstChild.classList.toggle('bad', !!bad);
+    box.querySelector('.run-label').textContent = label;
+    box.querySelector('pre').textContent = text;
+    box.querySelector('.run-note').textContent = note || '';
+  };
+  if (kind !== 'python') return runWebCode(box, src, kind, show);
+
+  const r = KVCode.runLesson(src, { input: (q, soFar) => prompt([soFar.trim().split('\n').slice(-3).join('\n'), q || 'Type something:'].filter(Boolean).join('\n')) });
+  const made = Object.entries(r.vars);
+  const start = made.length ? `This is one piece of a program, so I started it with ${made.map(([k, v]) => `${k} = ${v}`).join(', ')}.` : '';
+  if (r.unsupported) return show('🧩 Read this one', '', "This code uses something that can't run in this lesson. Run it in Python on a computer to see it work.");
+  // An error after I filled in values myself is my guess's fault, not the kid's or the lesson's.
+  const need = r.missing || (r.error && made.length ? made.map(([k]) => k).join(' and ') : '');
+  if (need) return show('🧩 Read this one', '', `This is one piece of a bigger program. It needs ${need}, which is made somewhere else.`);
+  if (r.stopped) return show('▶ Output:', r.out.slice(-600), '⏹️ ' + r.stopped);
+  if (r.error) return show('▶ Output:', r.out, `${r.error}${r.line ? ` (line ${r.line})` : ''}`, true);
+  const comments = src.split('\n').every(l => !l.trim() || l.trim().startsWith('#'));
+  const quiet = comments ? 'Lines that start with # are notes for people. The computer skips them.' : 'It worked! Nothing shows because this code never uses print().';
+  show(r.out ? '▶ Output:' : '✅ It ran', r.out, [r.out ? '' : quiet, start].filter(Boolean).join(' '));
+}
+
+// HTML, CSS and JavaScript samples run in a locked-down frame that can't touch this page.
+let stopWebRun = null;
+function runWebCode(box, src, kind, show) {
+  if (stopWebRun) stopWebRun();
+  if (kind === 'js') {
+    const id = 'r' + Math.random().toString(36).slice(2), lines = [];
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts'); f.style.display = 'none';
+    const send = `const s=(t,v)=>parent.postMessage({kv:'${id}',t,v:String(v)},'*');console.log=(...a)=>s('log',a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));window.alert=v=>s('log','💬 '+v);window.onerror=m=>{s('err',m);s('end','')};`;
+    f.srcdoc = `<script>${send}<\/script><script>${src.replace(/<\/script/gi, '<\\/script')}\n<\/script><script>s('end','')<\/script>`;
+    const got = (e) => {
+      if (e.source !== f.contentWindow || !e.data || e.data.kv !== id) return;
+      if (e.data.t === 'log' && lines.length < 200) lines.push(e.data.v);
+      if (e.data.t === 'err') { stopWebRun(); const m = /(\w+) is not defined/.exec(e.data.v); return m ? show('🧩 Read this one', lines.join('\n'), `This is one piece of a bigger program. It needs ${m[1]}, which is made somewhere else.`) : show('▶ Output:', lines.join('\n'), e.data.v, true); }
+      if (e.data.t === 'end') { stopWebRun(); show(lines.length ? '▶ Output:' : '✅ It ran', lines.join('\n'), lines.length ? '' : 'It worked! Nothing shows because this code never uses console.log().'); }
+    };
+    const timer = setTimeout(() => { if (stopWebRun) stopWebRun(); show('▶ Output:', lines.join('\n'), '⏹️ This took too long, so I stopped it.'); }, 4000);
+    stopWebRun = () => { clearTimeout(timer); window.removeEventListener('message', got); f.remove(); stopWebRun = null; };
+    window.addEventListener('message', got);
+    document.body.appendChild(f);
+    return;
+  }
+  show('▶ On a web page it looks like this:', '', '');
+  box.querySelector('pre').remove();
+  const f = document.createElement('iframe'), tag = (/^([a-z][a-z0-9]*)/i.exec(src) || [])[1], cls = (/^\.([\w-]+)/.exec(src) || [])[1];
+  const el = tag && /^(p|h[1-6]|button|a|ul|li)$/.test(tag) ? tag : 'p';
+  f.setAttribute('sandbox', ''); f.title = 'What this code looks like'; f.className = 'run-frame';
+  f.srcdoc = `<style>body{font-family:sans-serif;margin:14px;background:#fff;color:#111}</style>` + (kind === 'css' ? `<style>${src.replace(/<\/style/gi, '')}</style><${el}${cls ? ` class="${cls}"` : ''}>Hello from KidVibers!</${el}>` : src);
+  box.querySelector('.run-note').before(f);
 }
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function renderDragList(s) {
   const list = document.getElementById('dragList');
-  list.innerHTML = s.order.map((line, i) => `<div class="drag-item" draggable="true" data-i="${i}"><span class="grip">⠿</span><span>${escapeHtml(line)}</span></div>`).join('');
+  list.innerHTML = s.order.map((line, i) => `<div class="drag-item" draggable="true" data-i="${i}"><span class="grip">⠿</span><span class="drag-code">${escapeHtml(line)}</span><span class="drag-move"><button type="button" aria-label="Move line up" onclick="moveLine(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" aria-label="Move line down" onclick="moveLine(${i},1)" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></span></div>`).join('');
   let dragFrom = null;
   list.querySelectorAll('.drag-item').forEach(el => {
     el.addEventListener('dragstart', e => { dragFrom = +el.dataset.i; el.classList.add('dragging'); });
@@ -629,12 +671,21 @@ function renderDragList(s) {
     });
   });
 }
+// Phones can't drag, so every line also has up and down buttons.
+function moveLine(i, by) {
+  const s = screens[scr], a = s.order, to = i + by;
+  if (to < 0 || to >= a.length) return;
+  [a[i], a[to]] = [a[to], a[i]];
+  renderDragList(s);
+  const row = document.querySelectorAll('#dragList .drag-item')[to].querySelectorAll('button');
+  (row[by < 0 ? 0 : 1].disabled ? row[by < 0 ? 1 : 0] : row[by < 0 ? 0 : 1]).focus();
+}
 function escapeHtml(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 
 function checkDrag(i) {
   const s = screens[i];
-  const ok = JSON.stringify(s.order) === JSON.stringify(s.correct);
+  const ok = JSON.stringify(s.order) === JSON.stringify(s.correct) || KVCode.sameResult(s.order, s.correct);
   const fb = document.getElementById('dragFb');
   if (ok) {
     fb.textContent = '✅ Perfect order! Nice work!'; fb.style.color = 'var(--green)';
@@ -646,7 +697,7 @@ function checkDrag(i) {
     document.querySelectorAll('#dragList .drag-item').forEach((e, idx) =>
       e.classList.toggle('correct', s.order[idx] === s.correct[idx]));
     fb.innerHTML = `❌ Not in order yet - <strong>${inPlace} of ${s.correct.length}</strong> lines are in the right spot (shown in green). ` +
-      `💡 <strong>How to fix it:</strong> code runs top to bottom, so set things up (like making a variable) <em>before</em> you use them. Drag a line and press Check again.`;
+      `💡 <strong>How to fix it:</strong> code runs top to bottom, so set things up (like making a variable) <em>before</em> you use them. Move a line and press Check again.`;
     fb.style.color = '#f87171';
   }
 }

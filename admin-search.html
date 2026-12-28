@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=220" />
+  <link rel="stylesheet" href="admin-nav.css?v=220" />
   <style>
     .adm-off { display: none !important; }
     /* ── Login ── */
@@ -192,30 +193,8 @@
   <!-- DASHBOARD -->
   <div class="admin-shell" id="adminShell" data-admin-page="search">
     <aside class="admin-sidebar">
-      <div class="sb-logo"><span class="logo-icon">🚀</span> Kid<strong>Vibers</strong></div>
-      <div class="sb-group">Dashboards</div>
-      <a class="sb-link" href="admin.html" data-page="dashboard">🏠 Dashboard</a>
-      <a class="sb-link" href="admin-live.html" data-page="live">🎟️ Live Sessions</a>
-      <a class="sb-link" href="admin-chat.html" data-page="chat">💬 Staff Chat</a>
-      <a class="sb-link" href="admin-create.html" data-page="create">➕ Create Account</a>
-      <a class="sb-link" href="admin-preview.html" data-page="preview">👁️ Preview Dashboards</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-search.html" data-page="search">🔎 Find Any Account</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-overview.html" data-page="overview">📊 Overview & Growth</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-people.html" data-page="people">👥 People & Accounts</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-admins.html" data-page="admins">🛡️ Admin Accounts</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-staff.html" data-page="staff">🕵️ Staff Logins</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-safety.html" data-page="safety">🛡️ Safety & Consent</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-data.html" data-page="data">📄 Data Requests</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-security.html" data-page="security">🔐 Security</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-audit.html" data-page="audit">🕵️ Audit Log</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-flags.html" data-page="flags">🚩 Feature Flags</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-billing.html" data-page="billing">💳 Billing & Promos</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-revenue.html" data-page="revenue">💰 Revenue</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-comms.html" data-page="comms">📣 Communication</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-outreach.html" data-page="outreach">📣 Outreach</a>
-      <a class="sb-link super-only" style="display:none;" href="admin-settings.html" data-page="settings">⚙️ Settings</a>
-      <a class="sb-link super-only" style="display:none;" href="email-templates.html" target="_blank" rel="noopener">✉️ Email Templates</a>
-      <a class="sb-link super-only" style="display:none;" href="support-inbox.html" target="_blank" rel="noopener">📥 Support Inbox</a>
+      <div class="sb-logo"><span class="logo-icon">🤖</span> Kid<strong>Vibers</strong></div>
+      <nav id="sbNav" aria-label="Admin menu"></nav>
       <div class="sb-spacer"></div>
       <div class="sb-footer">
         <div class="sb-who">Logged in as<strong id="whoName">owner</strong></div>
@@ -243,6 +222,7 @@
         <button onclick="document.getElementById('previewToggle').checked=false;toggleAdminPreview(document.getElementById('previewToggle'));" style="margin-left:auto;background:#fff;color:#0f766e;border:none;border-radius:50px;padding:5px 14px;font-weight:900;cursor:pointer;font-family:inherit;font-size:0.8rem;">Turn off</button>
       </div>
 
+      <nav id="admTabs" class="adm-tabs" aria-label="Pages in this section"></nav>
       <div class="admin-main" id="secDashboard">      <div class="panel super-only" id="searchPanel" style="display:none;">
         <h3>🔎 Find Any Account <span style="font-size:0.7rem;color:var(--text-faint);font-weight:700;">kids, parents, teachers, schools, districts — search by username or name</span></h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">

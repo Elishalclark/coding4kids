@@ -226,9 +226,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   // ── Questions ─────────────────────────────────────────────────────
   // type: 'choice' or 'type'
   const ALL_Q = [
-    { code: '<b>___</b> = "Alex"',        blank:'name',    type:'choice', opts:['name','Name','nam','nane'],    exp:'Variables store data. "name" is the variable here.' },
-    { code: 'print(<b>___</b>)',           blank:'"Hello"', type:'choice', opts:['"Hello"','Hello','"hello"','(Hello)'], exp:'Strings need quotes around them.' },
-    { code: 'x = 5\ny = 3\nprint(x <b>___</b> y)', blank:'+', type:'choice', opts:['+','*','plus','&'], exp:'+ adds two numbers together.' },
+    { code: '<b>___</b> = "Alex"\nprint(name)',        blank:'name',    type:'choice', opts:['name','Name','nam','nane'],    exp:'Variables store data. "name" is the variable here.' },
+    { code: 'print(<b>___</b>)',           blank:'"Hello"', type:'choice', opts:['"Hello"','Hello','"Hello','(Hello)'], exp:'Strings need quotes around them.' },
+    { code: 'x = 5\ny = 3\nprint(x <b>___</b> y)  # 8', blank:'+', type:'choice', opts:['+','*','plus','&'], exp:'+ adds two numbers together.' },
     { code: 'for i in <b>___</b>(5):', blank:'range', type:'choice', opts:['range','loop','list','each'], exp:'range(5) produces numbers 0,1,2,3,4.' },
     { code: 'if x > 10:\n    <b>___</b>("Big!")', blank:'print', type:'choice', opts:['print','say','show','write'], exp:'print() displays output on the screen.' },
     { code: 'nums = [1, 2, 3]\nprint(<b>___</b>(nums))', blank:'len', type:'choice', opts:['len','count','size','length'], exp:'len() returns the number of items in a list.' },
@@ -241,7 +241,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     { code: 'word = "hello"\nprint(word.<b>___</b>())', blank:'upper', type:'choice', opts:['upper','caps','big','UPPER'], exp:'upper() converts a string to all uppercase letters.' },
     { code: 'import <b>___</b>\nprint(random.randint(1,6))', blank:'random', type:'choice', opts:['random','math','numbers','rand'], exp:'import random gives you access to random number tools.' },
     { code: 'score = 85\n<b>___</b> score >= 90:\n    print("A")', blank:'if', type:'choice', opts:['if','when','check','for'], exp:'if starts a condition check.' },
-    { code: 'x = 4\nif x % 2 <b>___</b> 0:\n    print("even")', blank:'==', type:'choice', opts:['==','=','===','is'], exp:'== checks if two values are equal. Never use = inside if.' },
+    { code: 'x = 4\nif x % 2 <b>___</b> 0:\n    print("even")', blank:'==', type:'choice', opts:['==','=','===','equals'], exp:'== checks if two values are equal. Never use = inside if.' },
     { code: 'nums = [3,1,4,1,5]\nnums.<b>___</b>()\nprint(nums)', blank:'sort', type:'choice', opts:['sort','order','arrange','sorted'], exp:'sort() sorts a list in place (smallest to largest).' },
     { code: 'text = "Hello World"\nwords = text.<b>___</b>()', blank:'split', type:'choice', opts:['split','divide','break','separate'], exp:'split() breaks a string into a list of words.' },
     { code: 'x = 7\nif x > 5:\n    print("big")\n<b>___</b>:\n    print("small")', blank:'else', type:'choice', opts:['else','otherwise','default','other'], exp:'else runs when the if condition is False.' },

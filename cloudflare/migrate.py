@@ -49,12 +49,13 @@ NO_D1_ACCESS = re.compile(
 )
 
 
+ENV = None       # set by --env; the staging database is only listed under that environment
 LOCAL = False   # set by --local; lets this be exercised against a throwaway database
 
 
 def wrangler(args, database, capture=True):
     where = "--local" if LOCAL else "--remote"
-    cmd = ["npx", "--yes", "wrangler", "d1", "execute", database, where, "--yes"] + args
+    cmd = ["npx", "--yes", "wrangler", "d1", "execute", database, where, "--yes"] + (["--env", ENV] if ENV else []) + args
     return subprocess.run(cmd, cwd=HERE, capture_output=capture, text=True)
 
 
@@ -76,9 +77,11 @@ def main():
     ap.add_argument("--database", default="kidvibers")
     ap.add_argument("--dry-run", action="store_true", help="list what would run, change nothing")
     ap.add_argument("--local", action="store_true", help="run against the local dev database")
+    ap.add_argument("--env", help="wrangler environment the database belongs to, e.g. staging")
     args = ap.parse_args()
-    global LOCAL
+    global LOCAL, ENV
     LOCAL = args.local
+    ENV = args.env
 
     if not os.path.isdir(MIGRATIONS):
         print("no migrations/ directory — nothing to do")

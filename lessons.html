@@ -99,6 +99,16 @@
     .drag-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-family: monospace; font-size: 0.88rem; color: var(--text); cursor: grab; display: flex; align-items: center; gap: 10px; }
     .drag-item:active { cursor: grabbing; }
     .drag-item.dragging { opacity: 0.4; border-color: var(--border-bright); }
+    .run-out.bad { border-color: #f87171; }
+    .run-out pre { margin: 4px 0 0; font: inherit; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; }
+    .run-out pre:empty, .run-note:empty { display: none; }
+    .run-note { margin-top: 6px; font-family: 'Nunito', sans-serif; color: var(--text-dim); }
+    .run-out.bad .run-note { color: #fca5a5; }
+    .run-frame { display: block; width: 100%; height: 110px; margin-top: 8px; border: 0; border-radius: 8px; background: #fff; }
+    .drag-code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .drag-move { display: flex; gap: 6px; flex: none; }
+    .drag-move button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 0.8rem; cursor: pointer; }
+    .drag-move button:disabled { opacity: 0.3; cursor: default; }
     .drag-item .grip { color: var(--text-faint); }
     .drag-item.correct { border-color: var(--green); }
     .drag-item.wrong { border-color: #ef4444; }
@@ -273,6 +283,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <footer class="footer"><div class="footer-bottom" style="padding-top:30px;"><p>© 2026 CXelerate LLC · KidVibers.com - Made by a kid, for kids ❤️<br>Owner: Elisha Clark</p></div></footer>
 
   <script src="auth.js?v=220"></script>
+  <script src="code-run.js?v=220"></script>
   <script src="lessons.js?v=220"></script>
   <script src="tour.js?v=220"></script>
   <script src="pwa.js?v=220" defer></script>

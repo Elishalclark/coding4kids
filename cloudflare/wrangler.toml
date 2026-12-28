@@ -43,6 +43,10 @@ vars = { STAGING_USER = "preview" }
 routes = []
 workers_dev = true
 
+# No scheduled jobs on staging: they send digests, reminders and nudges to real inboxes.
+[env.staging.triggers]
+crons = []
+
 [env.staging.assets]
 directory = "./public"
 binding = "ASSETS"

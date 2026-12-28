@@ -39,7 +39,7 @@
     return `<section class="viz-card"><h3>${title}</h3>${body}</section>`;
   }
 
-  let days = 30;
+  let days = 30, showCharts = false;
 
   window.loadDashboardCharts = async function (pick) {
     if (pick) days = pick;
@@ -61,6 +61,8 @@
         ${tile('Account requests', a.accountRequests, link('admin-create.html'))}
         ${tile('Errors in 24 hours', a.errors, link('admin-security.html'))}
       </div>
+      <div id="admGo" class="adm-go"></div>
+      <details class="adm-more" ${showCharts ? 'open' : ''}><summary>📊 Show all the numbers and charts</summary>
       <h3 class="viz-head">Totals</h3>
       <div class="viz-tiles">
         ${tile('Kids', t.kids)}${tile('Parents and teachers', t.grownups)}${tile('Active kids, 7 days', t.active7)}
@@ -84,7 +86,11 @@
         ${bars('Most-played worlds (lessons finished)', data.worlds)}
         ${bars('Most-played games', data.gamesByName)}
       </div>
+      </details>
       <div class="viz-tip" role="tooltip" hidden></div>`;
+
+    admRenderNav(sup);
+    host.querySelector('.adm-more').addEventListener('toggle', (e) => { showCharts = e.target.open; });
 
     const tip = host.querySelector('.viz-tip');
     const show = (el) => {

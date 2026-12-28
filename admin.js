@@ -562,38 +562,64 @@ KidVibers · kidvibers.com`
     // so the shared init below only runs the loaders whose panels are actually on this page.
     // Every loader also guards on element presence, so a stray call is a no-op rather than
     // a crash that takes the rest of the page down with it.
-    const ADM_PAGES = [
-      { slug: 'dashboard', file: 'admin.html',              label: '🏠 Dashboard' },
-      { slug: 'live',      file: 'admin-live.html',         label: '🎟️ Live Sessions' },
-      { slug: 'chat',      file: 'admin-chat.html',         label: '💬 Staff Chat' },
-      { slug: 'create',    file: 'admin-create.html',       label: '➕ Create Account' },
-      { slug: 'preview',   file: 'admin-preview.html',      label: '👁️ Preview Dashboards' },
-      { slug: 'search',    file: 'admin-search.html',       label: '🔎 Find Any Account', super: true },
-      { slug: 'overview',  file: 'admin-overview.html',     label: '📊 Overview & Growth', super: true },
-      { slug: 'people',    file: 'admin-people.html',       label: '👥 People & Accounts', super: true },
-      { slug: 'admins',    file: 'admin-admins.html',       label: '🛡️ Admin Accounts', super: true },
-      { slug: 'staff',     file: 'admin-staff.html',        label: '🕵️ Staff Logins', super: true },
-      { slug: 'safety',    file: 'admin-safety.html',       label: '🛡️ Safety & Consent', super: true },
-      { slug: 'data',      file: 'admin-data.html',         label: '📄 Data Requests', super: true },
-      { slug: 'security',  file: 'admin-security.html',     label: '🔐 Security', super: true },
-      { slug: 'audit',     file: 'admin-audit.html',        label: '🕵️ Audit Log', super: true },
-      { slug: 'flags',     file: 'admin-flags.html',        label: '🚩 Feature Flags', super: true },
-      { slug: 'billing',   file: 'admin-billing.html',      label: '💳 Billing & Promos', super: true },
-      { slug: 'revenue',   file: 'admin-revenue.html',      label: '💰 Revenue', super: true },
-      { slug: 'comms',     file: 'admin-comms.html',        label: '📣 Communication', super: true },
-      { slug: 'outreach',  file: 'admin-outreach.html',     label: '📣 Outreach', super: true },
-      { slug: 'settings',  file: 'admin-settings.html',     label: '⚙️ Settings', super: true },
+    //
+    // The menu shows only the groups. Opening one lands on its first page, with the rest as
+    // tabs on top. Pages marked super are for the super admin; a group with nothing left to
+    // show is dropped. A new page belongs in one of these groups, not in a new one.
+    const ADM_GROUPS = [
+      { label: '🏠 Home', about: '', pages: [
+        { slug: 'dashboard', file: 'admin.html',          label: 'Home' },
+        { slug: 'live',      file: 'admin-live.html',     label: 'Live sessions' },
+        { slug: 'overview',  file: 'admin-overview.html', label: 'Growth', super: true },
+      ] },
+      { label: '👥 People', about: 'Find, add and manage accounts', pages: [
+        { slug: 'search',    file: 'admin-search.html',   label: 'Find someone', super: true },
+        { slug: 'people',    file: 'admin-people.html',   label: 'Members', super: true },
+        { slug: 'create',    file: 'admin-create.html',   label: 'Add account' },
+        { slug: 'admins',    file: 'admin-admins.html',   label: 'Admins', super: true },
+        { slug: 'staff',     file: 'admin-staff.html',    label: 'Schools & staff', super: true },
+      ] },
+      { label: '🛡️ Safety', about: 'Alerts, parent approval and security', pages: [
+        { slug: 'safety',    file: 'admin-safety.html',   label: 'Alerts & approval', super: true },
+        { slug: 'data',      file: 'admin-data.html',     label: 'Data requests', super: true },
+        { slug: 'security',  file: 'admin-security.html', label: 'Security', super: true },
+        { slug: 'audit',     file: 'admin-audit.html',    label: 'History', super: true },
+      ] },
+      { label: '📣 Messages', about: 'Send emails, read the inbox, chat with staff', pages: [
+        { slug: 'comms',     file: 'admin-comms.html',    label: 'Send', super: true },
+        { slug: 'inbox',     file: 'support-inbox.html',  label: 'Inbox', super: true, newTab: true },
+        { slug: 'chat',      file: 'admin-chat.html',     label: 'Staff chat' },
+        { slug: 'outreach',  file: 'admin-outreach.html', label: 'Outreach', super: true },
+        { slug: 'templates', file: 'email-templates.html', label: 'Templates', super: true, newTab: true },
+      ] },
+      { label: '💰 Money', about: 'Revenue and discount codes', pages: [
+        { slug: 'revenue',   file: 'admin-revenue.html',  label: 'Revenue', super: true },
+        { slug: 'billing',   file: 'admin-billing.html',  label: 'Codes', super: true },
+      ] },
+      { label: '⚙️ Settings', about: 'Sign-up, plans, features and previews', pages: [
+        { slug: 'settings',  file: 'admin-settings.html', label: 'Settings', super: true },
+        { slug: 'flags',     file: 'admin-flags.html',    label: 'Features on/off', super: true },
+        { slug: 'preview',   file: 'admin-preview.html',  label: 'Preview the site' },
+      ] },
     ];
+    const ADM_PAGES = ADM_GROUPS.flatMap(g => g.pages);
     function admCurrentPage() {
       const shell = document.getElementById('adminShell');
       const slug = shell && shell.dataset.adminPage;
       return ADM_PAGES.some(p => p.slug === slug) ? slug : 'dashboard';
     }
-    function admMarkActiveLink() {
+    function admRenderNav(sup) {
       const slug = admCurrentPage();
-      document.querySelectorAll('.sb-link[data-page]').forEach(a => {
-        a.classList.toggle('active', a.dataset.page === slug);
-      });
+      const groups = ADM_GROUPS.map(g => ({ ...g, pages: g.pages.filter(p => sup || !p.super) })).filter(g => g.pages.length);
+      const open = groups.find(g => g.pages.some(p => p.slug === slug));
+      const on = yes => yes ? ' active" aria-current="page' : '';
+      // The top search box only drives the search on the Find someone page.
+      const box = document.querySelector('.topbar-search');
+      if (box) box.style.display = document.getElementById('kidSearch') ? '' : 'none';
+      setHTML('sbNav', groups.map(g => `<a class="sb-link${on(g === open)}" href="${g.pages[0].file}">${g.label}</a>`).join(''));
+      setHTML('admTabs', open && open.pages.length > 1 ? open.pages.map(p =>
+        `<a class="${on(p.slug === slug)}" href="${p.file}"${p.newTab ? ' target="_blank" rel="noopener"' : ''}>${C4K.esc(p.label)}${p.newTab ? ' ↗' : ''}</a>`).join('') : '');
+      setHTML('admGo', groups.filter(g => g !== open).map(g => `<a href="${g.pages[0].file}"><b>${g.label}</b><span>${g.about}</span></a>`).join(''));
     }
     // Kept so any leftover inline onclick="navTo(...)" still navigates instead of throwing.
     function navTo(slug, ev) {
@@ -715,19 +741,12 @@ KidVibers · kidvibers.com`
       loadAdminNotices();
       if (sup) { loadNotifyHistory(); loadScheduled(); loadAutomations(); }
 
-      // Hide the sidebar links this role can't reach. The super-only reveal above already
-      // ran, so this only has to take care of the ones it left visible.
-      ADM_PAGES.forEach(pg => {
-        if (!pg.super) return;
-        const link = document.querySelector(`.sb-link[data-page="${pg.slug}"]`);
-        if (link && !sup) link.style.display = 'none';
-      });
       // A non-super admin who lands on a super-only page gets sent to the dashboard rather
       // than an empty shell. The API enforces the real permission check on every call, so
       // this is a courtesy, not the security boundary.
       const cur = ADM_PAGES.find(x => x.slug === admCurrentPage());
       if (!sup && cur && cur.super) { location.replace('admin.html'); return; }
-      admMarkActiveLink();
+      admRenderNav(sup);
 
       // Only run the loaders whose panels exist on this page.
       const page = admCurrentPage();
@@ -2217,13 +2236,51 @@ KidVibers · kidvibers.com`
           (k.map(e => `<div style="color:var(--text-dim);">${C4K.esc(e.email)} <span style="color:var(--text-faint);">— ${C4K.esc(e.name)}</span></div>`).join('') || '<div style="color:var(--text-faint);">none</div>');
       } else { w.style.display = 'none'; }
     }
+    const WELCOME_BACK = {
+      subject: 'KidVibers has a new look. Come see it!',
+      body: `Hi there,
+
+We rebuilt the KidVibers home page, and we'd love for your family to come back and take a look.
+
+<strong>What's new</strong>
+• A much simpler home page: sign up or play, that's it
+• A short sample lesson anyone can try, no account needed
+• A new robot logo
+
+Already have an account? Your child can log in with the same username and password as before.
+
+<a href="https://kidvibers.com" style="display:inline-block;background:#177cba;color:#fff;font-weight:800;text-decoration:none;padding:13px 26px;border-radius:50px;">Visit KidVibers</a>
+
+Questions? Just reply to this email.`,
+    };
+    // Fills the form only. Nothing is sent until the Send button is pressed and confirmed.
+    function loadWelcomeBack() {
+      const subject = document.getElementById('emSubject'), body = document.getElementById('emBody');
+      if ((subject.value.trim() || body.value.trim()) && !confirm('Replace what you have written?')) return;
+      document.getElementById('emAudience').value = 'everyone';
+      subject.value = WELCOME_BACK.subject;
+      body.value = WELCOME_BACK.body;
+      previewMassEmail();
+    }
+    // Same wrapper as adminMassEmail in cloudflare/src/index.js. Keep the two in step.
+    function previewMassEmail() {
+      const frame = document.getElementById('emPreview');
+      const subject = document.getElementById('emSubject').value.trim(), body = document.getElementById('emBody').value.trim();
+      frame.style.display = '';
+      frame.srcdoc = `<body style="margin:0;padding:20px;font-family:Arial,sans-serif;background:#fff;color:#222;">
+        <p style="max-width:560px;margin:0 auto 14px;font-size:.9rem;color:#555;">Subject: <strong style="color:#222;">${C4K.esc(subject) || '(none yet)'}</strong></p>
+        <div style="max-width:560px;margin:0 auto;"><div style="background:#177cba;color:#fff;padding:18px 24px;border-radius:12px 12px 0 0;font-weight:800;font-size:1.2rem;">🤖 KidVibers</div>
+        <div style="border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px;padding:24px;line-height:1.6;">${body.replace(/\n/g, '<br>')}
+        <p style="margin-top:24px;color:#888;font-size:.85rem;">— The KidVibers Team · kidvibers.com</p></div>
+        <p style="color:#9ca3af;font-size:.75rem;">Your contact details, mailing address and an unsubscribe link are added below this when it sends.</p></div></body>`;
+    }
     async function sendMassEmail() {
       const msg = document.getElementById('emMsg');
       const audience = document.getElementById('emAudience').value;
       const subject = document.getElementById('emSubject').value.trim();
       const body = document.getElementById('emBody').value.trim();
       if (!subject || !body) { msg.style.color = '#f87171'; msg.textContent = 'Add a subject and message.'; return; }
-      const label = audience === 'parents' ? 'all parents' : audience === 'kids' ? 'all kids' : 'EVERYONE';
+      const label = audience === 'parents' ? 'all parents' : audience === 'educators' ? 'all teachers' : 'all grown-ups (parents and teachers)';
       if (!confirm(`Send this email to ${label}? This sends real emails from support@kidvibers.com.`)) return;
       const btn = document.getElementById('emSendBtn'); btn.disabled = true;
       msg.style.color = 'var(--text-dim)'; msg.textContent = 'Sending… (this can take a moment)';

@@ -1,9 +1,9 @@
 // KidVibers service worker - installable + offline, but always fresh when online.
-const CACHE = 'c4k-v8';   // v6: keep one copy of each file, not one per ?v= release
+const CACHE = 'c4k-v9';   // v6: keep one copy of each file, not one per ?v= release
 // Core shell + lesson pages so kids can start coding even if wifi drops (great for libraries).
 const SHELL = [
   '/index.html', '/styles.css', '/auth.js', '/app.js', '/favicon.svg', '/manifest.json', '/offline.html',
-  '/lessons.html', '/lessons.js', '/dashboard.html', '/games.html', '/playground.html', '/editor.js', '/pwa.js'
+  '/lessons.html', '/lessons.js', '/code-run.js', '/dashboard.html', '/games.html', '/playground.html', '/editor.js', '/pwa.js'
 ];
 
 self.addEventListener('install', e => {

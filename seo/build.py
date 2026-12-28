@@ -374,7 +374,7 @@ def build_locations(urls):
 def build_indexes(urls):
     """A hub per family. Without these the generated pages are orphans - nothing on
     the site links to them, and a sitemap alone is a weak discovery signal."""
-    up = "../"
+    up = "../../"      # these pages sit two folders deep, at /p/<family>/index.html
     specs = [
         ("answers", "Coding questions parents ask", "answers.json", None,
          lambda d: [(a["title"], f'/p/answers/{a["slug"]}.html') for a in d]),
