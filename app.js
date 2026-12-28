@@ -1,13 +1,3 @@
-// Mobile nav
-const hamburger = document.getElementById('hamburger');
-const mobileMenu = document.getElementById('mobileMenu');
-hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
-
-// Close mobile menu on link click
-mobileMenu.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => mobileMenu.classList.remove('open'));
-});
-
 // ── Signup (real backend account) ──
 // Load launch-offer slot count and show the banner if spots remain.
 async function loadLaunchBanner() {
@@ -689,10 +679,10 @@ function refreshAuthUI() {
       cta.innerHTML =
         `<a href="${home}" class="nav-chip" title="My dashboard" style="text-decoration:none;color:inherit;"><span class="av">${(u.name||'?')[0].toUpperCase()}</span>${u.name}` +
         `<span class="plan-tag ${plan}">${plan}${trial}</span></a>` + logoutBtn;
-    } else {
+    } else if (cta.classList.contains('nav-account')) {   // just logged out
       cta.classList.remove('nav-account');
       cta.innerHTML =
-        `<a href="#" class="btn btn-primary" onclick="openLogin('login');return false;">Log In / Sign Up</a>`;
+        `<a href="#" class="btn btn-ghost" onclick="openLogin('login');return false;">Log In</a>`;
     }
   }
   // AI gating
@@ -940,6 +930,17 @@ window.addEventListener('scroll', () => {
     refreshAuthUI();
     openLogin('login');
     return;
+  }
+  // Sections that used to be on the home page now have pages of their own; keep old links working.
+  const moved = { '#features': 'for-everyone.html#features', '#how': 'for-everyone.html#how', '#build': 'for-everyone.html#build', '#schools': 'for-schools.html', '#whatsnew': 'whats-new.html' }[location.hash];
+  if (moved) { location.replace(moved); return; }
+
+  // The parents and schools pages link here for the forms, which live on this page.
+  if (!C4K.isLoggedIn()) {
+    const kind = params.get('signup');
+    const form = { parent: () => openParentSignup(), teacher: openTeacherSignup, school: () => openSchoolSignup('school'), district: () => openSchoolSignup('district') }[kind];
+    if (form) { refreshAuthUI(); form(); return; }
+    if (params.get('demo')) { refreshAuthUI(); openDemoPicker(); return; }
   }
   // #signup or ?signup=1 (links from other pages) → open the modal on the Sign Up tab
   if ((location.hash === '#signup' || params.get('signup')) && !C4K.isLoggedIn()) {
