@@ -35,23 +35,36 @@ async function seeDemo(btn) {
   if (btn) { btn.innerHTML = orig; btn.style.pointerEvents = ''; }
 }
 
+// Sign-up is two short steps: name + the grown-up's email, then a username and password.
+let signupStepNow = 1;
+function signupStep(n) {
+  signupStepNow = n;
+  document.getElementById('suStep1').style.display = n === 1 ? 'flex' : 'none';
+  document.getElementById('suStep2').style.display = n === 2 ? 'flex' : 'none';
+  // Only the visible step is required, or the browser blocks submit on a hidden field.
+  ['suUsername', 'suPassword'].forEach(id => { document.getElementById(id).required = n === 2; });
+  document.getElementById(n === 1 ? 'suName' : 'suUsername').focus();
+}
+
 async function handleSignup(e) {
   e.preventDefault();
   const success = document.getElementById('signupSuccess');
-  const kidEmailEl = document.getElementById('suKidEmail');
+  success.classList.add('hidden');
+  if (signupStepNow === 1) { signupStep(2); return; }
   let ref = '';
   try { ref = localStorage.getItem('c4k_ref') || ''; } catch (e) {}
   const payload = {
     name: document.getElementById('suName').value.trim(),
     parentEmail: document.getElementById('suEmail').value.trim(),
-    kidEmail: kidEmailEl ? kidEmailEl.value.trim() : '',
     username: document.getElementById('suUsername').value.trim(),
     password: document.getElementById('suPassword').value,
-    age: document.getElementById('suAgeYears').value,
     referralCode: ref,
     website: document.getElementById('suWebsite') ? document.getElementById('suWebsite').value : '',  // honeypot
   };
+  const go = document.getElementById('suGo');
+  go.disabled = true;
   const { ok, data } = await C4K.signup(payload);
+  go.disabled = false;
   success.classList.remove('hidden');
   if (ok) {
     success.style.background = data.launchPro ? 'rgba(22,163,74,0.35)' : 'rgba(255,255,255,0.2)';
@@ -59,6 +72,7 @@ async function handleSignup(e) {
       ? `🎉 You got it, ${C4K.esc(data.user.name)}! <strong>30 days of Pro free</strong> — unlocked! ${data.slotsRemaining} spots left for others.`
       : `🎉 Welcome, ${C4K.esc(data.user.name)}!`;
     document.getElementById('signupForm').reset();
+    signupStep(1);
     loadLaunchBanner();
     closeLogin();                              // close the auth modal before the quiz opens
     startQuiz(data, payload.parentEmail);
@@ -129,15 +143,12 @@ function showGoogleAttest(parentEmail) {
 async function confirmGoogleAttest() {
   const msg = document.getElementById('attestMsg');
   const kidName = document.getElementById('gKidName').value.trim();
-  const age = document.getElementById('gKidAge').value.trim();
   const username = document.getElementById('gKidUser').value.trim();
   const password = document.getElementById('gKidPass').value;
   // Validate everything on the page BEFORE sending - an incomplete request makes the
   // server ask for details again (no token), which must never be treated as a login.
   if (!pendingGoogleCred) { msg.style.color = '#f87171'; msg.textContent = 'Please tap "Continue with Google" again.'; return; }
   if (!kidName) { msg.style.color = '#f87171'; msg.textContent = "Enter your child's first name."; return; }
-  const ageNum = parseInt(age, 10);
-  if (!age || isNaN(ageNum) || ageNum < 4 || ageNum > 18) { msg.style.color = '#f87171'; msg.textContent = "Enter your child's age (4-18)."; return; }
   if (username.length < 3) { msg.style.color = '#f87171'; msg.textContent = 'Pick a username (at least 3 characters).'; return; }
   if ((password || '').length < 6) { msg.style.color = '#f87171'; msg.textContent = 'Create a password (at least 6 characters).'; return; }
   if (!document.getElementById('attestBox').checked) { msg.style.color = '#f87171'; msg.textContent = 'Please check the box to confirm you are the parent/guardian.'; return; }
@@ -145,7 +156,7 @@ async function confirmGoogleAttest() {
   const btn = document.getElementById('attestGo');
   if (btn) btn.disabled = true;
   msg.style.color = 'var(--text-dim)'; msg.textContent = 'Creating the account…';
-  const payload = { credential: pendingGoogleCred, attest: true, kidName, age, username, password };
+  const payload = { credential: pendingGoogleCred, attest: true, kidName, username, password };
   const { ok, data } = await C4K.api('/api/auth/google', 'POST', payload);
   if (btn) btn.disabled = false;
   if (!ok) { msg.style.color = '#f87171'; msg.textContent = (data && data.error) || 'Could not finish. Try again.'; return; }
@@ -279,10 +290,10 @@ async function openConsent(token) {
   if (!ok) { body.innerHTML = `<p style="color:#f87171;">${data.error || 'This consent link is invalid or already used.'}</p>`; return; }
   body.innerHTML = `
     <p style="color:var(--text-dim);font-size:0.92rem;line-height:1.6;">
-      <strong>${data.childName}</strong> (age ${data.ageYears || 'under 13'}) wants to use KidVibers.
+      <strong>${data.childName}</strong> wants to use KidVibers.
       As a parent/guardian, please review and approve.</p>
     <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0;font-size:0.85rem;color:var(--text-dim);">
-      We collect only: a first name, username, age, your email, and learning progress.
+      We collect only: a first name, username, your email, and learning progress.
       No ads, no selling data, no private messaging. You can review or delete this data anytime.</div>
     <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.9rem;font-weight:700;margin-bottom:14px;">
       <input type="checkbox" id="consentAgree" onchange="document.getElementById('consentGo').disabled=!this.checked" style="margin-top:3px;">
@@ -378,6 +389,7 @@ let QUIZ_QUESTIONS = [
   { q: '👨‍👩‍👧 Is it just you, or will siblings learn too?', opts: ['Just me', 'Me + my brothers/sisters'] },
 ];
 let quizState = null;
+const AGE_QUESTION = /how old|your age/i;
 
 async function startQuiz(data, parentEmail) {
   // Pull the latest (admin-editable) quiz; fall back to the built-in default on any error.
@@ -385,16 +397,19 @@ async function startQuiz(data, parentEmail) {
     const res = await fetch('/api/quiz/config');
     if (res.ok) { const j = await res.json(); if (j.quiz && j.quiz.length) QUIZ_QUESTIONS = j.quiz; }
   } catch (e) {}
-  quizState = { data, parentEmail, i: 0, answers: [] };
+  // The saved quiz can still hold the old age question. It isn't asked any more, but the
+  // server scores answers by position, so its slot is kept and filled in at the end.
+  const asked = QUIZ_QUESTIONS.map((q, n) => n).filter(n => !AGE_QUESTION.test(QUIZ_QUESTIONS[n].q));
+  quizState = { data, parentEmail, i: 0, asked, answers: [] };
   document.getElementById('quizModal').classList.remove('hidden');
   renderQuiz();
 }
 
 function renderQuiz() {
-  const total = QUIZ_QUESTIONS.length;
+  const total = quizState.asked.length;
   const i = quizState.i;
   document.getElementById('quizBar').style.width = Math.round((i / total) * 100) + '%';
-  const Q = QUIZ_QUESTIONS[i];
+  const Q = QUIZ_QUESTIONS[quizState.asked[i]];
   const body = document.getElementById('quizBody');
   body.innerHTML =
     `<div style="font-size:0.78rem;font-weight:800;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Question ${i + 1} of ${total}</div>` +
@@ -406,15 +421,18 @@ function renderQuiz() {
 }
 
 async function answerQuiz(idx) {
-  quizState.answers.push(idx);
+  quizState.answers[quizState.asked[quizState.i]] = idx;
   quizState.i++;
-  if (quizState.i < QUIZ_QUESTIONS.length) { renderQuiz(); return; }
+  if (quizState.i < quizState.asked.length) { renderQuiz(); return; }
+  // Fill the age slot from coding experience, so experienced coders still start further in.
+  const experienced = (quizState.answers[1] || 0) >= 2;
+  const answers = QUIZ_QUESTIONS.map((q, n) => quizState.answers[n] ?? (experienced ? 2 : 1));
   // Finished - score it on the server (also saves the result to the account).
   document.getElementById('quizBar').style.width = '100%';
   document.getElementById('quizBody').innerHTML =
     '<div style="text-align:center;padding:24px 0;"><div style="font-size:2.4rem;">🧮</div>' +
     '<p style="color:var(--text-dim);margin-top:8px;">Finding your perfect path...</p></div>';
-  const { ok, data } = await C4K.api('/api/quiz/submit', 'POST', { answers: quizState.answers });
+  const { ok, data } = await C4K.api('/api/quiz/submit', 'POST', { answers });
   if (!ok) { skipQuiz(); return; }   // never block signup if scoring hiccups
   showQuizResult(data.recommendation);
 }
@@ -485,6 +503,71 @@ function pickSignup(kind) {
     b.classList.toggle('on', b.dataset.su === kind));
   if (kind === 'parent') { openParentSignup(); return; }
   if (kind === 'teacher') { openTeacherSignup(); return; }
+}
+
+// ── Sample lesson — one short lesson anyone can try without an account ──
+// Runs entirely on this page: nothing is sent to the server or saved.
+let sampleStep = 0;
+const SAMPLE_CODE = 'background:#000;border:1px solid var(--border);border-radius:10px;padding:14px;font-family:monospace;font-size:1rem;margin:12px 0;overflow-wrap:anywhere;';
+function openSample() {
+  sampleStep = 0;
+  document.getElementById('sampleModal').classList.remove('hidden');
+  renderSample();
+}
+function closeSample() { document.getElementById('sampleModal').classList.add('hidden'); }
+document.getElementById('sampleModal')?.addEventListener('click', e => {
+  if (e.target.id === 'sampleModal') closeSample();
+});
+function sampleNext() { sampleStep++; renderSample(); }
+// Show what the code printed, then let them move on.
+function sampleOutput(text) {
+  document.getElementById('sampleOut').textContent = text;
+  document.getElementById('sampleMsg').textContent = '';
+  document.getElementById('sampleNextBtn').style.display = '';
+}
+function renderSample() {
+  const body = document.getElementById('sampleBody');
+  document.getElementById('sampleStatus').textContent = sampleStep < 3 ? `Step ${sampleStep + 1} of 3` : 'Lesson complete';
+  const output = `<div style="${SAMPLE_CODE}color:#7ee0a0;min-height:1.4em;" aria-live="polite">Output: <span id="sampleOut"></span></div>
+    <p id="sampleMsg" role="status" style="color:#fbbf24;font-weight:800;font-size:0.88rem;min-height:1.2em;"></p>
+    <button class="btn btn-primary btn-full" id="sampleNextBtn" style="display:none;" onclick="sampleNext()">Next →</button>`;
+  if (sampleStep === 0) {
+    body.innerHTML = `<h3 style="font-weight:900;">Computers do what you tell them</h3>
+      <p style="color:var(--text-dim);">In Python, <strong>print</strong> makes the computer say something. Run this line and see.</p>
+      <div style="${SAMPLE_CODE}">print("Hello!")</div>
+      <button class="btn btn-outline btn-full" onclick="sampleOutput('Hello!')">▶ Run</button>${output}`;
+  } else if (sampleStep === 1) {
+    body.innerHTML = `<h3 style="font-weight:900;">Your turn: fill the gap</h3>
+      <p style="color:var(--text-dim);">Which word makes the computer say it?</p>
+      <div style="${SAMPLE_CODE}"><span id="sampleGap" style="color:#fbbf24;">_____</span>("I can code!")</div>
+      <div style="display:flex;gap:8px;">${['say', 'print', 'jump'].map(w =>
+        `<button class="btn btn-outline" style="flex:1;" onclick="samplePick('${w}')">${w}</button>`).join('')}</div>${output}`;
+  } else if (sampleStep === 2) {
+    body.innerHTML = `<h3 style="font-weight:900;">Make it yours</h3>
+      <p style="color:var(--text-dim);">Type anything between the quotes, then run it.</p>
+      <div style="${SAMPLE_CODE}display:flex;align-items:center;gap:4px;">print("<input id="sampleText" maxlength="40" aria-label="Your message" placeholder="your message"
+        style="flex:1;min-width:0;background:transparent;border:0;border-bottom:2px solid #fbbf24;color:#fff;font:inherit;" onkeydown="if(event.key==='Enter')sampleRunText()" />")</div>
+      <button class="btn btn-outline btn-full" onclick="sampleRunText()">▶ Run</button>${output}`;
+    document.getElementById('sampleText').focus();
+  } else {
+    body.innerHTML = `<div style="text-align:center;"><div style="font-size:2.8rem;">🎉</div>
+      <h3 style="font-weight:900;margin:6px 0;">You just wrote real Python!</h3>
+      <p style="color:var(--text-dim);margin-bottom:16px;">That's the end of the sample. Make a free account to keep going.</p>
+      <button class="btn btn-primary btn-lg btn-full" onclick="closeSample();openLogin('signup')">Start for Free 🚀</button>
+      <p class="signup-fine" style="margin-top:14px;">Parent or teacher? <a href="#" onclick="closeSample();openDemoPicker();return false;">See your dashboard</a></p></div>`;
+  }
+}
+function samplePick(word) {
+  document.getElementById('sampleGap').textContent = word;
+  if (word === 'print') { sampleOutput('I can code!'); return; }
+  document.getElementById('sampleOut').textContent = '';
+  document.getElementById('sampleNextBtn').style.display = 'none';
+  document.getElementById('sampleMsg').textContent = `Python doesn't know "${word}" yet. Try another one!`;
+}
+function sampleRunText() {
+  const text = document.getElementById('sampleText').value;
+  if (text.trim()) { sampleOutput(text); return; }
+  document.getElementById('sampleMsg').textContent = 'Type a message first!';
 }
 
 // ── "Demo" — look around as any non-admin role ──

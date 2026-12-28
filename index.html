@@ -136,7 +136,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1 data-i18n="heroTitle">Learn to code <span>by playing!</span></h1>
     <div class="home-go">
       <a href="#" class="btn btn-primary" onclick="openLogin('signup');return false;" data-i18n="heroCta">Sign Up Free</a>
-      <a href="games.html" class="btn home-play" onclick="if(!C4K.token()){openLogin('signup');return false;}" data-i18n="heroPlay">▶ Play</a>
+      <a href="games.html" class="btn home-play" onclick="if(!C4K.token()){openSample();return false;}" data-i18n="heroPlay">▶ Play</a>
     </div>
     <!-- A session is a one-off room you leave when it ends; a class code asks a teacher for a
          real account. Printed handouts tell kids to look for "Join a Session", so keep that name. -->
@@ -211,7 +211,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p style="color:var(--text-dim);font-size:0.84rem;margin-bottom:14px;text-align:center;">Signed in as <span id="gParentEmail" style="font-weight:800;"></span>. Now set up your child:</p>
         <div style="display:flex;flex-direction:column;gap:12px;">
           <input type="text" id="gKidName" placeholder="Child's first name" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="number" id="gKidAge" min="4" max="18" placeholder="Child's age (in years)" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
           <input type="text" id="gKidUser" placeholder="Pick a username (3-20 letters/numbers)" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
           <input type="password" id="gKidPass" placeholder="Create a password (min 6 characters)" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
         </div>
@@ -242,7 +241,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             color:var(--text-dim);font-family:inherit;font-weight:800;font-size:0.82rem;cursor:pointer;}
           .su-tab.on{background:var(--purple);border-color:var(--purple);color:#fff;}
         </style>
-        <p id="signupSubtitle" style="color:var(--text-dim);font-size:0.88rem;margin-bottom:12px;">Create a free account for your child. A parent approves it before they can start.</p>
+        <p id="signupSubtitle" style="color:var(--text-dim);font-size:0.88rem;margin-bottom:12px;">A name and one email, then a few fun questions. A grown-up says yes before you start.</p>
         <!-- Parents can sign up fast with Google -->
         <div style="margin-bottom:12px;">
           <div style="font-weight:800;font-size:0.78rem;color:var(--text-faint);margin-bottom:6px;">👨‍👩‍👧 Parent? Sign up in one tap:</div>
@@ -253,13 +252,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <form id="signupForm" onsubmit="handleSignup(event)" style="display:flex;flex-direction:column;gap:12px;">
           <input type="text" id="suWebsite" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
-          <input type="text" id="suName" placeholder="Child's first name" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="email" id="suEmail" placeholder="Parent's email address" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="email" id="suKidEmail" placeholder="Child's email" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="text" id="suUsername" placeholder="Pick a username (3-20 letters/numbers)" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="password" id="suPassword" placeholder="Create a password (min 6 characters)" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="number" id="suAgeYears" min="4" max="18" placeholder="Child's age (in years)" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <button type="submit" class="btn btn-primary btn-lg">Create Free Account 🚀</button>
+          <!-- Two short steps. The one email is the grown-up's: it's where the approval link goes. -->
+          <div id="suStep1" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="text" id="suName" placeholder="First name" aria-label="First name" autocomplete="off" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+            <input type="email" id="suEmail" placeholder="Grown-up's email" aria-label="Grown-up's email" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+            <p class="signup-fine" style="margin:0;font-size:0.78rem;">Kids: ask a grown-up for theirs. We email them a link to say yes, plus KidVibers news they can turn off anytime.</p>
+            <button type="submit" class="btn btn-primary btn-lg">Continue →</button>
+          </div>
+          <div id="suStep2" style="display:none;flex-direction:column;gap:12px;">
+            <input type="text" id="suUsername" placeholder="Pick a username (3-20 letters/numbers)" aria-label="Username" autocomplete="username" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+            <input type="password" id="suPassword" placeholder="Create a password (min 6 characters)" aria-label="Password" autocomplete="new-password" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+            <button type="submit" class="btn btn-primary btn-lg" id="suGo">Continue →</button>
+            <button type="button" class="btn btn-outline" onclick="signupStep(1)">← Back</button>
+          </div>
         </form>
         <div id="signupSuccess" class="signup-success hidden" style="margin-top:10px;"></div>
         <p class="signup-fine" style="margin-top:10px;font-size:0.76rem;">👨‍👩‍👧 We keep a parent in the loop on every account and you can manage or remove it anytime. By signing up you agree to our <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a>.</p>
@@ -291,6 +296,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 
+  <!-- SAMPLE LESSON — one short lesson, no account, nothing saved. Steps live in app.js. -->
+  <div class="modal-overlay hidden" id="sampleModal" role="dialog" aria-modal="true" aria-label="Sample lesson">
+    <div class="modal" style="max-width:520px;">
+      <div class="chat-header">
+        <span class="chat-avatar">🐍</span>
+        <div style="flex:1;"><div class="chat-name">Sample Lesson: Make It Talk</div><div class="chat-status" id="sampleStatus">Step 1 of 3</div></div>
+        <button class="modal-close" onclick="closeSample()" aria-label="Close">✕</button>
+      </div>
+      <div style="padding:18px 24px 24px;" id="sampleBody"></div>
+    </div>
+  </div>
+
   <!-- DEMO ROLE PICKER — the admin roles are deliberately absent, and the server enforces
        that too (DEMO_ROLES); these buttons are presentation, not the access decision. -->
   <div class="modal-overlay hidden" id="demoModal">
@@ -306,7 +323,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           Have a play — anything you change is <strong>wiped after 30 minutes</strong> and never touches a real account.
         </p>
         <div style="display:grid;gap:10px;" id="demoRoleBtns">
-          <button class="btn btn-primary btn-lg" onclick="startRoleDemo('kid', this)">🧒 A kid — lessons, worlds &amp; Byte</button>
+          <button class="btn btn-primary btn-lg" onclick="closeDemoPicker();openSample()">🧒 A kid — try one short lesson</button>
           <button class="btn btn-outline btn-lg" onclick="startRoleDemo('parent', this)">👨‍👩‍👧 A parent — the family dashboard</button>
           <button class="btn btn-outline btn-lg" onclick="startRoleDemo('teacher', this)">🍎 A teacher — one classroom</button>
           <button class="btn btn-outline btn-lg" onclick="startRoleDemo('school', this)">🏫 A school — many classrooms</button>
@@ -559,7 +576,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="auth.js?v=220"></script>
-  <script src="app.js?v=220"></script>
+  <script src="app.js?v=221"></script>
   <script src="tour.js?v=220"></script>
   <script>
     if (new URLSearchParams(location.search).get('startTour') === '1') {

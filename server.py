@@ -70,7 +70,6 @@ VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "mailto:hello@kidvibers.com").st
 INBOUND_EMAIL_SECRET = os.environ.get("INBOUND_EMAIL_SECRET", "").strip()
 ADMIN_ROLES = ("admin", "super_admin")
 GUARDIAN_ROLES = ("parent", "teacher")   # adults who manage kids
-COPPA_AGE = 13                            # under this age, verifiable consent is required (US COPPA)
 STATIC_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
     ".js": "application/javascript; charset=utf-8", ".json": "application/json; charset=utf-8",
@@ -2294,10 +2293,12 @@ class Handler(BaseHTTPRequestHandler):
         err = self._validate_credentials(name, username, password)
         if err:
             return self._send_json({"error": err}, 400)
-        # COPPA age gate: under 13 needs verifiable parental consent before the account is usable.
-        needs_consent = age_years is not None and age_years < COPPA_AGE
-        consent_token = secrets.token_urlsafe(10) if needs_consent else None
-        consent_status = "pending" if needs_consent else "not_required"
+        # Sign-up doesn't ask for age, so every kid account waits for a parent (same as the live site).
+        needs_consent = True
+        consent_token = secrets.token_urlsafe(10)
+        consent_status = "pending"
+        if not re.match(r"^\S+@\S+\.\S+$", email):
+            return self._send_json({"error": "Please enter a grown-up's email address."}, 400)
         trial_ends = (datetime.datetime.utcnow() + datetime.timedelta(days=TRIAL_DAYS)).replace(microsecond=0).isoformat() + "Z"
         resp = self._create_user(role="kid", name=name, username=username, password=password,
                                  email=email, age=age_band, age_years=age_years, plan="trial",
@@ -2319,7 +2320,7 @@ class Handler(BaseHTTPRequestHandler):
                              f'{invite_body} <a href="{invite_url}">Sign My Kid and Myself Up →</a>')
             if needs_consent:
                 consent_url = f"{SITE_URL}/index.html?consent={consent_token}"
-                consent_body = (f"Parental consent needed: {name} (under 13) wants to use KidVibers. As required by "
+                consent_body = (f"Parental consent needed: {name} wants to use KidVibers. As required by "
                                 f"COPPA, please review and approve: {consent_url}")
                 conn.execute("INSERT INTO messages (to_email,kind,body,child_id,link_token,created_at) VALUES (?,?,?,?,?,?)",
                              (email, "consent_request", consent_body, uid, consent_token, now_iso()))
@@ -2330,7 +2331,7 @@ class Handler(BaseHTTPRequestHandler):
         token = create_session(uid)
         return self._send_json({"token": token, "user": public_user(row),
                                 "inviteToken": link_token, "inviteUrl": invite_url, "parentEmail": email,
-                                "needsConsent": needs_consent, "consentToken": consent_token})
+                                "needsConsent": needs_consent})   # the consent token goes to the parent only
 
     def api_parent_signup(self, data):
         if not auth_enabled("signups"):

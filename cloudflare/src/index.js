@@ -736,13 +736,13 @@ async function apiAuthGoogle(env, request, data) {
   let ageYears = null;
   if (data.age !== undefined && data.age !== "" && data.age !== null) { const n = parseInt(data.age, 10); if (!isNaN(n)) ageYears = n; }
   const attest = data.attest === true || data.attest === "true";
-  if (!kidName || !username || !password || ageYears === null || !attest) {
+  if (!kidName || !username || !password || !attest) {
     // Ask the frontend to show the details form (prefill the parent's email from Google).
     return json({ needsDetails: true, parentName: name, email });
   }
   const err = validateCredentials(kidName, username, password);
   if (err) return json({ error: err }, 400);
-  if (ageYears < 4 || ageYears > 18) return json({ error: "Please enter the child's age (between 4 and 18)." }, 400);
+  if (ageYears !== null && (ageYears < 4 || ageYears > 18)) return json({ error: "Please enter the child's age (between 4 and 18)." }, 400);
   // First 50 kids get 30 days of Pro free.
   const slotsUsed = await launchSlotsUsed(env);
   const getLaunchPro = slotsUsed < PRO_LAUNCH_SLOTS;
@@ -952,9 +952,10 @@ async function apiSignup(env, request, data) {
   if (data.age !== undefined && data.age !== "" && data.age !== null) { const n = parseInt(data.age, 10); if (!isNaN(n)) ageYears = n; }
   const err = validateCredentials(name, username, password);
   if (err) return json({ error: err }, 400);
-  // Age is REQUIRED and must be sensible. Without this, a child could be created with no age
-  // (or a typo like 9999) and skip the under-13 parental-consent gate entirely.
-  if (ageYears === null || ageYears < 4 || ageYears > 18)
+  // Age is no longer asked for. That's safe only because EVERY kid account waits for a
+  // parent (needsConsent below is always true): never make that depend on age again
+  // without asking for age again. Older app versions still send one, so check it if given.
+  if (ageYears !== null && (ageYears < 4 || ageYears > 18))
     return json({ error: "Please enter the child's age (between 4 and 18)." }, 400);
   // If a parent email is given, it must look like a real email so consent/notices can be delivered.
   if (email && !validEmail(email))
@@ -1018,7 +1019,7 @@ async function apiSignup(env, request, data) {
        <p style="color:#666;font-size:0.9rem;">If you didn't expect this, use the manage link to remove the account. No ads, no data selling - ever.</p>`);
   }
   const token = await createSession(env, r.uid);
-  await notifyAdmin(env, `🧒 New kid signed up: ${name}`, `🧒 *New kid signed up!*\n• Name: ${name}\n• Username: @${username}\n• Age: ${ageYears}\n• Parent email: ${email || "none"}\n• Plan: ${planName}${getLaunchPro ? " (Launch Pro 🎉)" : ""}`);
+  await notifyAdmin(env, `🧒 New kid signed up: ${name}`, `🧒 *New kid signed up!*\n• Name: ${name}\n• Username: @${username}\n• Parent email: ${email || "none"}\n• Plan: ${planName}${getLaunchPro ? " (Launch Pro 🎉)" : ""}`);
   return json({
     token, user: await publicUser(env, r.row),
     inviteToken: r.row.link_token, inviteUrl, parentEmail: email,
