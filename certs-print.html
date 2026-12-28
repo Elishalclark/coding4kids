@@ -86,7 +86,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       document.getElementById('cpNote').textContent = `${students.length} student${students.length===1?'':'s'} with certificates. Tap “Print all” for a printable pack to hand out.`;
       document.getElementById('certList').innerHTML = students.map(s => {
         return `<div class="cert">
-          <div class="top"><span class="logo">🚀 KidVibers</span><span class="sub" style="margin-left:auto;">${C4K.esc(org)}</span></div>
+          <div class="top"><span class="logo"><img src="favicon.svg" alt="" style="width:1.15em;height:1.15em;vertical-align:-0.22em;display:inline-block;" /> KidVibers</span><span class="sub" style="margin-left:auto;">${C4K.esc(org)}</span></div>
           <div class="sub">Certificate of Achievement</div>
           <h2>${C4K.esc(s.name)}</h2>
           <div class="sub">has conquered <strong>${s.worldsCleared}</strong> coding world${s.worldsCleared===1?'':'s'} on KidVibers!</div>

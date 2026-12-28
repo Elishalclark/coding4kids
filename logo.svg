@@ -1,32 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 150" width="470" height="150" role="img" aria-label="Kidvibers">
-  <title>Kidvibers</title>
-  <defs>
-    <style>
-      .kv-t{font-family:Nunito,'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:900}
-      .kv-red{fill:#f9423a}
-      .kv-navy{fill:#1b2a63}
-    </style>
-  </defs>
-
-  <!-- Wordmark. textLength locks the layout so the caret + sparkle stay aligned
-       even before the Nunito webfont finishes loading. -->
-  <text class="kv-t kv-red"  x="16"  y="100" font-size="78" textLength="128" lengthAdjust="spacingAndGlyphs">Kid</text>
-
-  <!-- the "v", drawn as a caret -->
-  <path d="M152 60 171 99 190 60" fill="none" stroke="#1b2a63" stroke-width="13"
-        stroke-linecap="round" stroke-linejoin="round"/>
-
-  <text class="kv-t kv-navy" x="196" y="100" font-size="78" textLength="180" lengthAdjust="spacingAndGlyphs">ibers</text>
-
-  <!-- sparkle burst -->
-  <g stroke-linecap="round">
-    <path d="M386 76 A26 26 0 0 1 424 60" fill="none" stroke="#fdb913" stroke-width="12"/>
-    <rect x="382" y="26" width="15" height="15" rx="3" transform="rotate(-20 389.5 33.5)"
-          fill="none" stroke="#f9423a" stroke-width="5"/>
-    <path d="M416 24v11" stroke="#f9423a" stroke-width="5"/>
-    <rect x="370" y="48" width="9" height="9" rx="2" transform="rotate(-15 374.5 52.5)" fill="#f9423a"/>
-    <path d="M429 40l7-4" stroke="#fdb913" stroke-width="5"/>
-    <path d="M437 50l8-2" stroke="#fdb913" stroke-width="5"/>
-    <path d="M440 62l8 1" stroke="#fdb913" stroke-width="5"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 420" width="750" height="210"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d77c"/><stop offset="1" stop-color="#c99a1e"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4e6"/><stop offset="1" stop-color="#177cba"/></linearGradient></defs><rect width="1500" height="420" rx="72" fill="#000"/><g transform="translate(70 50) scale(0.32)"><g transform="translate(-144 -22)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="104"><path d="M196 262 V762" stroke="#f2f6ff"/><path d="M412 262 L212 520 L412 762" stroke="url(#blue)"/>
+<path d="M552 262 L696 762 L840 262" stroke="url(#gold)"/></g></g></g><text x="440" y="278" font-family="Nunito, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="196" fill="#f2f6ff">Kid<tspan fill="#e3bb45">Vibers</tspan></text></svg>
