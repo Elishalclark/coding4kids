@@ -5326,7 +5326,7 @@ const EMAIL_FOOTER = `
     </tr>
     <tr>
       <td style="padding-top:12px;font-size:11px;color:#9ca3af;">
-        © 2026 KidVibers.com · Owner: Elisha Clark<br/>
+        © 2026 CXelerate LLC · KidVibers.com · Owner: Elisha Clark<br/>
         {{POSTAL}}<br/>
         You're receiving this because you or your child has a KidVibers account.
       </td>

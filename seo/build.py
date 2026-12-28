@@ -141,7 +141,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 {body}
   </main>
   <footer class="footer"><div class="footer-bottom" style="padding-top:30px;">
-    <p>© 2026 KidVibers.com<br>Owner: Elisha Clark</p></div></footer>
+    <p>© 2026 CXelerate LLC · KidVibers.com<br>Owner: Elisha Clark</p></div></footer>
   <script src="{up}pwa.js?v={ASSET_V}" defer></script>
 </body>
 </html>
