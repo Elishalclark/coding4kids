@@ -910,38 +910,12 @@ async function apiSignup(env, request, data) {
   const name = (data.name || "").trim();
   const username = (data.username || "").trim();
   const password = data.password || "";
-  const email = (data.parentEmail || "").trim();
-  const kidEmail = (data.kidEmail || "").trim();
-  const ageBand = (data.ageBand || "").trim();
-  let ageYears = null;
-  if (data.age !== undefined && data.age !== "" && data.age !== null) { const n = parseInt(data.age, 10); if (!isNaN(n)) ageYears = n; }
-  const err = validateCredentials(name, username, password);
+  // Kids sign up with a nickname, a username and a password, and start straight away: no email,
+  // age or real name is asked for or kept. That is what makes it reasonable not to wait for a
+  // parent, so never store contact details here (older app versions still send an email, which
+  // is ignored) without bringing a parent's approval back.
+  const err = validateCredentials(name, username, password) || contentIssue(name) || contentIssue(username);
   if (err) return json({ error: err }, 400);
-  // Age is no longer asked for. That's safe only because EVERY kid account waits for a
-  // parent (needsConsent below is always true): never make that depend on age again
-  // without asking for age again. Older app versions still send one, so check it if given.
-  if (ageYears !== null && (ageYears < 4 || ageYears > 18))
-    return json({ error: "Please enter the child's age (between 4 and 18)." }, 400);
-  // If a parent email is given, it must look like a real email so consent/notices can be delivered.
-  if (email && !validEmail(email))
-    return json({ error: "Please enter a valid parent email address." }, 400);
-  // The child's email is optional here: the apps don't ask for it (a children's app should
-  // collect no more than it needs), while the website's form still does.
-  if (kidEmail && !validEmail(kidEmail))
-    return json({ error: "Please enter a valid email address for the child." }, 400);
-  // A parent email is still required so we can notify the parent and let them manage/withdraw.
-  if (!email)
-    return json({ error: "A parent's email is required so we can keep a parent in the loop." }, 400);
-  // The account starts LOCKED and stays locked until a parent acts on the link emailed to
-  // them. It used to be created already-granted so the kid could play immediately, but that
-  // is consent recorded on the child's say-so: they supply the parent address themselves, so
-  // nobody outside the browser had to do anything. It also contradicted privacy.html, terms
-  // and trust.html, all of which promise the account is held pending until a parent approves.
-  // consentOk() already gates progress, projects, AI, tests, games, shop and avatar, and
-  // auth.js already ships the lock screen — both were dormant only because of these two lines.
-  const needsConsent = true;
-  const consentToken = randToken(10);
-  const consentStatus = "pending";
   // Check if a launch Pro slot is available - first 50 kids get 30 days of Pro free.
   const slotsUsed = await launchSlotsUsed(env);
   const getLaunchPro = slotsUsed < PRO_LAUNCH_SLOTS;
@@ -953,50 +927,40 @@ async function apiSignup(env, request, data) {
   const trialEnds = EVERYTHING_FREE ? null
     : new Date(Date.now() + planDays * 86400000).toISOString().replace(/\.\d+Z$/, "Z");
   const r = await createUser(env, {
-    role: "kid", name, username, password, email, kid_email: kidEmail || null, age: ageBand, age_years: ageYears, plan: planName,
-    trial_ends: trialEnds, consent_status: consentStatus, consent_method: null,
-    consent_by: email, consent_token: consentToken,
+    role: "kid", name, username, password, email: "", plan: planName, trial_ends: trialEnds,
+    consent_status: "not_required",
   });
   if (r.error) return json({ error: r.error }, r.status || 400);
   if (getLaunchPro) await env.DB.prepare("UPDATE users SET launch_pro=1 WHERE id=?").bind(r.uid).run();
   // Apply a referral code if one was used (rewards both kids).
   await applyReferral(env, r.uid, (data.referralCode || data.ref || "").trim());
-  // Log the REQUEST, not a consent. Writing "signup_parent_email" here used to make an
-  // unapproved account look approved in the audit trail — the worst kind of wrong record.
-  await logConsent(env, r.uid, username, "requested", email, "Signup created; approval link emailed to the parent. Account locked until they act.");
-  const origin = new URL(request.url).origin;
-  const inviteUrl = `${origin}/index.html?plink=${r.row.link_token}`;
-  if (email) {
-    const inviteBody = `${name} just joined KidVibers! Tap "Sign My Kid and Myself Up" to create your parent account and connect to ${name}: ${inviteUrl}`;
-    await env.DB.prepare("INSERT INTO messages (to_email,kind,body,child_id,link_token,created_at) VALUES (?,?,?,?,?,?)")
-      .bind(email, "parent_invite", inviteBody, r.uid, r.row.link_token, nowIso()).run();
-    // Notify the parent in the background (no blocking gate). They can manage or withdraw anytime.
-    const manageUrl = `${origin}/index.html?consent=${consentToken}`;
-    const noticeBody = `${name} just started learning to code on KidVibers. You can connect, manage, or remove the account anytime: ${manageUrl}`;
-    await env.DB.prepare("INSERT INTO messages (to_email,kind,body,child_id,link_token,created_at) VALUES (?,?,?,?,?,?)")
-      .bind(email, "consent_notice", noticeBody, r.uid, consentToken, nowIso()).run();
-    const verifyUrl = `${origin}/consent-verify.html?token=${consentToken}`;
-    await sendEmail(env, email, `${name} just joined KidVibers — please approve 🚀`,
-      `<p><strong>${name}</strong> just started learning to code on KidVibers - a safe, ad-free coding app for kids.</p>
-       <p>You're listed as their parent/guardian. Please confirm you approve of ${name} using KidVibers (this is our verifiable parental consent under COPPA):</p>
-       <p><a href="${verifyUrl}" style="display:inline-block;background:#22c55e;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:800;">✓ Verify &amp; Approve ${name}'s account</a></p>
-       <p style="margin-top:14px;">Or <a href="${manageUrl}" style="color:#177cba;font-weight:700;">manage / remove the account</a> at any time.</p>
-       <p style="color:#666;font-size:0.9rem;">If you didn't expect this, use the manage link to remove the account. No ads, no data selling - ever.</p>`);
-  }
   const token = await createSession(env, r.uid);
-  await notifyAdmin(env, `🧒 New kid signed up: ${name}`, `🧒 *New kid signed up!*\n• Name: ${name}\n• Username: @${username}\n• Parent email: ${email || "none"}\n• Plan: ${planName}${getLaunchPro ? " (Launch Pro 🎉)" : ""}`);
+  await notifyAdmin(env, `🧒 New kid signed up: ${name}`, `🧒 *New kid signed up!*\n• Name: ${name}\n• Username: @${username}\n• Plan: ${planName}${getLaunchPro ? " (Launch Pro 🎉)" : ""}`);
   return json({
     token, user: await publicUser(env, r.row),
-    inviteToken: r.row.link_token, inviteUrl, parentEmail: email,
-    // consentToken is deliberately NOT returned. It is the only thing standing between a
-    // child and approving their own account (/api/consent/verify grants on possession of it
-    // alone), so it goes to the parent's inbox and nowhere else.
-    needsConsent,
     launchPro: getLaunchPro, slotsRemaining: Math.max(0, PRO_LAUNCH_SLOTS - slotsUsed - 1),
   });
 }
 
 // ───────────────────────── lessons / progress / boss battles ─────────────────────────
+// Accounts made while a parent's approval was required may still be waiting. The child picks a
+// nickname, the emails and age on the account are erased, and it unlocks. An account a grown-up
+// withdrew consent for stays locked.
+async function apiAccountNickname(env, request, data) {
+  const u = await userFromToken(env, bearer(request));
+  if (!u || u.role !== "kid") return json({ error: "forbidden" }, 403);
+  if (consentOk(u)) return json({ ok: true });
+  if (await env.DB.prepare("SELECT 1 FROM consent_log WHERE child_id=? AND method='revoked'").bind(u.id).first())
+    return json({ error: "This account was closed by a grown-up. Email support@kidvibers.com for help." }, 403);
+  const name = (data.nickname || "").trim();
+  if (!cleanName(name) || name.length > 60) return json({ error: "Pick a nickname first." }, 400);
+  const issue = contentIssue(name);
+  if (issue) return json({ error: issue }, 400);
+  await env.DB.prepare("DELETE FROM messages WHERE child_id=?").bind(u.id).run();
+  await env.DB.prepare("UPDATE users SET name=?, parent_email='', kid_email=NULL, age_years=NULL, age_band='', consent_by=NULL, consent_status='not_required' WHERE id=?")
+    .bind(cleanName(name), u.id).run();
+  return json({ ok: true });
+}
 function consentOk(user) {
   if (user.role !== "kid") return true;
   return ["granted", "not_required"].includes(user.consent_status ?? "not_required");
@@ -1135,7 +1099,7 @@ async function apiProgressPost(env, request, data) {
     const allUnits = [...new Set(allLessons.map(l => l.unit).filter(Boolean))].sort((a,b)=>a-b);
     return json({ completed: allLessons.map(l => l.id), unitsPassed: allUnits, tokensAwarded: 10, tokens: 260, lessonsUsedToday: 1 });
   }
-  if (!consentOk(u)) return json({ error: "A parent must approve this account first.", consentRequired: true }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start.", consentRequired: true }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const lessonId = (data.lessonId || "").trim();
   if (!lessonId) return json({ error: "lessonId required" }, 400);
@@ -1214,7 +1178,7 @@ async function apiGameScore(env, request, data) {
     const xp = Math.max(0, Math.min(50, parseInt(data.xp, 10) || 0));
     return json({ ok: true, tokensAwarded: xp, tokens: 250 + xp, alreadyPlayedToday: false });
   }
-  if (!consentOk(u)) return json({ error: "A parent must approve this account first." }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start." }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const game = String(data.game || "").trim();
   if (!GAME_IDS.includes(game)) return json({ error: "Unknown game." }, 400);
@@ -1243,7 +1207,7 @@ async function apiTestGet(env, request, unit) {
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "not logged in" }, 401);
   if (!u.isPreview) {
-    if (!consentOk(u)) return json({ error: "A parent must approve this account first.", consentRequired: true }, 403);
+    if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start.", consentRequired: true }, 403);
     const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403);
   }
   if (isNaN(unit)) return json({ error: "bad unit" }, 400);
@@ -1267,7 +1231,7 @@ async function apiTestSubmit(env, request, data) {
     const allUnits = (await env.DB.prepare("SELECT DISTINCT unit FROM lessons WHERE published=1").all()).results.map(r => r.unit).sort((a,b)=>a-b);
     return json({ score: 100, passed: true, correct: 5, total: 5, best: 100, attempts: 1, firstWin: false, unitsPassed: allUnits });
   }
-  if (!consentOk(u)) return json({ error: "A parent must approve this account first.", consentRequired: true }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start.", consentRequired: true }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const unit = parseInt(data.unit, 10);
   if (isNaN(unit)) return json({ error: "bad unit" }, 400);
@@ -1712,7 +1676,7 @@ async function apiShop(env, request) {
 async function apiShopBuy(env, request, data) {
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "not logged in" }, 401);
-  if (!consentOk(u)) return json({ error: "A parent needs to approve this account first." }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start." }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const itemId = (data.itemId || "").trim();
   const item = SHOP_BY_ID[itemId];
@@ -1733,7 +1697,7 @@ async function apiShopBuy(env, request, data) {
 async function apiSaveAvatar(env, request, data) {
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "not logged in" }, 401);
-  if (!consentOk(u)) return json({ error: "A parent needs to approve this account first." }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start." }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const av = data.avatar || {};
   const pu = await publicUser(env, u);
@@ -1751,7 +1715,7 @@ async function apiSaveAvatar(env, request, data) {
 async function apiAi(env, request, data) {
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "Log in to use the AI buddy.", locked: true }, 401);
-  if (!consentOk(u)) return json({ error: "A parent must approve this account first.", consentRequired: true, locked: true }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start.", consentRequired: true, locked: true }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const settings = await getPlanSettings(env);
   const cfg = planCfg(settings, effectivePlan(u));
@@ -1778,7 +1742,7 @@ async function apiAi(env, request, data) {
 async function apiRequestUpgrade(env, request) {
   const u = await userFromToken(env, bearer(request));
   if (!u || u.role !== "kid") return json({ error: "Only a kid can ask a parent to upgrade." }, 403);
-  if (!consentOk(u)) return json({ error: "A parent needs to approve this account first." }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start." }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   const origin = new URL(request.url).origin;
   const body = `Your kid wants to upgrade. If you would like to upgrade their account, go to ${origin}/index.html#pricing. If this is a mistake, please ignore this message. Thank you and have a great day.`;
@@ -1998,7 +1962,7 @@ async function apiProjectSave(env, request, data) {
   if (flags.vibeStudio === false) return json({ error: "Vibe Studio is temporarily unavailable. Please check back soon." }, 503);
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "not logged in" }, 401);
-  if (!consentOk(u)) return json({ error: "A parent needs to approve this account first." }, 403);
+  if (!consentOk(u)) return json({ error: "Pick a nickname on your dashboard to start." }, 403);
   { const _sb = await scheduleBlocks(env, u); if (_sb) return json({ error: _sb, scheduleLocked: true }, 403); }
   // Session guests are temporary, unverified accounts — cap how many saves one can rack up so a
   // runaway script (or a kid mashing the button) can't spam the database during a live session.
@@ -2331,7 +2295,9 @@ async function apiTeacherSignup(env, request, data) {
   if (email && !validEmail(email)) return json({ error: "Please enter a valid email address." }, 400);
   // "teacher" rather than "none" so classroom tools are on from the first minute; the student
   // cap that normally separates the teacher/school/district tiers is lifted in teacherPlanCfg.
-  const r = await createUser(env, { role: "teacher", name, username, password, email, age: "", plan: EVERYTHING_FREE ? "teacher" : "none", trial_ends: null, school });
+  // School and district accounts are free too, so signing up for one gives you that dashboard.
+  const wanted = DISTRICT_PLANS.includes(data.plan) ? data.plan : "teacher";
+  const r = await createUser(env, { role: "teacher", name, username, password, email, age: "", plan: EVERYTHING_FREE ? wanted : "none", trial_ends: null, school });
   if (r.error) return json({ error: r.error }, r.status || 400);
   await env.DB.prepare("UPDATE users SET family_id=?, class_code=? WHERE id=?").bind(r.uid, await genClassCode(env), r.uid).run();
   const row = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(r.uid).first();
@@ -2879,10 +2845,8 @@ async function apiSessionSaveAccount(env, request, data) {
   const u = await userFromToken(env, bearer(request));
   if (!u || u.role !== "kid" || u.consent_method !== "library_session") return json({ error: "This isn't available for this account." }, 403);
   if (await rateLimited(env, `savesession:${u.id}`, 8, 600)) return json({ error: "Too many tries — ask a grown-up for help." }, 429);
-  const parentEmail = (data.parentEmail || "").toString().trim();
   const password = (data.password || "").toString();
   let username = (data.username || "").toString().trim().replace(/[^A-Za-z0-9_]/g, "").slice(0, 20);
-  if (!validEmail(parentEmail)) return json({ error: "Please enter a valid parent/guardian email." }, 400);
   if (password.length < 6) return json({ error: "Password must be at least 6 characters." }, 400);
   if (username && username.length < 3) return json({ error: "Username must be at least 3 characters." }, 400);
   // The original join-time nickname already passed this filter — but the username can be
@@ -2903,18 +2867,13 @@ async function apiSessionSaveAccount(env, request, data) {
   const host = u.family_id != null ? await env.DB.prepare("SELECT id, class_code FROM users WHERE id=? AND role='teacher'").bind(u.family_id).first() : null;
   const inClass = !!(host && host.class_code);
   const method = inClass ? "class_code" : "library_session_saved";
-  const grantedBy = inClass ? `${parentEmail} (class code ${host.class_code})` : `Saved after session by ${parentEmail}`;
+  const grantedBy = inClass ? `Class code ${host.class_code}` : "Saved after session";
   await env.DB.prepare(
-    "UPDATE users SET username=?, password_hash=?, salt=?, parent_email=?, consent_method=?, consent_by=?, consent_at=? WHERE id=?"
-  ).bind(username, hash, salt, parentEmail, method, grantedBy, nowIso(), u.id).run();
+    "UPDATE users SET username=?, password_hash=?, salt=?, consent_method=?, consent_by=?, consent_at=? WHERE id=?"
+  ).bind(username, hash, salt, method, grantedBy, nowIso(), u.id).run();
   await logConsent(env, u.id, username, method, grantedBy,
     inClass ? `Guest account converted to a saved account and enrolled in teacher's class (code ${host.class_code}) after a Live Session ended.`
             : "Guest account converted to a saved account after a Live Session ended.");
-  await sendEmail(env, parentEmail, `${u.name}'s KidVibers account has been saved!`,
-    `Good news — ${u.name}'s work from today's KidVibers session has been saved. ` +
-    `They can log back in anytime at kidvibers.com with the username <strong>${username}</strong> and the password they just set. ` +
-    (inClass ? `They're now also enrolled in their teacher's class. ` : ``) +
-    `If this wasn't you, just ignore this email and the account will be automatically removed.`);
   return json({ ok: true, username, joinedClass: inClass });
 }
 
@@ -3313,22 +3272,24 @@ async function apiParentDeleteKid(env, request, data) {
 // found the same way account creation set it up: a guardian's family_id IS their own id.
 async function apiAccountDeleteSelf(env, request, data) {
   const u = await userFromToken(env, bearer(request));
-  if (!u || !GUARDIAN_ROLES.includes(u.role)) return json({ error: "Only a parent or teacher account can do this." }, 403);
-  if (DISTRICT_PLANS.includes(u.plan) || u.district_id != null) {
-    return json({ error: "District and school accounts can't self-delete here, since other schools may depend on this login. Email support@kidvibers.com and we'll help." }, 400);
+  // A child with no family or class has nobody else who could delete the account for them.
+  const soloKid = !!u && u.role === "kid" && u.family_id == null;
+  if (!u || !(soloKid || GUARDIAN_ROLES.includes(u.role))) return json({ error: "Ask the parent or teacher who runs this account to delete it." }, 403);
+  if (u.district_id != null || (u.role === "teacher" && await env.DB.prepare("SELECT 1 FROM users WHERE district_id=?").bind(u.id).first())) {
+    return json({ error: "This account is linked to other schools, so it can't be deleted here. Email support@kidvibers.com and we'll help." }, 400);
   }
   const confirmPass = (data.myPassword || "").toString();
   if (!confirmPass || !(await verifyPassword(confirmPass, u.salt, u.password_hash))) {
     return json({ error: "Re-enter your password to confirm this permanent deletion." }, 401);
   }
-  const kids = (await env.DB.prepare("SELECT id, name FROM users WHERE role='kid' AND family_id=?").bind(u.family_id).all()).results || [];
+  const kids = soloKid ? [] : (await env.DB.prepare("SELECT id, name FROM users WHERE role='kid' AND family_id=?").bind(u.family_id).all()).results || [];
   for (const kid of kids) await deleteUserData(env, kid.id);
   const username = u.username, uid = u.id;
   await deleteUserData(env, uid);
   // consent_log's child_id/username columns carry no foreign key to users, so writing the
   // audit trail after the row is gone is fine — same order the per-kid deletion above it uses.
   for (const kid of kids) await logConsent(env, kid.id, kid.name, "deleted", username, "Deleted along with the guardian's own self-deleted account");
-  await logConsent(env, uid, username, "deleted", username, "Guardian self-deleted their own account" + (kids.length ? ` and ${kids.length} kid(s)` : ""));
+  await logConsent(env, uid, username, "deleted", username, (soloKid ? "Child deleted their own account" : "Guardian self-deleted their own account") + (kids.length ? ` and ${kids.length} kid(s)` : ""));
   return json({ ok: true, kidsDeleted: kids.length });
 }
 
@@ -6427,6 +6388,7 @@ async function handleApi(env, request, path) {
   if (path === "/api/parent/nudge" && method === "POST") return apiParentNudge(env, request, data);
   if (path === "/api/parent/signout-kid" && method === "POST") return apiParentSignoutKid(env, request, data);
   if (path === "/api/parent/delete-kid" && method === "POST") return apiParentDeleteKid(env, request, data);
+  if (path === "/api/account/nickname" && method === "POST") return apiAccountNickname(env, request, data);
   if (path === "/api/account/delete-self" && method === "POST") return apiAccountDeleteSelf(env, request, data);
   if (path === "/api/account/update" && method === "POST") return apiAccountUpdate(env, request, data);
   if (path === "/api/parent/update-kid" && method === "POST") return apiParentUpdateKid(env, request, data);

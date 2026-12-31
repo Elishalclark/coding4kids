@@ -35,27 +35,14 @@ async function seeDemo(btn) {
   if (btn) { btn.innerHTML = orig; btn.style.pointerEvents = ''; }
 }
 
-// Sign-up is two short steps: name + the grown-up's email, then a username and password.
-let signupStepNow = 1;
-function signupStep(n) {
-  signupStepNow = n;
-  document.getElementById('suStep1').style.display = n === 1 ? 'flex' : 'none';
-  document.getElementById('suStep2').style.display = n === 2 ? 'flex' : 'none';
-  // Only the visible step is required, or the browser blocks submit on a hidden field.
-  ['suUsername', 'suPassword'].forEach(id => { document.getElementById(id).required = n === 2; });
-  document.getElementById(n === 1 ? 'suName' : 'suUsername').focus();
-}
-
 async function handleSignup(e) {
   e.preventDefault();
   const success = document.getElementById('signupSuccess');
   success.classList.add('hidden');
-  if (signupStepNow === 1) { signupStep(2); return; }
   let ref = '';
   try { ref = localStorage.getItem('c4k_ref') || ''; } catch (e) {}
   const payload = {
     name: document.getElementById('suName').value.trim(),
-    parentEmail: document.getElementById('suEmail').value.trim(),
     username: document.getElementById('suUsername').value.trim(),
     password: document.getElementById('suPassword').value,
     referralCode: ref,
@@ -72,10 +59,9 @@ async function handleSignup(e) {
       ? `🎉 You got it, ${C4K.esc(data.user.name)}! <strong>30 days of Pro free</strong> — unlocked! ${data.slotsRemaining} spots left for others.`
       : `🎉 Welcome, ${C4K.esc(data.user.name)}!`;
     document.getElementById('signupForm').reset();
-    signupStep(1);
     loadLaunchBanner();
     closeLogin();                              // close the auth modal before the quiz opens
-    startQuiz(data, payload.parentEmail);
+    startQuiz(data);
   } else {
     success.style.background = 'rgba(239,68,68,0.25)';
     success.textContent = '⚠️ ' + (data.error || "Can't reach the server right now - please try again in a moment.");
@@ -391,7 +377,7 @@ let QUIZ_QUESTIONS = [
 let quizState = null;
 const AGE_QUESTION = /how old|your age/i;
 
-async function startQuiz(data, parentEmail) {
+async function startQuiz(data) {
   // Pull the latest (admin-editable) quiz; fall back to the built-in default on any error.
   try {
     const res = await fetch('/api/quiz/config');
@@ -400,7 +386,7 @@ async function startQuiz(data, parentEmail) {
   // The saved quiz can still hold the old age question. It isn't asked any more, but the
   // server scores answers by position, so its slot is kept and filled in at the end.
   const asked = QUIZ_QUESTIONS.map((q, n) => n).filter(n => !AGE_QUESTION.test(QUIZ_QUESTIONS[n].q));
-  quizState = { data, parentEmail, i: 0, asked, answers: [] };
+  quizState = { data, i: 0, asked, answers: [] };
   document.getElementById('quizModal').classList.remove('hidden');
   renderQuiz();
 }
@@ -465,35 +451,9 @@ function skipQuiz() { showQuizResult({ title: "You're all set!", blurb: 'We save
 const PLAN_FALLBACK = 'Start free with starter lessons, badges and the avatar shop. Upgrade any time.';
 function finishQuiz() {
   document.getElementById('quizModal').classList.add('hidden');
-  // Consent is handled in the background - the kid can start playing right away.
-  // (The parent was emailed a manage link.) Send them straight to their dashboard.
   const u = (quizState && quizState.data && quizState.data.user) || C4K.user;
   window.location.href = u ? C4K.homeFor(u) : 'dashboard.html';
 }
-
-// ── Parent invite (QR + on-device approval) shown after a kid signs up ──
-let pendingConsentToken = null;
-function showInvite(data, parentEmail) {
-  const url = data.inviteUrl || (location.origin + '/index.html?plink=' + data.inviteToken);
-  document.getElementById('inviteQr').src =
-    'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(url);
-  document.getElementById('inviteEmail').textContent = parentEmail || 'your parent';
-  document.getElementById('inviteKid').textContent = data.user.name;
-  document.getElementById('inviteEmailBtn').href = url;
-  // No on-device approval any more: the consent token is a parent-only secret and is never
-  // sent to this page, so there is nothing here a child could approve themselves with. The
-  // account is locked until the parent acts on their email (auth.js shows the lock screen).
-  pendingConsentToken = null;
-  const block = document.getElementById('inviteApproveBlock');
-  if (block) block.style.display = 'none';
-  document.getElementById('inviteModal').classList.remove('hidden');
-}
-function approveOnDevice() {
-  if (!pendingConsentToken) return;
-  document.getElementById('inviteModal').classList.add('hidden');
-  openConsent(pendingConsentToken);
-}
-function finishInvite() { window.location.href = 'dashboard.html'; }
 
 let parentLinkToken = null;
 // The signup panel's three tabs. Family and classroom accounts have their own modals already,
@@ -503,6 +463,7 @@ function pickSignup(kind) {
     b.classList.toggle('on', b.dataset.su === kind));
   if (kind === 'parent') { openParentSignup(); return; }
   if (kind === 'teacher') { openTeacherSignup(); return; }
+  if (kind === 'district') { openSchoolSignup('district'); return; }
 }
 
 // ── Sample lesson — one short lesson anyone can try without an account ──
@@ -726,6 +687,7 @@ async function handleSchoolSignup(e) {
   e.preventDefault();
   const plan = document.getElementById('scPlan').value || 'school';
   const payload = {
+    plan,
     name: document.getElementById('scName').value.trim(),
     school: document.getElementById('scSchool').value.trim(),
     email: document.getElementById('scEmail').value.trim(),
@@ -736,7 +698,7 @@ async function handleSchoolSignup(e) {
   // students was gated on payment. Nothing is paid for now, so it goes to the dashboard and
   // they can add students immediately.
   const { ok, data } = await C4K.teacherSignup(payload);
-  if (ok) { closeSchoolSignup(); window.location.href = 'parent.html'; }
+  if (ok) { closeSchoolSignup(); window.location.href = C4K.homeFor(data.user); }
   else document.getElementById('schoolError').textContent = '❌ ' + (data.error || 'Could not create school account.');
 }
 document.getElementById('schoolModal')?.addEventListener('click', (e) => {
@@ -757,8 +719,8 @@ function refreshAuthUI() {
       const trial = u.plan === 'trial' && u.trialDaysLeft != null ? ` · ${u.trialDaysLeft}d left` : '';
       const home = u.role === 'parent' ? 'parent.html' : (u.role === 'kid' ? 'dashboard.html' : 'admin.html');
       cta.classList.add('nav-account');
-      // Kids can't log out - only parents/admins get a Log Out button.
-      const logoutBtn = u.role === 'kid' ? '' : `<a href="#" class="btn btn-ghost" onclick="doLogout();return false;">Log Out</a>`;
+      // A kid in a family or class can't log out; their grown-up does it.
+      const logoutBtn = u.role === 'kid' && u.familyId != null ? '' : `<a href="#" class="btn btn-ghost" onclick="doLogout();return false;">Log Out</a>`;
       cta.innerHTML =
         `<a href="${home}" class="nav-chip" title="My dashboard" style="text-decoration:none;color:inherit;"><span class="av">${(u.name||'?')[0].toUpperCase()}</span>${u.name}` +
         `<span class="plan-tag ${plan}">${plan}${trial}</span></a>` + logoutBtn;

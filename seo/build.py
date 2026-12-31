@@ -337,8 +337,8 @@ def build_locations(urls):
             'does not need to know how to code. A built-in helper gives hints when a child is '
             'stuck, so progress does not stall.</p></div>',
             '    <div class="lp-sec"><h2>Safe by design</h2>'
-            '<p>No ads. No public gallery. No messaging between users. A parent has to approve '
-            "every child account before the child can use anything, and you can review or delete "
+            '<p>No ads. No public gallery. No messaging between users. Kids sign up without '
+            "an email, an age or a real name. With a free Family account you can review or delete "
             "your child's data at any time.</p></div>",
             '    <div class="lp-sec"><h2>What children actually learn</h2>'
             '<p>The curriculum runs across 25 worlds, from first commands and loops through typed '
@@ -362,7 +362,7 @@ def build_locations(urls):
         write(os.path.join(OUT, "coding-for-kids", c["slug"] + ".html"), shell(
             title=title + " | KidVibers",
             desc=f"Online coding lessons for kids aged 6-16 in {place}. Self-paced, ad-free, "
-                 f"parent-approved. Free tier and free trial.",
+                 f"no email needed. Free tier and free trial.",
             canonical=SITE + url, depth=2, body="\n".join(body),
             breadcrumbs=[("Home", "/"), ("Locations", "/p/coding-for-kids/"), (place, url)],
         ))

@@ -58,7 +58,7 @@ function lessonMins(l) {
 
 // ───────────────────────── render units ─────────────────────────
 function render() {
-  // COPPA: under-13 kids awaiting a parent's approval are fully locked out.
+  // Accounts made before sign-up went nickname-only pick a nickname first.
   if (C4K.consentLock(ME)) return;
   if (C4K.scheduleLock(ME)) return;
   // banner
@@ -795,24 +795,10 @@ function openUpgrade() {
   // show the pricing (this is the only place pricing appears)
   const pricing = document.getElementById('upgradePricing');
   if (pricing && typeof C4K !== 'undefined') pricing.innerHTML = C4K.pricingHTML({ buy: true });
-  if (ME && ME.role === 'kid') {
-    acts.classList.remove('hidden');
-    acts.innerHTML = `<button class="btn btn-primary btn-lg btn-full" onclick="askParentUpgrade()">Ask my parent 👨‍👩‍👧</button>`;
-  } else {
-    acts.innerHTML = '';
-  }
+  acts.innerHTML = '';
   document.getElementById('upgradeModal').classList.remove('hidden');
 }
 function closeUpgrade() { document.getElementById('upgradeModal').classList.add('hidden'); }
-async function askParentUpgrade() {
-  const { ok, data } = await C4K.api('/api/request-upgrade', 'POST', {});
-  const done = document.getElementById('upgradeDone');
-  document.getElementById('upgradeActions').innerHTML = '';
-  done.classList.remove('hidden');
-  done.textContent = ok
-    ? (data.parentEmail ? `✅ We let your parent (${data.parentEmail}) know!` : '✅ Message sent to your parent!')
-    : '⚠️ Could not send right now.';
-}
 document.getElementById('upgradeModal')?.addEventListener('click', e => { if (e.target.id === 'upgradeModal') closeUpgrade(); });
 
 function lvPrev() {

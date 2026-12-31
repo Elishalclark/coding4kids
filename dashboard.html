@@ -317,7 +317,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 
-  <script src="auth.js?v=220"></script>
+  <script src="auth.js?v=222"></script>
   <script>
     const XP_PER_LEVEL = 200;
     let LESSONS = [], COMPLETED = [], ME = null;
@@ -421,10 +421,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div style="max-width:420px;width:100%;background:rgba(0,0,0,0.2);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.25);border-radius:24px;padding:32px 28px;color:#fff;text-align:center;font-family:inherit;">
           <div style="font-size:3rem;">🎉</div>
           <h1 style="font-size:1.4rem;font-weight:900;margin:10px 0;">Session ended — great coding!</h1>
-          <p style="color:#dcfce7;font-size:0.92rem;line-height:1.6;">Thanks for building something today. Everything you made is still here — but it'll be deleted tomorrow unless a grown-up saves it below.</p>
+          <p style="color:#dcfce7;font-size:0.92rem;line-height:1.6;">Thanks for building something today. Everything you made is still here — but it'll be deleted tomorrow unless you save it below.</p>
           <div id="sessSaveForm" style="margin-top:16px;text-align:left;background:rgba(0,0,0,0.18);border-radius:14px;padding:16px;">
             <label style="font-size:0.78rem;font-weight:800;color:#dcfce7;">💾 Keep ${C4K.esc((window.ME && ME.name) || 'this')}'s account &amp; everything they built</label>
-            <input id="sessSaveEmail" type="email" placeholder="Parent/guardian email" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.95);color:#111;font-size:0.9rem;" />
             <input id="sessSavePw" type="password" placeholder="Set a password (6+ characters)" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.95);color:#111;font-size:0.9rem;" />
             <p id="sessSaveMsg" style="font-size:0.78rem;color:#fecaca;margin-top:6px;min-height:16px;"></p>
             <button id="sessSaveBtn" onclick="saveSessionAccount()" class="btn btn-primary" style="width:100%;margin-top:6px;">💾 Save my account</button>
@@ -437,14 +436,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     async function saveSessionAccount() {
       const btn = document.getElementById('sessSaveBtn');
       const msg = document.getElementById('sessSaveMsg');
-      const parentEmail = (document.getElementById('sessSaveEmail').value || '').trim();
       const password = document.getElementById('sessSavePw').value || '';
-      if (!parentEmail || !password) { msg.textContent = 'Please fill in both fields.'; return; }
+      if (!password) { msg.textContent = 'Please pick a password.'; return; }
       btn.disabled = true; btn.textContent = 'Saving…';
-      const { ok, data } = await C4K.api('/api/session/save-account', 'POST', { parentEmail, password });
+      const { ok, data } = await C4K.api('/api/session/save-account', 'POST', { password });
       if (!ok) { msg.textContent = data.error || 'Could not save — try again.'; btn.disabled = false; btn.textContent = '💾 Save my account'; return; }
       const classNote = data.joinedClass ? " You're also now enrolled in your teacher's class." : '';
-      document.getElementById('sessSaveForm').innerHTML = `<p style="font-size:0.9rem;line-height:1.5;">✅ Saved! Log in anytime with username <strong>${C4K.esc(data.username)}</strong> and the password you just set.${classNote} A confirmation was emailed to ${C4K.esc(parentEmail)}.</p>`;
+      document.getElementById('sessSaveForm').innerHTML = `<p style="font-size:0.9rem;line-height:1.5;">✅ Saved! Log in anytime with username <strong>${C4K.esc(data.username)}</strong> and the password you just set.${classNote}</p>`;
       document.getElementById('sessRedirectMsg').textContent = 'Heading back in 6…';
       let n = 6;
       const t = setInterval(() => {
@@ -465,12 +463,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         el.textContent = `Heading back in ${n}…`; n--;
         if (n < 0) { clearInterval(t); location.href = 'live.html'; }
       }, 1000);
-    }
-
-    async function askParentAI() {
-      const { ok, data } = await C4K.api('/api/request-upgrade', 'POST', {});
-      const d = document.getElementById('aiAskDone');
-      if (d) d.textContent = ok ? (data.parentEmail ? `✅ Asked your parent (${data.parentEmail})!` : '✅ Message sent!') : '⚠️ Try again later.';
     }
 
     function getFreezesOwned() {
@@ -617,8 +609,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!ME.hasAI) {
         area.innerHTML = `<div class="byte-locked"><div class="lk">🔒</div>
           <p class="kv-web-only">You can learn more with Pro or a Family Plan - that unlocks Byte, your AI buddy!</p>
-          <button class="btn btn-primary" style="margin-top:12px;" onclick="askParentAI()">Ask my parent 👨‍👩‍👧</button>
-          <div id="aiAskDone" style="margin-top:10px;color:var(--green);font-weight:800;font-size:0.85rem;"></div></div>`;
+          </div>`;
         return;
       }
       const left = ME.chatsPerDay < 0 ? '∞' : Math.max(0, ME.chatsPerDay - ME.chatsUsedToday);
@@ -838,7 +829,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         location.href = (ME.role === 'parent' || ME.role === 'teacher') ? 'parent.html' : (ME.role === 'admin' ? 'admin.html' : 'index.html');
         return;
       }
-      // COPPA: under-13 accounts are fully locked until a grown-up approves - nothing works.
+      // Accounts made before sign-up went nickname-only pick a nickname first.
       if (C4K.consentLock(ME)) return;
       if (C4K.scheduleLock(ME)) return;
       // Library/school Live Session guest: watch for the session ending (host ends it, or it
@@ -1179,7 +1170,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span style="font-weight:800;flex:1;min-width:120px;">${w.emoji || '🏆'} ${C4K.esc(w.name || ('World ' + u))}</span>
           <div style="display:flex;gap:6px;">
             <a class="btn btn-outline" style="padding:6px 10px;font-size:0.78rem;" href="certificate.html?unit=${u}" target="_blank">🏆 View</a>
-            <button class="btn btn-outline" style="padding:6px 10px;font-size:0.78rem;" onclick="shareCert(${u},this)">📧 Send to parent</button>
+            ${ME.parentEmail ? `<button class="btn btn-outline" style="padding:6px 10px;font-size:0.78rem;" onclick="shareCert(${u},this)">📧 Send to parent</button>` : ''}
           </div>
         </div>`;
       }).join('');

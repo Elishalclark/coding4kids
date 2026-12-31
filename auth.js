@@ -147,7 +147,7 @@ const C4K = {
     { emoji: '⬇️', title: 'Export a session roster', text: 'A one-click CSV of who joined and when — handy for a program attendance report, no personal info beyond the nickname they typed.', audience: ['staff'] },
     // Kid-facing
     { emoji: '🔒', title: 'A real "end my turn" button', text: 'On a shared library/class computer, there\'s now a visible button to enter the session code and sign yourself out — no more hunting for it.', audience: ['kid'] },
-    { emoji: '🎉', title: 'Keep what you build', text: "If your session ends, you'll see an option to save your account (with a grown-up's help) instead of losing your work.", audience: ['kid'] },
+    { emoji: '🎉', title: 'Keep what you build', text: "If your session ends, you'll see an option to save your account instead of losing your work.", audience: ['kid'] },
     // Admin/super-admin panel
     { emoji: '🛑', title: 'Live session controls', text: 'Browse every currently-active session platform-wide, end one individually, or hit the emergency "end all sessions" button.', audience: ['admin'] },
     { emoji: '🕵️', title: 'Staff login activity', text: "Every teacher/admin/super-admin login in one place, grouped by role, with new/unrecognized IPs flagged automatically.", audience: ['admin'] },
@@ -253,8 +253,9 @@ const C4K = {
     window.location.href = 'admin.html';
   },
 
-  // ── COPPA: fully lock a kid's account until a parent approves it ──
-  // Returns true (and shows a blocking full-screen overlay) when the account is waiting for consent.
+  // ── Older kid accounts still waiting on a parent ──
+  // New accounts never wait. One made earlier picks a nickname, which erases the emails on it
+  // (apiAccountNickname), and it opens. Returns true while the box is showing.
   consentLock(me) {
     me = me || this.user;
     if (!me || me.role !== 'kid' || !me.needsConsent) return false;
@@ -262,96 +263,25 @@ const C4K = {
     const ov = document.createElement('div');
     ov.id = 'c4kLock';
     ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0.97);' +
-      'backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;' +
-      "font-family:'Nunito',system-ui,sans-serif;");
-    const email = me.parentEmail || '';
+      "display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Nunito',system-ui,sans-serif;");
     ov.innerHTML =
-      '<div style="width:min(92vw,600px);text-align:center;background:#0e131d;border:1px solid #23364d;' +
-      'border-radius:22px;padding:40px 30px;color:#eee;box-shadow:0 20px 60px rgba(0,0,0,.5);">' +
-        '<div style="font-size:3.4rem;">🔒</div>' +
-        '<h1 style="font-size:1.5rem;font-weight:900;margin:12px 0;color:#fff;">Hi ' + this.esc(me.name) + '! Your account is locked</h1>' +
-        '<p style="color:#b6c4d6;line-height:1.6;">A parent or guardian has to <strong>approve your account</strong> before you can play, ' +
-        'do lessons, use the playground, or anything else. Nothing works until then - to keep you safe! 🛡️</p>' +
-        '<div style="background:#07090f;border:1px solid #151c2a;border-radius:14px;padding:16px;margin:18px 0;text-align:left;">' +
-          '<label style="font-size:0.82rem;font-weight:800;color:#94a9c3;">👨‍👩‍👧 Is a parent or guardian with you right now?</label>' +
-          '<p style="font-size:0.8rem;color:#8494a8;margin:4px 0 10px;">We\'ll email them the approval link - they can tap it on their own phone.</p>' +
-          '<button id="c4kLockApprove" style="width:100%;padding:12px;border:none;border-radius:10px;' +
-            'background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">' +
-            '✅ Yes - email them now</button>' +
-          '<p id="c4kLockApproveMsg" style="font-size:0.82rem;margin:8px 0 0;min-height:1em;"></p>' +
-        '</div>' +
-        '<div style="background:#07090f;border:1px solid #151c2a;border-radius:14px;padding:16px;margin:18px 0;text-align:left;">' +
-          '<label style="font-size:0.82rem;font-weight:800;color:#94a9c3;">Or send it to a different address</label>' +
-          '<input id="c4kLockEmail" type="email" value="' + this.esc(email) + '" placeholder="grownup@email.com" ' +
-            'style="width:100%;margin-top:6px;padding:11px 13px;border-radius:10px;border:1px solid #23364d;' +
-            'background:#000000;color:#fff;font-family:inherit;font-weight:700;box-sizing:border-box;" />' +
-          '<button id="c4kLockSend" style="width:100%;margin-top:10px;padding:11px;border:1px solid #23364d;border-radius:10px;' +
-            'background:none;color:#b6c4d6;font-weight:800;font-size:0.9rem;cursor:pointer;">' +
-            '📨 Send approval email instead</button>' +
-          '<p id="c4kLockMsg" style="font-size:0.82rem;margin:8px 0 0;color:#7ee0a0;min-height:1em;"></p>' +
-        '</div>' +
-        '<div style="display:flex;align-items:center;gap:10px;color:#687a90;font-size:0.74rem;font-weight:800;margin:6px 0 14px;">' +
-          '<span style="flex:1;height:1px;background:#151c2a;"></span>OR<span style="flex:1;height:1px;background:#151c2a;"></span></div>' +
-        '<div style="background:#07090f;border:1px solid #151c2a;border-radius:14px;padding:16px;margin-bottom:18px;text-align:left;">' +
-          '<label style="font-size:0.82rem;font-weight:800;color:#94a9c3;">🏫 Have a class code from your teacher?</label>' +
-          '<div style="display:flex;gap:8px;margin-top:6px;">' +
-            '<input id="c4kLockCode" maxlength="8" placeholder="CODE" ' +
-              'style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:900;padding:11px 13px;border-radius:10px;border:1px solid #23364d;background:#000000;color:#fff;font-family:inherit;box-sizing:border-box;" />' +
-            '<button id="c4kLockJoin" style="padding:11px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#177cba,#177cba);color:#fff;font-weight:900;cursor:pointer;">Join</button>' +
-          '</div>' +
-          '<p id="c4kLockCodeMsg" style="font-size:0.82rem;margin:8px 0 0;color:#7ee0a0;min-height:1em;"></p>' +
-        '</div>' +
-        '<button id="c4kLockRefresh" style="background:none;border:1px solid #23364d;color:#b6c4d6;font-weight:800;' +
-          'padding:9px 16px;border-radius:50px;cursor:pointer;">✅ My parent approved - check again</button>' +
-        '<p style="color:#687a90;font-size:0.78rem;margin-top:16px;">Need help? Email ' +
-          '<a href="mailto:support@kidvibers.com" style="color:#5fb4e6;">support@kidvibers.com</a></p>' +
-      '</div>';
+      '<form style="width:min(92vw,440px);text-align:center;background:#0e131d;border:1px solid #23364d;border-radius:22px;padding:34px 26px;color:#fff;">' +
+        '<h1 style="font-size:1.5rem;font-weight:900;margin:0 0 10px;">Pick a nickname to start</h1>' +
+        '<p style="color:#b6c4d6;line-height:1.6;margin:0 0 16px;">Use a made-up name, not your real one. We\'ll also erase any email saved on this account.</p>' +
+        '<input id="c4kLockName" maxlength="60" required aria-label="Nickname" placeholder="Nickname" autocomplete="off" ' +
+          'style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid #23364d;background:#000;color:#fff;font:inherit;font-size:16px;box-sizing:border-box;" />' +
+        '<p id="c4kLockMsg" role="alert" style="color:#ff8a8a;font-size:0.88rem;min-height:1.3em;margin:8px 0;"></p>' +
+        '<button type="submit" style="width:100%;padding:13px;border:0;border-radius:50px;background:#177cba;color:#fff;font:inherit;font-weight:900;cursor:pointer;">Start coding</button>' +
+      '</form>';
     document.body.appendChild(ov);
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
-    // On-device approval: get this kid's consent token, then open the full consent flow on the
-    // home page (parent enters name + card last-4 + attestation). No email needed.
-    const apprMsg = ov.querySelector('#c4kLockApproveMsg');
-    ov.querySelector('#c4kLockApprove').onclick = async (e) => {
-      const btn = e.currentTarget; btn.disabled = true; apprMsg.textContent = '';
-      // This used to jump straight into the approval form using a token the server handed
-      // back to this page — i.e. the kid approving themselves. It now emails the parent, who
-      // taps the link on their own phone. Slower by a few seconds, actually verifiable.
-      const { ok, data } = await this.api('/api/consent/self', 'POST', {});
-      apprMsg.style.color = ok ? '#7ee0a0' : '#ff8a8a';
-      apprMsg.textContent = ok
-        ? ('Sent! Check ' + (data.parentEmail || "the parent's inbox") + ' on their phone and tap "Approve".')
-        : ((data && data.error) || 'Could not send the approval email.');
-      if (!ok) btn.disabled = false;
+    ov.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const { ok, data } = await this.api('/api/account/nickname', 'POST', { nickname: ov.querySelector('#c4kLockName').value });
+      if (ok) location.reload();
+      else ov.querySelector('#c4kLockMsg').textContent = (data && data.error) || 'That didn\'t work. Please try again.';
     };
-    const msg = ov.querySelector('#c4kLockMsg');
-    ov.querySelector('#c4kLockSend').onclick = async (e) => {
-      const btn = e.currentTarget; btn.disabled = true;
-      const pe = ov.querySelector('#c4kLockEmail').value.trim();
-      const { ok, data } = await this.api('/api/consent/resend', 'POST', { parentEmail: pe });
-      msg.style.color = ok ? '#7ee0a0' : '#ff8a8a';
-      msg.textContent = ok ? ('Sent! We emailed ' + (data.parentEmail || 'your parent') + '. Ask them to tap the approval link.')
-                           : (data.error || 'Could not send. Check the email address.');
-      btn.disabled = false;
-    };
-    // A teacher code joins the kid to a classroom, which grants school consent and unlocks them.
-    const codeMsg = ov.querySelector('#c4kLockCodeMsg');
-    ov.querySelector('#c4kLockJoin').onclick = async (e) => {
-      const btn = e.currentTarget;
-      const code = (ov.querySelector('#c4kLockCode').value || '').trim().toUpperCase();
-      if (!code) { codeMsg.style.color = '#ff8a8a'; codeMsg.textContent = 'Enter your class code.'; return; }
-      btn.disabled = true;
-      const { ok, data } = await this.api('/api/class/join', 'POST', { code });
-      codeMsg.style.color = ok ? '#7ee0a0' : '#ff8a8a';
-      if (ok) {
-        codeMsg.textContent = '✅ Joined ' + (data.groupName || 'the classroom') + '! Unlocking...';
-        setTimeout(() => location.reload(), 900);
-      } else {
-        codeMsg.textContent = data.error || 'Could not join. Check the code.';
-        btn.disabled = false;
-      }
-    };
-    ov.querySelector('#c4kLockRefresh').onclick = () => location.reload();
     return true;
   },
 

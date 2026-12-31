@@ -1,7 +1,9 @@
 # App Store listing (draft)
 
 Paste these into App Store Connect. Apple reserves "for kids" and "for children" in the name and
-listing for the Kids Category, so this wording avoids them. Screenshots wait for the new colour.
+listing for the Kids Category, so this wording avoids them.
+
+Bundle ID `com.cxelerate.kidvibers`, version 1.0, build 1.
 
 ## Text
 
@@ -27,7 +29,7 @@ and boss battles.
 - Offline code puzzles when there's no internet
 - An optional daily reminder
 - A family dashboard: see progress, set a daily time limit, download or delete data
-- A parent approves each new account before it can be used
+- Learners sign up with a nickname, with no email or age needed
 - No ads, and everything is free
 
 **Support URL:** https://kidvibers.com/help.html
@@ -37,7 +39,8 @@ and boss battles.
 
 - **Category:** Education. Joining the Kids Category (ages 6–8 or 9–11) is optional and permanent in
   effect: later updates must keep meeting its rules.
-- **Age rating:** answer the questionnaire truthfully: no ads, no purchases, no chat between users.
+- **Age rating:** answer the questionnaire truthfully: no ads, nothing for sale right now, no chat between users.
+  Byte is a chat helper with built-in answers; mention it if a question asks about chatbots.
   Check the questions about user-made content against Vibe Studio and live sessions.
 - **Price:** Free.
 
@@ -47,25 +50,30 @@ These must match `ios/App/App/PrivacyInfo.xcprivacy`. All are linked to the user
 
 | Data | Purpose |
 |---|---|
-| Name | App functionality |
-| Email address (parent) | App functionality |
+| Name (adults; learners give a nickname) | App functionality |
+| Email address (adults only) | App functionality |
 | User ID | App functionality |
 | Other user content (what learners make) | App functionality |
 | Product interaction | App functionality, analytics |
+| Purchase history | App functionality |
+
+Purchase history is listed because the app contains Apple's in-app purchase code, although everything
+is free and nothing can be bought today.
 
 ## Review notes
 
-> KidVibers teaches coding to ages 6–16. A new learner account stays locked until a parent approves it
-> from an email, so please use these accounts, which are already approved:
+> KidVibers teaches coding to ages 6–16. Learners sign up with a nickname, a username and a password. No
+> email, age or real name is collected from them. Test accounts:
 >
 > Learner: USERNAME / PASSWORD
 > Parent: USERNAME / PASSWORD
 >
-> Account deletion: Settings (gear) → Delete my account.
+> Account deletion: log in as the parent, then Settings (gear) → Delete my account. This also deletes
+> their learners. A learner who signed up alone can delete their account the same way. A parent can delete one learner from the family dashboard.
 > Links that leave the app are behind a parental gate.
 > Works without a connection: turn on Airplane Mode and open the app to get offline code puzzles.
 > Reminders: Settings → Daily coding reminders (a local notification).
-> The app has no purchases, ads or third-party analytics.
+> Everything is free: no purchases are offered in this version. No ads or third-party analytics.
 
-Create the two accounts on the live site, approve the learner, and type their details straight into
+Create the two accounts on the live site and type their details straight into
 App Store Connect. Don't save the passwords in this file.

@@ -122,11 +122,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div id="kidsList"></div>
     </div>
 
-    <!-- Self-service account deletion. Not shown to kids: their account is removed by a
-         parent/guardian instead (see the Kids card on the guardian's own settings), which is
-         the expected pattern for a children's product rather than letting a young child
-         unilaterally delete their own progress. Not shown to district/school accounts either
-         — other schools may depend on that login, so it's a support-request instead. -->
+    <!-- Self-service account deletion. A kid in a family or class doesn't see it: their grown-up
+         deletes the account from their own settings. -->
     <div class="card" id="dangerCard" style="display:none;border-color:rgba(239,68,68,.35);">
       <h2 style="color:#f87171;">⚠️ Delete my account</h2>
       <p class="hint" id="dangerHint">Permanently deletes your login and every kid under it. This cannot be undone.</p>
@@ -154,7 +151,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="index.html?login=1" class="btn btn-primary">Go to log in</a>
   </div>
 
-  <script src="auth.js?v=220"></script>
+  <script src="auth.js?v=222"></script>
   <script>
     let ME = null;
     (async () => {
@@ -162,9 +159,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!ME) { document.getElementById('stGate').style.display = ''; return; }
       document.getElementById('stMain').style.display = '';
       document.getElementById('homeLink').href = C4K.homeFor(ME);
-      // Kids can't log themselves out — only a parent/guardian can (except demo accounts).
+      // A kid in a family or class can't log out; their grown-up does it (except demo accounts).
       const isDemo = ME.username && ME.username.toLowerCase().includes('demo');
-      if (ME.role === 'kid' && !isDemo) document.getElementById('logoutBtn').style.display = 'none';
+      if (ME.role === 'kid' && ME.familyId != null && !isDemo) document.getElementById('logoutBtn').style.display = 'none';
       document.getElementById('meName').value = ME.name || '';
       document.getElementById('meUser').value = ME.username || '';
       document.getElementById('meEmail').value = ME.parentEmail || '';
@@ -179,8 +176,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       const isKid = ME.role === 'kid';
       if (isKid) {
-        // Kids can't change their own - a parent must.
-        document.getElementById('acctHint').textContent = 'Ask a parent or guardian to change your username or email for you.';
+        // The server doesn't let kids change these.
+        document.getElementById('acctHint').textContent = 'This is the name and username you use on KidVibers.';
+        if (!ME.parentEmail) document.getElementById('meEmail').closest('.field').style.display = 'none';
         document.getElementById('meUser').disabled = true;
         document.getElementById('meEmail').disabled = true;
         document.getElementById('meSaveBtn').style.display = 'none';
@@ -196,11 +194,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
       // Recent logins — shown for any account role that isn't a kid (kids share family devices a lot).
       if (!isKid) { document.getElementById('loginsCard').style.display = ''; loadLogins(); }
-      // Delete my account — parent/teacher only, and only a direct (non-district) account.
-      // District/school plans are excluded here in the UI too, not just server-side, so nobody
-      // sees a button that would just come back with "contact support" every time.
-      if ((ME.role === 'parent' || ME.role === 'teacher') && !ME.isDistrict) {
+      // Delete my account: grown-ups, and kids with no family or class to do it for them.
+      // A school inside a district is left out, because the server refuses it.
+      const soloKid = isKid && ME.familyId == null;
+      if (soloKid || ME.role === 'parent' || (ME.role === 'teacher' && !ME.partOfDistrict)) {
         document.getElementById('dangerCard').style.display = '';
+        if (soloKid) document.getElementById('dangerHint').textContent = 'Permanently deletes your login and everything you made. This cannot be undone.';
         if (ME.role === 'teacher') document.getElementById('dangerHint').textContent =
           'Permanently deletes your login and every student in your classroom. This cannot be undone.';
       }

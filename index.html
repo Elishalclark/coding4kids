@@ -196,7 +196,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- Forgot-password mini-form -->
         <div id="forgotBox" style="display:none;padding:8px 24px 24px;">
           <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:12px;">Enter your username or email and we'll send a link to pick a <strong>new username and password</strong>.</p>
-          <p style="color:var(--text-faint);font-size:0.8rem;margin-bottom:12px;">👨‍👩‍👧 For a kid's account the link goes to the <strong>parent's</strong> email, not the child's — a grown-up sets the new login.</p>
+          <p style="color:var(--text-faint);font-size:0.8rem;margin-bottom:12px;">Kid accounts have no email, so a link only works if a parent or teacher runs the account.</p>
           <input type="text" id="forgotWho" placeholder="Your username or email" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);width:100%;box-sizing:border-box;margin-bottom:12px;" />
           <button type="button" class="btn btn-primary btn-lg" style="width:100%;" id="forgotBtn" onclick="submitForgot()">Email me a link</button>
           <p id="forgotMsg" style="color:var(--text-dim);font-weight:700;font-size:0.86rem;margin-top:10px;min-height:1em;"></p>
@@ -224,24 +224,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- SIGN UP VIEW (the kid signup, moved off the home page) -->
       <div id="signupView" style="display:none;padding:16px 24px 24px;">
-        <div style="background:linear-gradient(135deg,#16a34a,#22c55e);border-radius:12px;padding:12px 14px;margin-bottom:14px;text-align:center;">
-          <div style="font-size:1rem;font-weight:900;color:#fff;">🎉 Everything is free — every lesson, every world, Byte the AI buddy.</div>
-          <div style="color:#dcfce7;font-size:0.85rem;margin-top:2px;">No trial, no credit card, nothing to upgrade to.</div>
-        </div>
-        <!-- Three ways in. Family and classroom signup already existed, but only as two small
+        <!-- Four ways in. Family and classroom signup already existed, but only as two small
              text links below the fold of this panel, so most people never saw that anything
              but a kid account was on offer. These open the same modals. -->
-        <div style="display:flex;gap:6px;margin-bottom:14px;" id="signupTabs">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;" id="signupTabs">
           <button type="button" class="su-tab on" data-su="kid" onclick="pickSignup('kid')">🧒 Kid</button>
           <button type="button" class="su-tab" data-su="parent" onclick="pickSignup('parent')">👨‍👩‍👧 Family</button>
-          <button type="button" class="su-tab" data-su="teacher" onclick="pickSignup('teacher')">🏫 Teacher</button>
+          <button type="button" class="su-tab" data-su="teacher" onclick="pickSignup('teacher')">🍎 Teacher</button>
+          <button type="button" class="su-tab" data-su="district" onclick="pickSignup('district')">🏛️ District</button>
         </div>
         <style>
           .su-tab{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);
             color:var(--text-dim);font-family:inherit;font-weight:800;font-size:0.82rem;cursor:pointer;}
           .su-tab.on{background:var(--purple);border-color:var(--purple);color:#fff;}
         </style>
-        <p id="signupSubtitle" style="color:var(--text-dim);font-size:0.88rem;margin-bottom:12px;">A name and one email, then a few fun questions. A grown-up says yes before you start.</p>
+        <p id="signupSubtitle" style="color:var(--text-dim);font-size:0.88rem;margin-bottom:12px;">Pick a nickname, a username and a password, then start coding.</p>
         <!-- Parents can sign up fast with Google -->
         <div style="margin-bottom:12px;">
           <div style="font-weight:800;font-size:0.78rem;color:var(--text-faint);margin-bottom:6px;">👨‍👩‍👧 Parent? Sign up in one tap:</div>
@@ -252,23 +249,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <form id="signupForm" onsubmit="handleSignup(event)" style="display:flex;flex-direction:column;gap:12px;">
           <input type="text" id="suWebsite" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
-          <!-- Two short steps. The one email is the grown-up's: it's where the approval link goes. -->
-          <div id="suStep1" style="display:flex;flex-direction:column;gap:12px;">
-            <input type="text" id="suName" placeholder="First name" aria-label="First name" autocomplete="off" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-            <input type="email" id="suEmail" placeholder="Grown-up's email" aria-label="Grown-up's email" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-            <p class="signup-fine" style="margin:0;font-size:0.78rem;">Kids: ask a grown-up for theirs. We email them a link to say yes, plus KidVibers news they can turn off anytime.</p>
-            <button type="submit" class="btn btn-primary btn-lg">Continue →</button>
-          </div>
-          <div id="suStep2" style="display:none;flex-direction:column;gap:12px;">
-            <input type="text" id="suUsername" placeholder="Pick a username (3-20 letters/numbers)" aria-label="Username" autocomplete="username" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-            <input type="password" id="suPassword" placeholder="Create a password (min 6 characters)" aria-label="Password" autocomplete="new-password" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-            <button type="submit" class="btn btn-primary btn-lg" id="suGo">Continue →</button>
-            <button type="button" class="btn btn-outline" onclick="signupStep(1)">← Back</button>
-          </div>
+          <!-- No email, age or real name: see apiSignup before asking for any. -->
+          <input type="text" id="suName" placeholder="Nickname (not your real name)" aria-label="Nickname" autocomplete="off" maxlength="60" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+          <input type="text" id="suUsername" placeholder="Pick a username (3-20 letters/numbers)" aria-label="Username" autocomplete="username" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+          <input type="password" id="suPassword" placeholder="Create a password (min 6 characters)" aria-label="Password" autocomplete="new-password" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+          <p class="signup-fine" style="margin:0;font-size:0.78rem;">Write your password down. We can't send you a new one.</p>
+          <button type="submit" class="btn btn-primary btn-lg" id="suGo">Start coding →</button>
         </form>
         <div id="signupSuccess" class="signup-success hidden" style="margin-top:10px;"></div>
-        <p class="signup-fine" style="margin-top:10px;font-size:0.76rem;">👨‍👩‍👧 We keep a parent in the loop on every account and you can manage or remove it anytime. By signing up you agree to our <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a>.</p>
-        <p class="signup-fine" style="margin-top:8px;font-size:0.8rem;">👨‍👩‍👧 A parent? <a href="#" onclick="openParentSignup();return false;">Create a Family account</a> · 🍎 A teacher? <a href="#" onclick="openTeacherSignup();return false;">Create a Classroom</a></p>
+        <p class="signup-fine" style="margin-top:10px;font-size:0.76rem;">By signing up you agree to our <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a>.</p>
+        <p class="signup-fine" style="margin-top:8px;font-size:0.8rem;">👨‍👩‍👧 A parent? <a href="#" onclick="openParentSignup();return false;">Create a Family account</a> · 🍎 A teacher? <a href="#" onclick="openTeacherSignup();return false;">Create a Classroom</a> · 🏛️ A school or district? <a href="#" onclick="openSchoolSignup('district');return false;">Create a District account</a></p>
       </div>
     </div>
   </div>
@@ -392,7 +382,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="chat-header">
         <span class="chat-avatar">🏫</span>
         <div style="flex:1;">
-          <div class="chat-name">Create a School Account</div>
+          <div class="chat-name">Create a School or District Account</div>
           <div class="chat-status">Pick a plan, then add students</div>
         </div>
         <button class="modal-close" onclick="closeSchoolSignup()">✕</button>
@@ -416,7 +406,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <input type="password" id="scPassword" placeholder="Create a password (min 6 chars)" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
         <div id="schoolPlanNote" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.82rem;color:var(--text-dim);">✅ Free — your <strong>School Plan</strong> with unlimited students. Create the account and you can add students straight away.</div>
         <div id="schoolError" style="color:#f87171;font-weight:700;font-size:0.88rem;min-height:18px;"></div>
-        <button type="submit" class="btn btn-primary btn-lg">Continue to Payment →</button>
+        <button type="submit" class="btn btn-primary btn-lg">Create account →</button>
       </form>
     </div>
   </div>
@@ -438,30 +428,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <!-- PARENT INVITE (after a kid signs up) -->
-  <div class="modal-overlay hidden" id="inviteModal">
-    <div class="modal" style="max-width:460px;">
-      <div class="chat-header">
-        <span class="chat-avatar">👨‍👩‍👧</span>
-        <div style="flex:1;"><div class="chat-name">Invite Your Parent</div><div class="chat-status">Connect a grown-up to your account</div></div>
-      </div>
-      <div style="padding:22px 24px 26px;text-align:center;">
-        <div id="inviteApproveBlock" style="display:none;background:linear-gradient(135deg,#151c2a,#1e5a85 60%,#177cba);border:1px solid var(--border-bright);border-radius:12px;padding:16px;margin-bottom:18px;">
-          <p style="font-weight:800;margin-bottom:4px;">👨‍👩‍👧 Is a parent or guardian with you right now?</p>
-          <p style="color:#e4eef6;font-size:0.85rem;margin-bottom:12px;">They can approve your account in 30 seconds on this device - no email needed.</p>
-          <button class="btn btn-primary btn-full" onclick="approveOnDevice()">Yes - approve on this device ✅</button>
-        </div>
-        <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:16px;">Or scan this QR code (a parent can scan it with their phone) so your parent can make their own account and connect to yours.</p>
-        <img id="inviteQr" alt="Parent signup QR code" width="180" height="180" style="background:#fff;border-radius:12px;padding:8px;" />
-        <div style="margin:16px 0;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:left;">
-          <div style="font-size:0.72rem;font-weight:800;color:var(--text-faint);text-transform:uppercase;margin-bottom:6px;">📧 Email to <span id="inviteEmail">your parent</span></div>
-          <p style="font-size:0.85rem;color:var(--text-dim);line-height:1.5;">“<span id="inviteKid">Your kid</span> just joined KidVibers! Tap the button to create your parent account and connect.”</p>
-          <a id="inviteEmailBtn" href="#" class="btn btn-primary" style="margin-top:10px;">Sign My Kid and Myself Up</a>
-        </div>
-        <button class="btn btn-outline btn-full" onclick="finishInvite()">Continue to my dashboard →</button>
-      </div>
-    </div>
-  </div>
-
   <!-- PARENTAL CONSENT (COPPA) -->
   <div class="modal-overlay hidden" id="consentModal">
     <div class="modal" style="max-width:460px;">
@@ -575,8 +541,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </script>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="auth.js?v=220"></script>
-  <script src="app.js?v=221"></script>
+  <script src="auth.js?v=222"></script>
+  <script src="app.js?v=222"></script>
   <script src="tour.js?v=220"></script>
   <script>
     if (new URLSearchParams(location.search).get('startTour') === '1') {
@@ -584,7 +550,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       window.addEventListener('DOMContentLoaded', () => { if (typeof openLogin === 'function') openLogin('signup'); });
     }
   </script>
-  <script src="help-bot.js?v=220" defer></script>
+  <script src="help-bot.js?v=222" defer></script>
   <script src="pwa.js?v=220" defer></script>
   <script src="editor.js?v=220" defer></script>
 </body>
