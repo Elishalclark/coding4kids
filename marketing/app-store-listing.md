@@ -29,7 +29,7 @@ and boss battles.
 - Offline code puzzles when there's no internet
 - An optional daily reminder
 - A family dashboard: see progress, set a daily time limit, download or delete data
-- Learners sign up with a nickname, with no email or age needed
+- Learners sign up with a username and email, with no age or real name needed
 - No ads, and everything is free
 
 **Support URL:** https://kidvibers.com/help.html
@@ -50,8 +50,8 @@ These must match `ios/App/App/PrivacyInfo.xcprivacy`. All are linked to the user
 
 | Data | Purpose |
 |---|---|
-| Name (adults; learners give a nickname) | App functionality |
-| Email address (adults only) | App functionality |
+| Name (adults; learners give a username) | App functionality |
+| Email address | App functionality |
 | User ID | App functionality |
 | Other user content (what learners make) | App functionality |
 | Product interaction | App functionality, analytics |
@@ -62,8 +62,8 @@ is free and nothing can be bought today.
 
 ## Review notes
 
-> KidVibers teaches coding to ages 6–16. Learners sign up with a nickname, a username and a password. No
-> email, age or real name is collected from them. Test accounts:
+> KidVibers teaches coding to ages 6–16. Learners sign up with a username, an email and a password. No
+> age or real name is collected from them. Test accounts:
 >
 > Learner: USERNAME / PASSWORD
 > Parent: USERNAME / PASSWORD

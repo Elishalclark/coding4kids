@@ -196,7 +196,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- Forgot-password mini-form -->
         <div id="forgotBox" style="display:none;padding:8px 24px 24px;">
           <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:12px;">Enter your username or email and we'll send a link to pick a <strong>new username and password</strong>.</p>
-          <p style="color:var(--text-faint);font-size:0.8rem;margin-bottom:12px;">Kid accounts have no email, so a link only works if a parent or teacher runs the account.</p>
+          <p style="color:var(--text-faint);font-size:0.8rem;margin-bottom:12px;">If a parent runs your account, the link goes to them. No email on your account? Ask the parent or teacher who set it up.</p>
           <input type="text" id="forgotWho" placeholder="Your username or email" class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);width:100%;box-sizing:border-box;margin-bottom:12px;" />
           <button type="button" class="btn btn-primary btn-lg" style="width:100%;" id="forgotBtn" onclick="submitForgot()">Email me a link</button>
           <p id="forgotMsg" style="color:var(--text-dim);font-weight:700;font-size:0.86rem;margin-top:10px;min-height:1em;"></p>
@@ -238,7 +238,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             color:var(--text-dim);font-family:inherit;font-weight:800;font-size:0.82rem;cursor:pointer;}
           .su-tab.on{background:var(--purple);border-color:var(--purple);color:#fff;}
         </style>
-        <p id="signupSubtitle" style="color:var(--text-dim);font-size:0.88rem;margin-bottom:12px;">Pick a nickname, a username and a password, then start coding.</p>
+        <p id="signupSubtitle" style="color:var(--text-dim);font-size:0.88rem;margin-bottom:12px;">Pick a username and add an email, then make a password.</p>
         <!-- Parents can sign up fast with Google -->
         <div style="margin-bottom:12px;">
           <div style="font-weight:800;font-size:0.78rem;color:var(--text-faint);margin-bottom:6px;">👨‍👩‍👧 Parent? Sign up in one tap:</div>
@@ -249,12 +249,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <form id="signupForm" onsubmit="handleSignup(event)" style="display:flex;flex-direction:column;gap:12px;">
           <input type="text" id="suWebsite" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
-          <!-- No email, age or real name: see apiSignup before asking for any. -->
-          <input type="text" id="suName" placeholder="Nickname (not your real name)" aria-label="Nickname" autocomplete="off" maxlength="60" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="text" id="suUsername" placeholder="Pick a username (3-20 letters/numbers)" aria-label="Username" autocomplete="username" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <input type="password" id="suPassword" placeholder="Create a password (min 6 characters)" aria-label="Password" autocomplete="new-password" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
-          <p class="signup-fine" style="margin:0;font-size:0.78rem;">Write your password down. We can't send you a new one.</p>
-          <button type="submit" class="btn btn-primary btn-lg" id="suGo">Start coding →</button>
+          <!-- Two steps: username and email, then a password. The password box stays disabled
+               on step 1 so the browser doesn't ask for it early. See signupStep in app.js. -->
+          <div id="suStep1" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="text" id="suUsername" placeholder="Pick a username (3-20 letters/numbers)" aria-label="Username" autocomplete="username" autocapitalize="none" pattern="[A-Za-z0-9_]{3,20}" title="3-20 letters, numbers or underscores" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+            <input type="email" id="suEmail" placeholder="Email address" aria-label="Email address" autocomplete="email" maxlength="254" required class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+            <p class="signup-fine" style="margin:0;font-size:0.78rem;">Don't use your real name as your username. We use your email to help you get back in if you forget your password.</p>
+          </div>
+          <div id="suStep2" style="display:none;flex-direction:column;gap:12px;">
+            <input type="password" id="suPassword" placeholder="Make a password (min 6 characters)" aria-label="Password" autocomplete="new-password" minlength="6" maxlength="200" required disabled class="form-input" style="background:var(--bg);color:var(--text);border-color:var(--border);" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" id="suGo">Next →</button>
+          <button type="button" class="btn btn-outline" id="suBack" style="display:none;" onclick="signupStep(1)">← Back</button>
         </form>
         <div id="signupSuccess" class="signup-success hidden" style="margin-top:10px;"></div>
         <p class="signup-fine" style="margin-top:10px;font-size:0.76rem;">By signing up you agree to our <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a>.</p>
@@ -411,22 +417,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 
-  <!-- PLACEMENT QUIZ (after a kid signs up: finds the best plan + starting world) -->
-  <div class="modal-overlay hidden" id="quizModal">
-    <div class="modal" style="max-width:520px;">
-      <div class="chat-header">
-        <span class="chat-avatar">🧭</span>
-        <div style="flex:1;"><div class="chat-name">Find Your Path</div><div class="chat-status">A quick quiz to set you up just right</div></div>
-      </div>
-      <div style="padding:8px 24px 26px;">
-        <div id="quizProgress" style="height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden;margin:10px 0 18px;">
-          <div id="quizBar" style="height:100%;width:0%;background:linear-gradient(90deg,#177cba,#177cba);transition:width .25s;"></div>
-        </div>
-        <div id="quizBody"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- PARENT INVITE (after a kid signs up) -->
   <!-- PARENTAL CONSENT (COPPA) -->
   <div class="modal-overlay hidden" id="consentModal">
@@ -542,7 +532,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="auth.js?v=222"></script>
-  <script src="app.js?v=222"></script>
+  <script src="app.js?v=223"></script>
   <script src="tour.js?v=220"></script>
   <script>
     if (new URLSearchParams(location.search).get('startTour') === '1') {
@@ -550,7 +540,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       window.addEventListener('DOMContentLoaded', () => { if (typeof openLogin === 'function') openLogin('signup'); });
     }
   </script>
-  <script src="help-bot.js?v=222" defer></script>
+  <script src="help-bot.js?v=223" defer></script>
   <script src="pwa.js?v=220" defer></script>
   <script src="editor.js?v=220" defer></script>
 </body>

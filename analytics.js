@@ -100,7 +100,7 @@
   var style = document.createElement("style");
   style.textContent =
     'a[href*="pricing"], a[href*="checkout.html"], a[href*="gift.html"], ' +
-    '[onclick="quizSeePlans()"], #pricingTeaser, #pricingModal, #upgradePricing, ' +
+    '#pricingTeaser, #pricingModal, #upgradePricing, ' +
     '#teacherUpgrade, #lockScreen p, #lockScreen h2, .pro-pill, .pro-badge, .kv-web-only { display: none !important; } ' +
     // The locked-game screen keeps its padlock, without the "Pro game" wording.
     '#lockScreen::after { content: "Log in to play this game."; font-size: 1.2rem; font-weight: 800; display: block; } ' +

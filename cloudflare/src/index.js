@@ -907,14 +907,16 @@ async function apiSignup(env, request, data) {
   // Throttle mass account creation: max 6 new accounts per IP per hour.
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (await rateLimited(env, `signup:${ip}`, 6, 3600)) return json({ error: "Too many sign-ups from here. Please try again later." }, 429);
-  const name = (data.name || "").trim();
   const username = (data.username || "").trim();
+  // The form no longer asks for a nickname; app versions that still send one keep it.
+  const name = (data.name || "").trim() || username;
+  const email = (data.email || "").trim().toLowerCase();
   const password = data.password || "";
-  // Kids sign up with a nickname, a username and a password, and start straight away: no email,
-  // age or real name is asked for or kept. That is what makes it reasonable not to wait for a
-  // parent, so never store contact details here (older app versions still send an email, which
-  // is ignored) without bringing a parent's approval back.
-  const err = validateCredentials(name, username, password) || contentIssue(name) || contentIssue(username);
+  // Kids sign up with a username, an email and a password. No age or real name is asked for.
+  // The email is only for getting back into the account (apiForgotPassword); the marketing
+  // blast skips kid accounts, and it must stay that way.
+  const err = validateCredentials(name, username, password) || contentIssue(name) || contentIssue(username)
+    || (validEmail(email) ? null : "Please enter a valid email address.");
   if (err) return json({ error: err }, 400);
   // Check if a launch Pro slot is available - first 50 kids get 30 days of Pro free.
   const slotsUsed = await launchSlotsUsed(env);
@@ -927,7 +929,7 @@ async function apiSignup(env, request, data) {
   const trialEnds = EVERYTHING_FREE ? null
     : new Date(Date.now() + planDays * 86400000).toISOString().replace(/\.\d+Z$/, "Z");
   const r = await createUser(env, {
-    role: "kid", name, username, password, email: "", plan: planName, trial_ends: trialEnds,
+    role: "kid", name, username, password, email: "", kid_email: email, plan: planName, trial_ends: trialEnds,
     consent_status: "not_required",
   });
   if (r.error) return json({ error: r.error }, r.status || 400);
@@ -5783,16 +5785,18 @@ async function apiForgotPassword(env, request, data) {
   const generic = json({ ok: true, message: "If an account matches, we've emailed a reset link to the email on the account." });
   if (!who || await rateLimited(env, `forgot:${who.toLowerCase()}`, 3, 600)) return generic;
   const row = await env.DB.prepare(
-    "SELECT * FROM users WHERE (username=? OR parent_email=? OR kid_email=?) AND role IN ('kid','parent','teacher') LIMIT 1"
-  ).bind(who, who, who).first();
-  // A child's link goes to the parent. Everyone else gets their own address.
-  const to = row && (row.role === "kid" ? row.parent_email : (row.parent_email || row.kid_email));
+    "SELECT * FROM users WHERE (username=? OR LOWER(parent_email)=LOWER(?) OR LOWER(kid_email)=LOWER(?)) AND role IN ('kid','parent','teacher') " +
+    "ORDER BY (username=?) DESC, (role='kid') LIMIT 1"
+  ).bind(who, who, who, who).first();
+  // A child's link goes to the parent when one runs the account, otherwise to the address the
+  // child signed up with.
+  const to = row && (row.parent_email || row.kid_email);
   if (row && to) {
     const token = randToken(24);
     const expires = new Date(Date.now() + 2 * 3600000).toISOString().replace(/\.\d+Z$/, "Z");
     await env.DB.prepare("UPDATE users SET reset_token=?, reset_expires=? WHERE id=?").bind(token, expires, row.id).run();
     const url = `${siteUrl(env, request)}/reset.html?token=${token}`;
-    const forKid = row.role === "kid";
+    const forKid = row.role === "kid" && !!row.parent_email;
     await sendEmail(env, to, forKid ? `New login for ${cleanName(row.name || "your child")} on KidVibers` : "Reset your KidVibers password",
       forKid
         ? `<p>Someone asked for a new login for <strong>${cleanName(row.name || "your child")}</strong> (username <strong>${escHtml(row.username)}</strong>) on KidVibers.</p>

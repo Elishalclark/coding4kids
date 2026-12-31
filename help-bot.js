@@ -4,9 +4,9 @@
 (function () {
   const FORM = 'https://forms.gle/ord5haJP4cpQz8UA8';
   const TOPICS = [
-    { keys: 'password passwords forgot forget reset login log sign username', q: 'I forgot my password', a: 'On the login screen, tap "Forgot password?". Parents and teachers get a reset link by email. Kids in a family or class: they can reset it for you. If you signed up on your own we have no email for you, so you will need to make a new account.' },
+    { keys: 'password passwords forgot forget reset login log sign username', q: 'I forgot my password', a: 'On the login screen, tap "Forgot password?". Parents and teachers get a reset link by email. If you signed up with your own email, you get one too. Kids in a family or class: a parent or teacher can reset it for you.' },
     { keys: 'free price prices cost costs pay money plan plans buy', q: 'Is it free?', a: 'Yes. You can start free with no credit card.' },
-    { keys: 'parent parents mom dad approve approval consent permission guardian', q: 'Do I need a parent to sign up?', a: 'No. Pick a nickname, a username and a password and start coding. Use a made-up name, not your real one.' },
+    { keys: 'parent parents mom dad approve approval consent permission guardian', q: 'Do I need a parent to sign up?', a: 'No. Pick a username, add an email, make a password and start coding. Use a made-up name, not your real one.' },
     { keys: 'class classroom teacher', q: 'I have a class code', a: 'Log in, open your dashboard, and enter the code to join your class.' },
     { keys: 'live session sessions join library', q: 'How do live sessions work?', a: 'Tap "Join a Session" on the home page, type the code, and pick a nickname. No sign-up needed.' },
     { keys: 'wrong problem broken bug report', q: 'Something is wrong or made me uncomfortable', a: 'Tell a grown-up you trust. You can also send us a report, and a real person will read it.', link: ['Send a report', FORM] },

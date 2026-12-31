@@ -35,15 +35,28 @@ async function seeDemo(btn) {
   if (btn) { btn.innerHTML = orig; btn.style.pointerEvents = ''; }
 }
 
+// Sign-up is two steps: username and email, then a password.
+function signupStep(n) {
+  const second = n === 2, pw = document.getElementById('suPassword');
+  document.getElementById('suStep1').style.display = second ? 'none' : 'flex';
+  document.getElementById('suStep2').style.display = second ? 'flex' : 'none';
+  document.getElementById('suBack').style.display = second ? '' : 'none';
+  document.getElementById('suGo').textContent = second ? 'Start coding →' : 'Next →';
+  document.getElementById('signupSuccess').classList.add('hidden');
+  pw.disabled = !second;
+  document.getElementById(second ? 'suPassword' : 'suUsername').focus();
+}
+
 async function handleSignup(e) {
   e.preventDefault();
+  if (document.getElementById('suPassword').disabled) { signupStep(2); return; }
   const success = document.getElementById('signupSuccess');
   success.classList.add('hidden');
   let ref = '';
   try { ref = localStorage.getItem('c4k_ref') || ''; } catch (e) {}
   const payload = {
-    name: document.getElementById('suName').value.trim(),
     username: document.getElementById('suUsername').value.trim(),
+    email: document.getElementById('suEmail').value.trim(),
     password: document.getElementById('suPassword').value,
     referralCode: ref,
     website: document.getElementById('suWebsite') ? document.getElementById('suWebsite').value : '',  // honeypot
@@ -60,8 +73,7 @@ async function handleSignup(e) {
       : `🎉 Welcome, ${C4K.esc(data.user.name)}!`;
     document.getElementById('signupForm').reset();
     loadLaunchBanner();
-    closeLogin();                              // close the auth modal before the quiz opens
-    startQuiz(data);
+    window.location.href = C4K.homeFor(data.user);
   } else {
     success.style.background = 'rgba(239,68,68,0.25)';
     success.textContent = '⚠️ ' + (data.error || "Can't reach the server right now - please try again in a moment.");
@@ -180,7 +192,7 @@ function switchAuthTab(view) {
   document.getElementById('tabSignup').classList.toggle('active', isSignup);
   closeForgot();
   renderGoogleBtn();   // both tabs have a Google button
-  if (isSignup) { loadLaunchBanner(); const n = document.getElementById('suName'); if (n) n.focus(); }
+  if (isSignup) { loadLaunchBanner(); signupStep(1); }
   else { const u = document.getElementById('loginUsername'); if (u) u.focus(); }
 }
 function openLogin(view) {
@@ -362,98 +374,6 @@ function closePricing() { document.getElementById('pricingModal').classList.add(
 document.getElementById('pricingModal')?.addEventListener('click', (e) => {
   if (e.target.id === 'pricingModal') closePricing();
 });
-
-// ── Placement quiz (after a kid signs up) ──
-// Questions are loaded from the server (editable by the super admin) and fall back to this default.
-// The first 6 questions map by position to the recommendation logic on the server.
-let QUIZ_QUESTIONS = [
-  { q: '🎂 How old are you?', opts: ['6 to 8', '9 to 11', '12 to 14', '15 or older'] },
-  { q: '💡 Have you coded before?', opts: ['Never tried it', 'A little (Scratch/blocks)', 'Some Python or similar', 'Yes, I build things'] },
-  { q: '🚀 What do you most want to make?', opts: ['🎮 Games', '🌐 Websites', '🎨 Art & stories', '🤖 Smart AI stuff'] },
-  { q: '⏰ How much will you practice?', opts: ['Here and there', 'About 15 min most days', 'I want to go deep daily'] },
-  { q: '🤝 Want an AI buddy to explain things & give hints?', opts: ['Yes please!', 'Maybe later', 'I like figuring it out myself'] },
-  { q: '👨‍👩‍👧 Is it just you, or will siblings learn too?', opts: ['Just me', 'Me + my brothers/sisters'] },
-];
-let quizState = null;
-const AGE_QUESTION = /how old|your age/i;
-
-async function startQuiz(data) {
-  // Pull the latest (admin-editable) quiz; fall back to the built-in default on any error.
-  try {
-    const res = await fetch('/api/quiz/config');
-    if (res.ok) { const j = await res.json(); if (j.quiz && j.quiz.length) QUIZ_QUESTIONS = j.quiz; }
-  } catch (e) {}
-  // The saved quiz can still hold the old age question. It isn't asked any more, but the
-  // server scores answers by position, so its slot is kept and filled in at the end.
-  const asked = QUIZ_QUESTIONS.map((q, n) => n).filter(n => !AGE_QUESTION.test(QUIZ_QUESTIONS[n].q));
-  quizState = { data, i: 0, asked, answers: [] };
-  document.getElementById('quizModal').classList.remove('hidden');
-  renderQuiz();
-}
-
-function renderQuiz() {
-  const total = quizState.asked.length;
-  const i = quizState.i;
-  document.getElementById('quizBar').style.width = Math.round((i / total) * 100) + '%';
-  const Q = QUIZ_QUESTIONS[quizState.asked[i]];
-  const body = document.getElementById('quizBody');
-  body.innerHTML =
-    `<div style="font-size:0.78rem;font-weight:800;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Question ${i + 1} of ${total}</div>` +
-    `<h3 style="font-size:1.15rem;font-weight:900;margin-bottom:16px;">${C4K.esc(Q.q)}</h3>` +
-    `<div style="display:flex;flex-direction:column;gap:10px;">` +
-    Q.opts.map((o, idx) =>
-      `<button class="btn btn-outline" style="justify-content:flex-start;text-align:left;font-weight:800;padding:13px 16px;" onclick="answerQuiz(${idx})">${C4K.esc(o)}</button>`
-    ).join('') + `</div>`;
-}
-
-async function answerQuiz(idx) {
-  quizState.answers[quizState.asked[quizState.i]] = idx;
-  quizState.i++;
-  if (quizState.i < quizState.asked.length) { renderQuiz(); return; }
-  // Fill the age slot from coding experience, so experienced coders still start further in.
-  const experienced = (quizState.answers[1] || 0) >= 2;
-  const answers = QUIZ_QUESTIONS.map((q, n) => quizState.answers[n] ?? (experienced ? 2 : 1));
-  // Finished - score it on the server (also saves the result to the account).
-  document.getElementById('quizBar').style.width = '100%';
-  document.getElementById('quizBody').innerHTML =
-    '<div style="text-align:center;padding:24px 0;"><div style="font-size:2.4rem;">🧮</div>' +
-    '<p style="color:var(--text-dim);margin-top:8px;">Finding your perfect path...</p></div>';
-  const { ok, data } = await C4K.api('/api/quiz/submit', 'POST', { answers });
-  if (!ok) { skipQuiz(); return; }   // never block signup if scoring hiccups
-  showQuizResult(data.recommendation);
-}
-
-function showQuizResult(rec) {
-  const body = document.getElementById('quizBody');
-  body.innerHTML =
-    `<div style="text-align:center;">` +
-      `<div style="font-size:2.8rem;">🎉</div>` +
-      `<h3 style="font-size:1.35rem;font-weight:900;margin:6px 0;">${C4K.esc(rec.title)}</h3>` +
-      `<p style="color:var(--text-dim);line-height:1.55;margin-bottom:14px;">${C4K.esc(rec.blurb)}</p>` +
-      `<div style="background:var(--surface-2);border:1px solid var(--border-bright);border-radius:14px;padding:16px;text-align:left;margin-bottom:8px;">` +
-        `<div style="font-size:0.72rem;font-weight:800;color:var(--text-faint);text-transform:uppercase;">Best plan for you</div>` +
-        `<div style="font-size:1.3rem;font-weight:900;color:var(--purple);margin:2px 0 6px;">${C4K.esc(rec.planLabel)} Plan</div>` +
-        `<p style="font-size:0.86rem;color:var(--text-dim);line-height:1.5;">${C4K.esc(rec.planBlurb)}</p>` +
-      `</div>` +
-      `<div style="font-size:0.85rem;color:var(--text-dim);margin:10px 0 16px;">🧭 Starting world: <strong>${C4K.esc(rec.startWorld)}</strong>` +
-        (rec.bonusWorld ? `<br>🎁 Bonus track: <strong>${C4K.esc(rec.bonusWorld)}</strong>` : '') + `</div>` +
-      `<div style="display:flex;flex-direction:column;gap:8px;">` +
-        (rec.plan !== 'free'
-          ? `<button class="btn btn-primary btn-full" onclick="quizSeePlans()">See the ${C4K.esc(rec.planLabel)} plan</button>`
-          : '') +
-        `<button class="btn ${rec.plan === 'free' ? 'btn-primary' : 'btn-outline'} btn-full" onclick="finishQuiz()">Start learning free →</button>` +
-      `</div>` +
-    `</div>`;
-}
-
-function quizSeePlans() { finishQuiz(); setTimeout(openPricing, 350); }
-function skipQuiz() { showQuizResult({ title: "You're all set!", blurb: 'We saved your spot - jump in whenever you like.', planLabel: 'Free', planBlurb: PLAN_FALLBACK, plan: 'free', startWorld: 'Greenwood Basics', bonusWorld: '' }); }
-const PLAN_FALLBACK = 'Start free with starter lessons, badges and the avatar shop. Upgrade any time.';
-function finishQuiz() {
-  document.getElementById('quizModal').classList.add('hidden');
-  const u = (quizState && quizState.data && quizState.data.user) || C4K.user;
-  window.location.href = u ? C4K.homeFor(u) : 'dashboard.html';
-}
 
 let parentLinkToken = null;
 // The signup panel's three tabs. Family and classroom accounts have their own modals already,
