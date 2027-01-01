@@ -10,15 +10,11 @@ const UNIT_NAMES = Object.fromEntries(Object.entries(WORLDS).map(([u, w]) => [u,
 const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
 // ───────────────────────── constants (mirror server.py) ─────────────────────────
-// Everything is free, for everyone, on every plan. Owner's call: with no user base yet, the
-// price was the thing stopping people rather than the thing earning anything.
-//
-// This one switch is the whole mechanism. Flipping it back to false restores paid plans
-// exactly as they were — the plan columns, Stripe wiring, limits and paywalls are all still
-// here and untouched, they're just never the binding constraint while this is true. Accounts
-// created while it's on are stored on real plans ("pro"/"family"), so they don't silently
-// lose anything if it's ever turned off; they'd keep what they were given.
-const EVERYTHING_FREE = true;
+// Everything is free for everyone until this moment (midnight Central on February 1, 2027).
+// After it, plans are limited to what they include, new accounts start on Free, and
+// runPaidSwitch moves accounts that aren't paying to Free. Move the date to delay all of it.
+const PAID_FROM = "2027-02-01T06:00:00Z";
+const everythingFree = () => Date.now() < Date.parse(PAID_FROM);
 
 const TRIAL_DAYS = 3;
 const PRO_LAUNCH_SLOTS = 50;   // first 50 kids get 30 days of Pro free
@@ -49,7 +45,7 @@ const DEFAULT_PLAN_SETTINGS = {
   family: { ai: true,  chatsPerDay: -1,  lessonsPerDay: -1 },
 };
 const TEACHER_PLANS = {
-  teacher:  { label: "Teacher Plan",  price: 24,  students: 100 },
+  teacher:  { label: "Teacher Plan",  price: 17.99,  students: 100 },
   school:   { label: "School Plan",   price: 105, students: 550 },
   district: { label: "District Plan", price: 125, students: -1 },
 };
@@ -301,7 +297,7 @@ function effectivePlan(user) {
   // place instead of hunting down each gate. "family" is kept where it's already set because
   // it's strictly better than pro (unlimited AI chats rather than 100/day) — nobody should
   // come out of this with less than they had.
-  if (EVERYTHING_FREE) return user.plan === "family" ? "family" : "pro";
+  if (everythingFree()) return user.plan === "family" ? "family" : "pro";
   // A referral reward (or other promo) can temporarily grant Pro-level perks
   // (AI + unlimited lessons) on top of whatever plan the account is actually on.
   if (user.promo_pro_until && new Date(user.promo_pro_until) > new Date()) return "pro";
@@ -324,7 +320,7 @@ function planCfg(settings, plan) {
 // some particular tier's number — a teacher, a library and a district all get "unlimited"
 // instead of a teacher being quietly relabelled a District Admin to achieve it.
 function teacherPlanCfg(plan) {
-  if (EVERYTHING_FREE) {
+  if (everythingFree()) {
     const base = TEACHER_PLANS[plan] || NO_TEACHER_PLAN;
     return { ...base, label: base.price ? base.label : "Free — all features", price: 0, students: -1 };
   }
@@ -441,7 +437,7 @@ async function publicUser(env, user) {
     // No countdown while everything is free. An account still sitting on an old expired
     // "trial" row would otherwise light up every "0 days left" nag in the UI despite having
     // full Pro access — the clock is meaningless now, so don't send one.
-    plan: user.plan, effectivePlan: eff, trialDaysLeft: EVERYTHING_FREE ? null : trialDaysLeft(user),
+    plan: user.plan, effectivePlan: eff, trialDaysLeft: everythingFree() ? null : trialDaysLeft(user),
     promoProDaysLeft: promoDaysLeft(user),
     ...teacher,
     hasAI: !!cfg.ai, chatsPerDay: cfg.chatsPerDay | 0, chatsUsedToday: await chatsUsedToday(env, user.id),
@@ -717,7 +713,7 @@ async function apiAuthGoogle(env, request, data) {
   // parent/guardian, so consent is GRANTED right away - the kid can play immediately.
   const r = await createUser(env, {
     role: "kid", name: kidName, username, password, email, age: "", age_years: ageYears,
-    plan: getLaunchPro ? "pro" : "trial", trial_ends: trialEnds,
+    plan: getLaunchPro ? "pro" : everythingFree() ? "trial" : "free", trial_ends: trialEnds,
     consent_status: "granted", consent_method: "google_parent", consent_by: email,
   });
   if (r.error) return json({ error: r.error }, r.status || 400);
@@ -890,6 +886,7 @@ async function createUser(env, opts) {
 }
 
 async function launchSlotsUsed(env) {
+  if (!everythingFree()) return PRO_LAUNCH_SLOTS;   // no free launch month once plans cost money
   const row = await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE role='kid' AND launch_pro=1").first();
   return (row && row.c) || 0;
 }
@@ -925,8 +922,8 @@ async function apiSignup(env, request, data) {
   // Stored as real Pro with no end date, not as a trial that effectivePlan happens to
   // upgrade. Means the account keeps Pro on its own terms even if the switch is ever
   // turned off, and no countdown is ever shown to a child who isn't on a clock.
-  const planName = EVERYTHING_FREE ? "pro" : (getLaunchPro ? "pro" : "trial");
-  const trialEnds = EVERYTHING_FREE ? null
+  const planName = everythingFree() ? "pro" : "free";
+  const trialEnds = everythingFree() ? null
     : new Date(Date.now() + planDays * 86400000).toISOString().replace(/\.\d+Z$/, "Z");
   const r = await createUser(env, {
     role: "kid", name, username, password, email: "", kid_email: email, plan: planName, trial_ends: trialEnds,
@@ -2029,7 +2026,7 @@ async function apiProjectDeleteOwn(env, request, data) {
 // ───────────────────────── parent / teacher / district ─────────────────────────
 const GUARDIAN_ROLES = ["parent", "teacher"];
 const PLAN_LABEL = { free: "Free", pro: "Pro", family: "Family" };
-const PLAN_BLURB = EVERYTHING_FREE ? {
+const planBlurb = (plan) => (everythingFree() ? {
   free: "Everything on KidVibers is free — every lesson, every world, and Byte your AI coding buddy.",
   pro: "You've got everything: all 293 lessons, all 25 worlds, boss battles, and Byte your AI coding buddy. Free, with nothing to buy.",
   family: "You've got everything for the whole family: every lesson, every world, and Byte the AI coding buddy for each kid. Free.",
@@ -2037,7 +2034,7 @@ const PLAN_BLURB = EVERYTHING_FREE ? {
   free: "Start free with starter lessons, badges and the avatar shop. Upgrade any time.",
   pro: "Pro unlocks every lesson plus Byte, your AI coding buddy, for hints and explanations.",
   family: "The Family plan covers up to 4 kids with AI included, so everyone learns together.",
-};
+})[plan];
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 async function genClassCode(env) {
   for (let tries = 0; tries < 50; tries++) {
@@ -2227,12 +2224,12 @@ function recommendFromQuiz(a) {
   // holding everything already.
   let plan;
   if (who === 1) plan = "family";
-  else if (EVERYTHING_FREE || helper === 0 || exp >= 2 || practice === 2) plan = "pro";
+  else if (everythingFree() || helper === 0 || exp >= 2 || practice === 2) plan = "pro";
   else plan = "free";
   const interestWord = { 0: "games", 1: "websites", 2: "art & stories", 3: "smart AI" }[interest] || "code";
   const startWorld = UNIT_NAMES[startUnit] || "Greenwood Basics";
   return {
-    level, plan, planLabel: PLAN_LABEL[plan], planBlurb: PLAN_BLURB[plan],
+    level, plan, planLabel: PLAN_LABEL[plan], planBlurb: planBlurb(plan),
     startUnit, startWorld, bonusUnit, bonusWorld: UNIT_NAMES[bonusUnit] || "",
     title: `You're a ${level}!`,
     blurb: `Based on your answers, we'll start you in ${startWorld} and line up ${interestWord} projects you'll love.`,
@@ -2249,7 +2246,7 @@ async function apiParentSignup(env, request, data) {
   const linkToken = (data.linkToken || "").trim();
   // Family, not free: unlimited AI chats rather than Pro's 100/day, and it's what every kid
   // they add inherits below.
-  const r = await createUser(env, { role: "parent", name, username, password, email, age: "", plan: EVERYTHING_FREE ? "family" : "free", trial_ends: null });
+  const r = await createUser(env, { role: "parent", name, username, password, email, age: "", plan: everythingFree() ? "family" : "free", trial_ends: null });
   if (r.error) return json({ error: r.error }, r.status || 400);
   await env.DB.prepare("UPDATE users SET family_id=? WHERE id=?").bind(r.uid, r.uid).run();
   let linked = null, pendingApproval = false;
@@ -2299,7 +2296,7 @@ async function apiTeacherSignup(env, request, data) {
   // cap that normally separates the teacher/school/district tiers is lifted in teacherPlanCfg.
   // School and district accounts are free too, so signing up for one gives you that dashboard.
   const wanted = DISTRICT_PLANS.includes(data.plan) ? data.plan : "teacher";
-  const r = await createUser(env, { role: "teacher", name, username, password, email, age: "", plan: EVERYTHING_FREE ? wanted : "none", trial_ends: null, school });
+  const r = await createUser(env, { role: "teacher", name, username, password, email, age: "", plan: everythingFree() ? wanted : "none", trial_ends: null, school });
   if (r.error) return json({ error: r.error }, r.status || 400);
   await env.DB.prepare("UPDATE users SET family_id=?, class_code=? WHERE id=?").bind(r.uid, await genClassCode(env), r.uid).run();
   const row = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(r.uid).first();
@@ -2317,7 +2314,7 @@ async function apiParentAddKid(env, request, data) {
   if (err) return json({ error: err }, 400);
   const isTeacher = u.role === "teacher";
   // Parents: 1 kid free. More kids require the paid Family plan (up to 4).
-  const paidFamily = u.role === "parent" && u.plan === "family" && (!!u.stripe_subscription_id || !!(await iapActive(env, u.id)));
+  const paidFamily = u.role === "parent" && (everythingFree() || (u.plan === "family" && (!!u.stripe_subscription_id || !!(await iapActive(env, u.id)))));
   if (isTeacher) {
     const cfg = teacherPlanCfg(u.plan), limit = cfg.students;
     if (limit !== -1 && (await studentsInFamily(env, u.family_id)) >= limit) {
@@ -2346,7 +2343,7 @@ async function apiParentAddKid(env, request, data) {
   // Teachers' students & paid-family kids get "family" (AI on); a parent's free kid gets "free".
   // While everything is free there is no such thing as a parent's "free kid" — a child added
   // from a Family Dashboard gets the same account as one added by a teacher.
-  const kidPlan = EVERYTHING_FREE || isTeacher || paidFamily ? "family" : "free";
+  const kidPlan = everythingFree() || isTeacher || paidFamily ? "family" : "free";
   const r = await createUser(env, {
     role: "kid", name, username, password, email: u.parent_email || "", age, plan: kidPlan, trial_ends: null,
     family_id: assignFamilyId, consent_status: "granted", consent_method: method, consent_by: grantedBy,
@@ -4027,9 +4024,9 @@ async function adminAnalytics(env, request) {
   const planBreakdown = {}; planRows.forEach(r => { planBreakdown[r.plan || "free"] = r.c; });
 
   // Estimated MRR from active paid subscriptions (Stripe-linked), by plan price.
-  const PRICE = { pro: 9, family: 15, teacher: 24, school: 105, district: 125 };
+  const PRICE = { pro: 8.99, family: 14.99, teacher: 17.99, school: 105, district: 125 };
   const subRows = (await env.DB.prepare("SELECT plan, COUNT(*) c FROM users WHERE stripe_subscription_id IS NOT NULL GROUP BY plan").all()).results || [];
-  let mrr = 0; subRows.forEach(r => { mrr += (PRICE[r.plan] || 0) * r.c; });
+  let mrr = 0; subRows.forEach(r => { mrr += (PRICE[r.plan] || 0) * r.c; }); mrr = Math.round(mrr * 100) / 100;
 
   // Retention: % of kids active in last 30 days; stickiness = active7/active30
   const retention30 = totalKids ? Math.round((active30 / totalKids) * 100) : 0;
@@ -4248,7 +4245,7 @@ const EMAIL_TEMPLATES =
       "featured": false,
       "title": "🚀 New Features Announcement",
       "subject": "🚀 KidVibers just got a big upgrade — here's what's new",
-      "body": "Hey there,\n\nKidVibers has grown a lot lately, and I wanted to share what's new — whether you're a parent, a teacher, or just curious about a coding platform that's actually made by a kid, for kids.\n\n🎨 Vibe Studio — build without writing a single line of code. Kids create real projects visually and watch them come to life.\n\n🤖 Byte, your AI coding buddy — gives hints, not answers, so kids learn to solve problems instead of copy-pasting their way through.\n\n⚔️ 25 themed worlds, 293 lessons, and boss battles — a full journey from \"hello world\" to real projects, with a boss fight to test what you've learned at the end of every world.\n\n🎟️ Live drop-in coding sessions — real-time group sessions kids can just hop into, no account needed.\n\n🔥 Streaks, daily bonuses, and a classmate leaderboard — the stuff that makes kids actually want to come back.\n\n🎮 New coding games — learn loops, functions, and syntax through play, not worksheets.\n\n🏫 Classroom tools for teachers — rosters, progress dashboards, assignment tracking, and school/district plans.\n\n📜 Printable certificates — a real certificate to celebrate finishing a world.\n\n🎁 Invite a friend, get free Pro — refer someone and earn free days of Pro, no strings attached.\n\nAnd under the hood: it's ad-free, COPPA-minded, and safe by design — no data selling, ever.\n\nCome see what's new: https://kidvibers.com\n\nQuestions? Just reply — a real person (me!) reads every email.\n\n— Elisha Clark\nFounder, KidVibers"
+      "body": "Hey there,\n\nKidVibers has grown a lot lately, and I wanted to share what's new — whether you're a parent, a teacher, or just curious about a coding platform that's actually made by a kid, for kids.\n\n🎨 Vibe Studio — build without writing a single line of code. Kids create real projects visually and watch them come to life.\n\n🤖 Byte, your AI coding buddy — gives hints, not answers, so kids learn to solve problems instead of copy-pasting their way through.\n\n🏆 25 themed worlds, 293 lessons, and boss battles — a full journey from \"hello world\" to real projects, with a boss fight to test what you've learned at the end of every world.\n\n🎟️ Live drop-in coding sessions — real-time group sessions kids can just hop into, no account needed.\n\n🔥 Streaks, daily bonuses, and a classmate leaderboard — the stuff that makes kids actually want to come back.\n\n🎮 New coding games — learn loops, functions, and syntax through play, not worksheets.\n\n🏫 Classroom tools for teachers — rosters, progress dashboards, assignment tracking, and school/district plans.\n\n📜 Printable certificates — a real certificate to celebrate finishing a world.\n\n🎁 Invite a friend, get free Pro — refer someone and earn free days of Pro, no strings attached.\n\nAnd under the hood: it's ad-free, COPPA-minded, and safe by design — no data selling, ever.\n\nCome see what's new: https://kidvibers.com\n\nQuestions? Just reply — a real person (me!) reads every email.\n\n— Elisha Clark\nFounder, KidVibers"
     },
     {
       "id": "reengagement",
@@ -5524,7 +5521,9 @@ async function apiCheckoutSession(env, request, data) {
 
 // ───────────────────────── Apple in-app purchases ─────────────────────────
 // Offered only once plans cost something. IAP_TEST="1" shows it early, for App Store sandbox testing.
-const iapEnabled = (env) => !EVERYTHING_FREE || env.IAP_TEST === "1";
+// So can the usernames in the "iap_review_users" setting, for Apple's reviewers before PAID_FROM.
+const iapEnabled = async (env, u) => !everythingFree() || env.IAP_TEST === "1"
+  || (await getSetting(env, "iap_review_users", [])).includes(u.username);
 // The certificate every Apple signature must chain to. Overridable so tests can sign their own.
 const appleRoot = (env) => env.APPLE_ROOT_FINGERPRINT || APPLE_ROOT_G3;
 
@@ -5549,10 +5548,11 @@ async function applyIapPlan(env, userId) {
   const plan = product ? product.plan : (u.role === "teacher" ? "none" : "free");
   await env.DB.prepare("UPDATE users SET plan=?, plan_interval=?, plan_renews_at=? WHERE id=?")
     .bind(plan, product ? product.interval : null, active ? active.expires_at : null, userId).run();
-  // A Family plan covers the children on the account.
-  if (u.role === "parent" && u.family_id != null) {
-    await env.DB.prepare("UPDATE users SET plan=? WHERE role='kid' AND family_id=? AND stripe_subscription_id IS NULL")
-      .bind(plan === "family" ? "family" : "free", u.family_id).run();
+  // A Family or Teacher plan covers the children on the account, except any paying for their own.
+  if (["parent", "teacher"].includes(u.role) && u.family_id != null) {
+    await env.DB.prepare("UPDATE users SET plan=? WHERE role='kid' AND family_id=? AND stripe_subscription_id IS NULL " +
+      "AND id NOT IN (SELECT user_id FROM iap_subscriptions WHERE expires_at > ?)")
+      .bind(product ? "family" : "free", u.family_id, new Date().toISOString()).run();
   }
 }
 
@@ -5568,20 +5568,24 @@ async function saveIapTransaction(env, userId, t) {
 
 const validIapTransaction = (t) => t && t.bundleId === BUNDLE_ID && IAP_PRODUCTS[t.productId] && t.originalTransactionId && t.expiresDate;
 
+// A child whose account a parent or teacher runs is covered by that grown-up's plan. A child on
+// their own can have Pro bought on their account, behind the grown-up check in upgrade.js.
+const canBuyPlan = (u) => ["parent", "teacher"].includes(u.role) || (u.role === "kid" && u.family_id == null);
+
 async function apiIapStart(env, request) {
   const u = await userFromToken(env, bearer(request));
   if (!u) return json({ error: "Please log in first." }, 401);
-  if (!iapEnabled(env)) return json({ enabled: false });
-  if (!["parent", "teacher"].includes(u.role)) return json({ enabled: true, grownUpNeeded: true });
+  if (!(await iapEnabled(env, u))) return json({ enabled: false });
+  if (!canBuyPlan(u)) return json({ enabled: true, grownUpNeeded: true });
   const products = Object.keys(IAP_PRODUCTS).filter((id) => IAP_PRODUCTS[id].role === u.role);
   const active = await iapActive(env, u.id);
-  return json({ enabled: true, token: await iapToken(env, u.id), products, active: active ? { product: active.product_id, renews: active.expires_at.slice(0, 10) } : null });
+  return json({ enabled: true, freeUntil: everythingFree() ? "February 1, 2027" : null, token: await iapToken(env, u.id), products, active: active ? { product: active.product_id, renews: active.expires_at.slice(0, 10) } : null });
 }
 
 async function apiIapVerify(env, request, data) {
   const u = await userFromToken(env, bearer(request));
-  if (!u || !["parent", "teacher"].includes(u.role)) return json({ error: "Only a parent or teacher account can buy a plan." }, 403);
-  if (!iapEnabled(env)) return json({ error: "Plans aren't on sale." }, 403);
+  if (!u || !canBuyPlan(u)) return json({ error: "Ask the parent or teacher who runs your account to get a plan." }, 403);
+  if (!(await iapEnabled(env, u))) return json({ error: "Plans aren't on sale." }, 403);
   const t = verifyAppleJWS(data.jws, appleRoot(env));
   if (!validIapTransaction(t)) return json({ error: "That purchase couldn't be verified." }, 400);
   if (IAP_PRODUCTS[t.productId].role !== u.role) return json({ error: "That plan is for a different kind of account." }, 403);
@@ -5614,6 +5618,25 @@ async function runIapExpiry(env) {
   const rows = (await env.DB.prepare("SELECT DISTINCT user_id FROM iap_subscriptions WHERE expires_at <= ? AND expires_at > ?")
     .bind(new Date().toISOString(), since).all()).results || [];
   for (const r of rows) await applyIapPlan(env, r.user_id);
+}
+
+// Once, just after PAID_FROM: accounts that aren't paying move to Free (teachers to no plan).
+// School and district accounts and their students are left alone, because those plans aren't sold
+// in the app. The old plan is kept in paid_switch_backup so this can be undone.
+async function runPaidSwitch(env) {
+  if (everythingFree() || await getSetting(env, "paid_switch_done", null)) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS paid_switch_backup (user_id INTEGER PRIMARY KEY, plan TEXT, trial_ends TEXT)").run();
+  const paying = "SELECT id FROM users WHERE stripe_subscription_id IS NOT NULL OR plan IN ('school','district') " +
+    "OR id IN (SELECT user_id FROM iap_subscriptions WHERE expires_at > ?1)";
+  const moving = `role IN ('kid','parent','teacher') AND plan NOT IN ('free','none') AND id NOT IN (${paying}) ` +
+    `AND NOT (role='kid' AND COALESCE(family_id,-1) IN (${paying})) AND NOT (role='teacher' AND COALESCE(district_id,-1) IN (${paying})) ` +
+    `AND NOT (role='kid' AND COALESCE(family_id,-1) IN (SELECT id FROM users WHERE district_id IN (${paying})))`;
+  const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO paid_switch_backup (user_id,plan,trial_ends) SELECT id,plan,trial_ends FROM users WHERE ${moving}`).bind(now),
+    env.DB.prepare(`UPDATE users SET plan=CASE role WHEN 'teacher' THEN 'none' ELSE 'free' END, trial_ends=NULL WHERE ${moving}`).bind(now),
+    env.DB.prepare("INSERT OR REPLACE INTO settings (key,value) VALUES ('paid_switch_done',?)").bind(JSON.stringify(now)),
+  ]);
 }
 
 async function apiStripeWebhook(env, rawBody, sigHeader) {
@@ -7082,9 +7105,9 @@ async function runWeeklyExecSummary(env) {
   const newKids = await c("SELECT COUNT(*) c FROM users WHERE role='kid' AND created_at>=?", since7);
   const totalKids = await c("SELECT COUNT(*) c FROM users WHERE role='kid'");
   const active7 = await c("SELECT COUNT(DISTINCT user_id) c FROM progress WHERE completed_at>=?", since7);
-  const PRICE = { pro: 9, family: 15, teacher: 24, school: 105, district: 125 };
+  const PRICE = { pro: 8.99, family: 14.99, teacher: 17.99, school: 105, district: 125 };
   const subRows = (await env.DB.prepare("SELECT plan, COUNT(*) c FROM users WHERE stripe_subscription_id IS NOT NULL GROUP BY plan").all()).results || [];
-  let mrr = 0; subRows.forEach(r => { mrr += (PRICE[r.plan] || 0) * r.c; });
+  let mrr = 0; subRows.forEach(r => { mrr += (PRICE[r.plan] || 0) * r.c; }); mrr = Math.round(mrr * 100) / 100;
   const newIncidents7 = await c("SELECT COUNT(*) c FROM notices WHERE kind='safety' AND created_at>=?", since7);
   const openIncidents = await c("SELECT COUNT(*) c FROM notices WHERE kind='safety' AND resolved=0");
   const sessions7 = await c("SELECT COUNT(*) c FROM consent_log WHERE method='dpa_accepted' AND created_at>=?", since7);
@@ -7210,19 +7233,19 @@ async function apiAdminRevenue(env, request) {
   const { err } = await requireRole(env, request, ["super_admin"]); if (err) return err;
   const rows = (await env.DB.prepare("SELECT mrr,pro_count,family_count,teacher_count,snapshot_at FROM mrr_snapshot ORDER BY id DESC LIMIT 26").all()).results || [];
   rows.reverse();
-  const PRICE = { pro: 9, family: 15, teacher: 24 };
+  const PRICE = { pro: 8.99, family: 14.99, teacher: 17.99 };
   const proC = (await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE plan='pro'").first()).c || 0;
   const famC = (await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE plan='family'").first()).c || 0;
   const teachC = (await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE role='teacher' AND plan!='trial'").first()).c || 0;
-  const currentMrr = proC * PRICE.pro + famC * PRICE.family + teachC * PRICE.teacher;
+  const currentMrr = Math.round((proC * PRICE.pro + famC * PRICE.family + teachC * PRICE.teacher) * 100) / 100;
   return json({ currentMrr, currentBreakdown: { pro: proC, family: famC, teacher: teachC }, history: rows.map(r => ({ mrr: r.mrr, at: (r.snapshot_at || "").slice(0, 10) })) });
 }
 async function runWeeklyMrrSnapshot(env) {
-  const PRICE = { pro: 9, family: 15, teacher: 24 };
+  const PRICE = { pro: 8.99, family: 14.99, teacher: 17.99 };
   const proC = (await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE plan='pro'").first()).c || 0;
   const famC = (await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE plan='family'").first()).c || 0;
   const teachC = (await env.DB.prepare("SELECT COUNT(*) c FROM users WHERE role='teacher' AND plan!='trial'").first()).c || 0;
-  const mrr = proC * PRICE.pro + famC * PRICE.family + teachC * PRICE.teacher;
+  const mrr = Math.round((proC * PRICE.pro + famC * PRICE.family + teachC * PRICE.teacher) * 100) / 100;
   await env.DB.prepare("INSERT INTO mrr_snapshot (mrr,pro_count,family_count,teacher_count,snapshot_at) VALUES (?,?,?,?,?)")
     .bind(mrr, proC, famC, teachC, nowIso()).run();
 }
@@ -7365,6 +7388,8 @@ export default {
     // accurate to the hour, which is the granularity the admin UI offers anyway.
     if (event.cron === "0 * * * *") {
       ctx.waitUntil(runHealthCheck(env));
+      ctx.waitUntil(runPaidSwitch(env).catch((e) => env.DB.prepare("INSERT INTO error_log (path,message,created_at) VALUES (?,?,?)")
+        .bind("cron:paid-switch", ((e && e.message) || String(e)).slice(0, 300), nowIso()).run()));
       ctx.waitUntil(runScheduledFlags(env));
       ctx.waitUntil(runDueScheduledNotifications(env));
       ctx.waitUntil(runNotificationAutomations(env));

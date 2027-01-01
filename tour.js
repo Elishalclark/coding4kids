@@ -16,7 +16,7 @@
     { page: 'lessons.html', selector: '#progressBanner, #unitsWrap', title: '📚 Real lessons, bite-sized', text: 'Short, structured lessons teach real coding concepts — variables, loops, logic — building world by world.' },
     { page: 'playground.html', selector: '#editorPanel, #chatMsgs', title: '🎨 Vibe Studio', text: 'Kids describe what they want to build and watch it come to life — no syntax required to get started.' },
     { page: 'games.html', selector: '.games-grid', title: '🎮 Game Arcade', text: 'A whole arcade of coding games — fast, fun practice that doesn’t feel like homework.' },
-    { page: 'games.html', selector: null, title: '🚀 That’s KidVibers!', text: 'Ready to let your own kids (or students) try it? Starting is free — no credit card needed.', final: true },
+    { page: 'games.html', selector: null, title: '🚀 That’s KidVibers!', text: 'Ready to let your own kids (or students) try it? There’s a Free plan to start with.', final: true },
   ];
 
   function pageName() {

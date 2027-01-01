@@ -347,9 +347,9 @@ const C4K = {
 
   // Pricing is never shown inline - only inside a popup (lesson-limit or the #pricing link).
   pricingPlans: [
-    { id: 'free', name: 'Free', price: '$0', tag: '', features: ['A few starter lessons', 'Badges, streaks & tokens', 'Avatar shop', '- No AI buddy'] },
-    { id: 'pro', name: 'Pro', price: '$9', tag: 'Most Popular', features: ['All lessons & worlds', '🤖 AI buddy (Byte)', 'Boss battles', 'Certificates'] },
-    { id: 'family', name: 'Family', price: '$15', tag: '', features: ['Everything in Pro', 'Up to 4 kids', 'Family dashboard', 'Priority support'] },
+    { id: 'free', name: 'Free', price: '$0', tag: '', features: ['3 new lessons a day', 'Badges, streaks & tokens', 'Avatar shop', '- No AI buddy'] },
+    { id: 'pro', name: 'Pro', price: '$8.99', tag: 'Most Popular', features: ['All lessons & worlds', '🤖 AI buddy (Byte)', 'Boss battles', 'Certificates'] },
+    { id: 'family', name: 'Family', price: '$14.99', tag: '', features: ['Everything in Pro', 'Up to 4 kids', 'Family dashboard', 'Priority support'] },
   ],
   // opts.buy = true → show a "Get [plan]" button that goes to the checkout page
   pricingHTML(opts) {

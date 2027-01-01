@@ -1,4 +1,5 @@
-// The app's plan screen: Apple in-app purchase, for signed-in parents and teachers.
+// The app's plan screen: Apple in-app purchase, for signed-in parents, teachers and
+// learners who run their own account.
 (async function () {
   const $ = (id) => document.getElementById(id);
   const say = (text) => { $('msg').textContent = text; };
@@ -7,7 +8,7 @@
   const IAP = cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.IAP;
 
   const start = await C4K.api('/api/iap/start', 'POST', {});
-  if (start.status === 401) return show('<p>Please <a href="index.html?login=1">log in</a> with a parent or teacher account first.</p>');
+  if (start.status === 401) return show('<p>Please <a href="index.html?login=1">log in</a> first.</p>');
   if (!start.ok) return show('<p>Couldn\'t load plans. Check your connection and try again.</p>');
   if (!start.data.enabled) return show('<p>Everything on KidVibers is free right now. There\'s nothing to buy.</p>');
   if (start.data.grownUpNeeded) return show('<p>Ask your parent or teacher — plans can only be bought from their account.</p>');
@@ -38,11 +39,14 @@
   if (!products.length) return show('<p>No plans are available from the App Store yet.</p>');
 
   const active = start.data.active;
-  show((active ? `<p class="fine">Your plan renews or ends on ${C4K.esc(active.renews)}.</p>` : '') + products.map((p) => {
-    const yearly = p.id.endsWith('.yearly');
-    return `<section class="plan"><h2>${C4K.esc(p.title)}</h2><p>${C4K.esc(p.description)}</p>
+  const freeUntil = start.data.freeUntil ? `<p class="fine">Everything is free for everyone until ${C4K.esc(start.data.freeUntil)}.</p>` : '';
+  show(freeUntil + (active ? `<p class="fine">Your plan renews or ends on ${C4K.esc(active.renews)}.</p>` : '') + products.map((p) => {
+    const per = `${C4K.esc(p.price)} per ${p.id.endsWith('.yearly') ? 'year' : 'month'}`;
+    const days = Number(p.trialDays) || 0, free = days === 7 ? '1 week' : `${days} days`;
+    const terms = days ? `<p class="fine">Free for ${free}, then ${per} until you cancel. Cancel at least 24 hours before the free time ends and you won't be charged.</p>` : '';
+    return `<section class="plan"><h2>${C4K.esc(p.title)}</h2><p>${C4K.esc(p.description)}</p>${terms}
       <button class="btn btn-primary btn-full" data-id="${C4K.esc(p.id)}" ${active && active.product === p.id ? 'disabled' : ''}>
-      ${active && active.product === p.id ? 'Your current plan' : `${C4K.esc(p.price)} per ${yearly ? 'year' : 'month'}`}</button></section>`;
+      ${active && active.product === p.id ? 'Your current plan' : (days ? `Try it free, then ${per}` : per)}</button></section>`;
   }).join(''));
   $('extras').hidden = false;
 

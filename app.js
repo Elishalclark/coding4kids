@@ -594,7 +594,7 @@ function setSchoolPlan(plan) {
   });
   const info = SCHOOL_PLAN_INFO[plan];
   const note = document.getElementById('schoolPlanNote');
-  if (note) note.innerHTML = `✅ Free — <strong>${info.label}</strong> with unlimited students. Create the account and you can add students straight away.`;
+  if (note) note.innerHTML = `✅ <strong>${info.label}</strong>. Free until February 1, 2027.`;
 }
 function openSchoolSignup(plan) {
   document.getElementById('schoolModal').classList.remove('hidden');
@@ -657,12 +657,10 @@ function refreshAuthUI() {
   const botGrid = document.querySelector('.bot-grid');
   if (botGrid) botGrid.classList.toggle('locked', !ai);
   const lockMsg = document.getElementById('aiLockMsg');
-  // Every account has AI now, so the only way to see this is signed out. It used to pitch an
-  // upgrade, which would be a lie to someone who already has everything.
   if (lockMsg && !ai) {
     lockMsg.innerHTML = u
-      ? `Hi ${u.name}! Byte is free on your account — reload the page if the chat doesn't unlock.`
-      : `Byte and the AI chatbots are free for everyone — you just need an account first.`;
+      ? `Hi ${u.name}! Byte comes with Pro, Family and Teacher plans.`
+      : `Log in or make an account to meet Byte.`;
   }
 }
 

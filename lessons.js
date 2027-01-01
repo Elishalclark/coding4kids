@@ -116,7 +116,7 @@ function render() {
       const t = unitTests[unit] || {};
       const label = passed ? `Defeated! 🏆 best score ${t.bestScore || 0}%` : `Score ${PASS}% to defeat ${boss.name}!`;
       test = `<div class="boss-card ${passed ? 'beaten' : 'ready'}" style="--boss-color:${world.color};"><span class="boss-emoji">${passed ? '🏆' : boss.emoji}</span>
-        <div class="utc-txt"><h4>⚔️ Boss Battle: ${boss.name}${passed ? ' - Defeated!' : ''}</h4><p>${label}</p></div>
+        <div class="utc-txt"><h4>🏆 Boss Battle: ${boss.name}${passed ? ' - Defeated!' : ''}</h4><p>${label}</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${passed ? `<a class="btn btn-primary" href="certificate.html?unit=${unit}">🏆 Certificate</a>` : ''}
           <button class="btn ${passed ? 'btn-outline' : 'btn-primary'}" onclick="openPledge(${unit})">${passed ? 'Rematch' : 'Battle!'}</button>
@@ -784,11 +784,14 @@ function openUpgrade() {
   document.getElementById('upgradeDone').classList.add('hidden');
   const limitTxt = lessonsPerDay > 0 ? `You've done ${lessonsPerDay} lesson${lessonsPerDay===1?'':'s'} today — that's your daily limit.` : "You've reached your daily lesson limit.";
   document.getElementById('upgradeSub').textContent = limitTxt + ' Upgrade for unlimited daily lessons, or come back tomorrow!';
-  // The app says nothing about upgrading or paying (see analytics.js).
+  // The app only links to Apple's in-app purchase, and only once plans are on sale.
   if (window.KV_IN_APP) {
     document.querySelector('#upgradeModal h2').textContent = "That's all for today!";
     document.getElementById('upgradeSub').textContent = limitTxt + ' Come back tomorrow for more.';
     acts.innerHTML = '';
+    C4K.api('/api/iap/start', 'POST', {}).then(r => {
+      if (r.ok && r.data.enabled && !r.data.grownUpNeeded) acts.innerHTML = '<a class="btn btn-primary btn-full" href="upgrade.html">See plans</a>';
+    });
     document.getElementById('upgradeModal').classList.remove('hidden');
     return;
   }
@@ -846,10 +849,10 @@ async function startTest() {
   if (!res.ok) { alert('Could not load the test.'); return; }
   testQuestions = res.data.questions || [];
   pendingBoss = res.data.boss || (WORLDS[pendingUnit] && WORLDS[pendingUnit].boss) || { name: 'The Boss', emoji: '👾' };
-  document.getElementById('testTitle').textContent = `⚔️ Boss Battle: ${pendingBoss.emoji} ${pendingBoss.name}`;
+  document.getElementById('testTitle').textContent = `🏆 Boss Battle: ${pendingBoss.emoji} ${pendingBoss.name}`;
   document.getElementById('testNote').textContent = `Score ${res.data.passPercent}% to defeat the boss · ${testQuestions.length} questions`;
   document.getElementById('testSubmit').style.display = '';
-  document.getElementById('testSubmit').textContent = '⚔️ Attack!';
+  document.getElementById('testSubmit').textContent = '🏆 Take on the boss!';
   document.getElementById('testSubmit').onclick = submitTest;
   document.getElementById('testBody').innerHTML = testQuestions.map((q, i) =>
     `<div class="test-q"><div class="qn">${i + 1}. ${q.q}</div>${q.opts.map((o, j) =>
@@ -898,7 +901,7 @@ async function submitTest() {
         ${data.passed ? `<a class="btn btn-outline" href="certificate.html?unit=${pendingUnit}">🏆 Get Certificate</a>
              <button class="btn btn-primary" onclick="closeTest();render();">Onward! 🗺️</button>`
           : `<button class="btn btn-outline" onclick="closeTest();render();">Review Lessons</button>
-             <button class="btn btn-primary" onclick="openPledge(${pendingUnit})">⚔️ Rematch</button>`}
+             <button class="btn btn-primary" onclick="openPledge(${pendingUnit})">🏆 Rematch</button>`}
       </div>
     </div>`;
 }

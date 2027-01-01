@@ -187,7 +187,7 @@ KidVibers has grown a lot lately, and I wanted to share what's new — whether y
 
 🤖 Byte, your AI coding buddy — gives hints, not answers, so kids learn to solve problems instead of copy-pasting their way through.
 
-⚔️ 25 themed worlds, 293 lessons, and boss battles — a full journey from "hello world" to real projects, with a boss fight to test what you've learned at the end of every world.
+🏆 25 themed worlds, 293 lessons, and boss battles — a full journey from "hello world" to real projects, with a boss fight to test what you've learned at the end of every world.
 
 🎟️ Live drop-in coding sessions — real-time group sessions kids can just hop into, no account needed.
 

@@ -21,9 +21,25 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             do {
                 let products = try await Product.products(for: ids)
-                call.resolve(["products": products.sorted { $0.price < $1.price }.map {
-                    ["id": $0.id, "title": $0.displayName, "description": $0.description, "price": $0.displayPrice]
-                }])
+                var list: [[String: Any]] = []
+                for p in products.sorted(by: { $0.price < $1.price }) {
+                    var item: [String: Any] = ["id": p.id, "title": p.displayName, "description": p.description, "price": p.displayPrice]
+                    // The free week, only for someone Apple will really give it to.
+                    if let sub = p.subscription, let offer = sub.introductoryOffer, offer.paymentMode == .freeTrial,
+                       await sub.isEligibleForIntroOffer {
+                        let days: Int
+                        switch offer.period.unit {
+                        case .day: days = 1
+                        case .week: days = 7
+                        case .month: days = 30
+                        case .year: days = 365
+                        @unknown default: days = 1
+                        }
+                        item["trialDays"] = days * offer.period.value * offer.periodCount
+                    }
+                    list.append(item)
+                }
+                call.resolve(["products": list])
             } catch {
                 call.reject("Couldn't load plans from the App Store.")
             }

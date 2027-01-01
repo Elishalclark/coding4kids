@@ -40,7 +40,7 @@
     .co-success h1 { font-size: 1.6rem; font-weight: 900; margin: 10px 0; }
     .co-success p { color: var(--text-dim); margin-bottom: 22px; }
   </style>
-  <script src="/analytics.js?v=220"></script>
+  <script src="/analytics.js?v=224"></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-HZ95TLLKPL"></script>
   <script>
@@ -103,7 +103,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <input id="notifyEmail" type="email" placeholder="your email" class="field" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-weight:700;margin-bottom:10px;" />
           <button class="btn btn-primary btn-lg btn-full" id="notifyBtn" onclick="notifyInterest()">🔔 Notify me when it's ready</button>
           <div id="notifyMsg" style="font-size:0.85rem;font-weight:700;min-height:18px;margin-top:10px;"></div>
-          <p style="color:var(--text-faint);font-size:0.8rem;margin-top:8px;">No charge, no card needed. KidVibers is free to use right now! 💜</p>
+          <p style="color:var(--text-faint);font-size:0.8rem;margin-top:8px;">Everything on KidVibers is free until February 1, 2027. Plans are sold in the KidVibers iPhone and iPad app.</p>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button class="btn btn-primary btn-lg" id="successBtn" onclick="goHome()">Go to my dashboard →</button>
   </div>
 
-  <script src="auth.js?v=222"></script>
+  <script src="auth.js?v=224"></script>
   <script>
     // Apple Guideline 3.1.1: an app can't offer its own way to pay for digital
     // subscriptions unless it goes through Apple's in-app purchase. Block the
@@ -177,8 +177,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         '<p style="color:var(--text-dim);">To subscribe or change your plan, please visit <strong>kidvibers.com</strong> in a web browser.</p>' +
         '</div>';
     } else {
-    const PRICES = { pro: 9, family: 15, teacher: 24, school: 105, district: 125 };
-    const ANNUAL = { pro: 108, family: 180, teacher: 288, school: 1260, district: 1500 };
+    const PRICES = { pro: 8.99, family: 14.99, teacher: 17.99, school: 105, district: 125 };
+    const ANNUAL = { pro: 89.99, family: 179.99, teacher: 199.99, school: 1260, district: 1500 };
     let billingInterval = 'month';
     function setInterval2(iv) {
       billingInterval = iv;

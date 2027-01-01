@@ -15,7 +15,7 @@ Bundle ID `com.cxelerate.kidvibers`, version 1.0, build 1.
 `coding,python,programming,learn,code,puzzles,lessons,games,school,stem,logic,beginner`
 
 **Promotional text** (170 max):
-Short coding lessons, boss battles and puzzles, with a parent dashboard. No ads, and everything is free.
+Short coding lessons, boss battles and puzzles, with a parent dashboard. No ads.
 
 **Description:**
 
@@ -30,7 +30,8 @@ and boss battles.
 - An optional daily reminder
 - A family dashboard: see progress, set a daily time limit, download or delete data
 - Learners sign up with a username and email, with no age or real name needed
-- No ads, and everything is free
+- No ads
+- Free plan with 3 new lessons a day. A subscription unlocks everything
 
 **Support URL:** https://kidvibers.com/help.html
 **Privacy Policy URL:** https://kidvibers.com/privacy.html
@@ -57,8 +58,7 @@ These must match `ios/App/App/PrivacyInfo.xcprivacy`. All are linked to the user
 | Product interaction | App functionality, analytics |
 | Purchase history | App functionality |
 
-Purchase history is listed because the app contains Apple's in-app purchase code, although everything
-is free and nothing can be bought today.
+Purchase history is listed because the app sells subscriptions.
 
 ## Review notes
 
@@ -73,7 +73,8 @@ is free and nothing can be bought today.
 > Links that leave the app are behind a parental gate.
 > Works without a connection: turn on Airplane Mode and open the app to get offline code puzzles.
 > Reminders: Settings → Daily coding reminders (a local notification).
-> Everything is free: no purchases are offered in this version. No ads or third-party analytics.
+> Subscriptions: log in with a test account and tap Plans. A grown-up question comes before every purchase.
+> No ads or third-party analytics.
 
 Create the two accounts on the live site and type their details straight into
 App Store Connect. Don't save the passwords in this file.

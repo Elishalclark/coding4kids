@@ -7,6 +7,8 @@ export const BUNDLE_ID = "com.cxelerate.kidvibers";
 
 // What can be bought. Prices are set in App Store Connect, never here.
 export const IAP_PRODUCTS = {
+  "com.kidvibers.app.pro.monthly": { plan: "pro", interval: "month", role: "kid" },
+  "com.kidvibers.app.pro.yearly": { plan: "pro", interval: "year", role: "kid" },
   "com.kidvibers.app.family.monthly": { plan: "family", interval: "month", role: "parent" },
   "com.kidvibers.app.family.yearly": { plan: "family", interval: "year", role: "parent" },
   "com.kidvibers.app.teacher.monthly": { plan: "teacher", interval: "month", role: "teacher" },

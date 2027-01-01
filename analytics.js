@@ -12,7 +12,7 @@
 
   // Pricing and gift pages have nothing to show in the app. The only way to pay here is
   // Apple's in-app purchase, so checkout goes to that screen (upgrade.html), which says
-  // there is nothing to buy while everything is free.
+  // so when nothing is on sale.
   if (/^\/(pricing|gift)(\.html)?$/.test(location.pathname)) location.replace("/");
   if (/^\/checkout(\.html)?$/.test(location.pathname)) location.replace("/upgrade.html");
 
@@ -103,7 +103,7 @@
     '#pricingTeaser, #pricingModal, #upgradePricing, ' +
     '#teacherUpgrade, #lockScreen p, #lockScreen h2, .pro-pill, .pro-badge, .kv-web-only { display: none !important; } ' +
     // The locked-game screen keeps its padlock, without the "Pro game" wording.
-    '#lockScreen::after { content: "Log in to play this game."; font-size: 1.2rem; font-weight: 800; display: block; } ' +
+    '#lockScreen::after { content: "Log in to play. Some games come with Pro."; font-size: 1.2rem; font-weight: 800; display: block; } ' +
     // The app sends nothing to other companies, so their images are not requested
     // (MainViewController.swift) and the system's rounded font stands in for Google Fonts.
     'img[src*="api.qrserver.com"], img[src*="api.dicebear.com"] { display: none !important; } ' +
